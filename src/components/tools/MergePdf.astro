@@ -1,0 +1,149 @@
+---
+import { t } from '../../i18n/dict';
+interface Props {
+  locale: string;
+}
+const { locale } = Astro.props;
+const d = t(locale);
+---
+<div id="mp-root">
+  <div class="badge">{d.badge}</div>
+
+  <div class="dropzone" id="mp-drop">
+    {d.dropHere}
+    <input id="mp-input" type="file" accept="application/pdf,.pdf" multiple hidden />
+  </div>
+
+  <ul class="filelist" id="mp-list"></ul>
+
+  <div class="row">
+    <button class="btn" id="mp-merge" disabled>{d.pickFiles === '' ? '' : 'Merge PDF'}</button>
+    <button class="btn ghost" id="mp-clear" hidden>{d.clear}</button>
+    <span style="color:var(--muted);font-size:13px" id="mp-hint"></span>
+  </div>
+
+  <div class="result" id="mp-result" hidden></div>
+  <div class="error" id="mp-error" hidden></div>
+</div>
+
+<script>
+  const KB = 1024;
+  const fmt = (b: number) => (b > KB * KB ? (b / KB / KB).toFixed(1) + ' MB' : Math.max(1, Math.round(b / KB)) + ' KB');
+
+  const root = document.getElementById('mp-root')!;
+  const drop = document.getElementById('mp-drop')!;
+  const input = document.getElementById('mp-input') as HTMLInputElement;
+  const list = document.getElementById('mp-list')!;
+  const mergeBtn = document.getElementById('mp-merge') as HTMLButtonElement;
+  const clearBtn = document.getElementById('mp-clear') as HTMLButtonElement;
+  const hint = document.getElementById('mp-hint')!;
+  const result = document.getElementById('mp-result')!;
+  const errBox = document.getElementById('mp-error')!;
+
+  let files: File[] = [];
+
+  function render() {
+    list.innerHTML = '';
+    files.forEach((f, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="fsize">${i + 1}</span>
+        <span class="fname"></span>
+        <span class="fsize">${fmt(f.size)}</span>
+        <button class="iconbtn" data-up ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button class="iconbtn" data-down ${i === files.length - 1 ? 'disabled' : ''}>↓</button>
+        <button class="iconbtn" data-rm>✕</button>`;
+      (li.querySelector('.fname') as HTMLElement).textContent = f.name;
+      li.querySelector('[data-up]')!.addEventListener('click', () => {
+        [files[i - 1], files[i]] = [files[i], files[i - 1]];
+        render();
+      });
+      li.querySelector('[data-down]')!.addEventListener('click', () => {
+        [files[i + 1], files[i]] = [files[i], files[i + 1]];
+        render();
+      });
+      li.querySelector('[data-rm]')!.addEventListener('click', () => {
+        files.splice(i, 1);
+        render();
+      });
+      list.appendChild(li);
+    });
+    mergeBtn.disabled = files.length < 2;
+    clearBtn.hidden = files.length === 0;
+    hint.textContent = files.length === 0 ? '' : files.length < 2 ? 'Add one more PDF.' : '';
+    if (files.length === 0) result.hidden = true;
+  }
+
+  function addFiles(incoming: FileList | File[]) {
+    const pdfs = Array.from(incoming).filter((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+    files = files.concat(pdfs);
+    render();
+  }
+
+  drop.addEventListener('click', () => input.click());
+  input.addEventListener('change', () => {
+    if (input.files) addFiles(input.files);
+    input.value = '';
+  });
+  ['dragenter', 'dragover'].forEach((ev) =>
+    drop.addEventListener(ev, (e) => {
+      e.preventDefault();
+      drop.classList.add('over');
+    })
+  );
+  ['dragleave', 'drop'].forEach((ev) =>
+    drop.addEventListener(ev, (e) => {
+      e.preventDefault();
+      drop.classList.remove('over');
+    })
+  );
+  drop.addEventListener('drop', (e: any) => {
+    if (e.dataTransfer?.files) addFiles(e.dataTransfer.files);
+  });
+
+  clearBtn.addEventListener('click', () => {
+    files = [];
+    render();
+  });
+
+  function save(blob: Blob, name: string) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  mergeBtn.addEventListener('click', async () => {
+    mergeBtn.disabled = true;
+    errBox.hidden = true;
+    result.hidden = true;
+    const label = mergeBtn.textContent;
+    mergeBtn.textContent = 'Working…';
+    try {
+      const { PDFDocument } = await import('pdf-lib');
+      const out = await PDFDocument.create();
+      for (const f of files) {
+        const doc = await PDFDocument.load(await f.arrayBuffer(), { updateMetadata: false });
+        const pages = await out.copyPages(doc, doc.getPageIndices());
+        pages.forEach((p) => out.addPage(p));
+      }
+      const bytes = await out.save();
+      const blob = new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' });
+      result.innerHTML = `<strong>Merged — ${out.getPageCount()} pages, ${fmt(blob.size)}.</strong> `;
+      const btn = document.createElement('button');
+      btn.className = 'btn';
+      btn.textContent = 'Download PDF';
+      btn.addEventListener('click', () => save(blob, 'merged.pdf'));
+      result.appendChild(btn);
+      result.hidden = false;
+    } catch (e: any) {
+      errBox.textContent =
+        'Could not read one of these PDFs. Password-protected or damaged files are the usual cause. (' + (e?.message ?? e) + ')';
+      errBox.hidden = false;
+    } finally {
+      mergeBtn.textContent = label;
+      mergeBtn.disabled = files.length < 2;
+    }
+  });
+</script>

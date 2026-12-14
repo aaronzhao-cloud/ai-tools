@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Home from '../components/Home.astro';
+import ToolPage from '../components/ToolPage.astro';
+import { tools, toolBySlug } from '../data/tools';
+import { locales } from '../i18n/dict';
+import { site } from '../config/site';
+
+export function getStaticPaths() {
+  const paths: any[] = [];
+  for (const locale of locales) {
+    const prefix = locale === 'en' ? '' : `/${locale}`;
+    paths.push({
+      params: { slug: locale === 'en' ? undefined : locale },
+      props: { kind: 'home', locale, toolSlug: null },
+    });
+    for (const tool of tools) {
+      paths.push({
+        params: { slug: `${prefix}/${tool.slug}`.replace(/^\//, '') },
+        props: { kind: 'tool', locale, toolSlug: tool.slug },
+      });
+    }
+  }
+  return paths;
+}
+
+const { kind, locale, toolSlug } = Astro.props;
+const tool = toolSlug ? toolBySlug(toolSlug)! : null;
+const path = Astro.url.pathname;
+
+const title = tool ? tool.title : `${site.name} — free PDF tools that never upload your files`;
+const description = tool ? tool.description : site.tagline;
+const canonical = `${site.domain}${path}`;
+
+const jsonLd = tool
+  ? {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'SoftwareApplication',
+          name: tool.name,
+          applicationCategory: 'UtilitiesApplication',
+          operatingSystem: 'Any (browser)',
+          url: canonical,
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: tool.faq.map((f) => ({
+            '@type': 'Question',
+            name: f.q,
+            acceptedAnswer: { '@type': 'Answer', text: f.a },
+          })),
+        },
+      ],
+    }
+  : {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: site.name,
+      url: site.domain,
+    };
+---
+<BaseLayout title={title} description={description} locale={locale} canonical={canonical} jsonLd={jsonLd}>
+  {kind === 'home' ? <Home locale={locale} /> : <ToolPage tool={tool!} locale={locale} />}
+</BaseLayout>

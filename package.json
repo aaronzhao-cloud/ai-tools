@@ -1,0 +1,17 @@
+{
+  "name": "ai-tools",
+  "type": "module",
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^5.16.0",
+    "fflate": "^0.8.2",
+    "pdf-lib": "^1.17.1"
+  }
+}

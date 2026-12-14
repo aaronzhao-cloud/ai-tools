@@ -1,0 +1,51 @@
+---
+import { t, href } from '../i18n/dict';
+import { tools } from '../data/tools';
+import { site } from '../config/site';
+
+interface Props {
+  locale: string;
+}
+const { locale } = Astro.props;
+const d = t(locale);
+---
+<h1>Free tools that never upload your files</h1>
+<p class="lead">{site.tagline}</p>
+<div class="badge">{d.badge}</div>
+
+<section id="tools">
+  <div class="cards">
+    {tools.map((tool) => (
+      <a class="card" href={href(locale, `/${tool.slug}/`)}>
+        <b>{tool.emoji} {tool.name}</b>
+        <small>{tool.description.slice(0, 100)}…</small>
+      </a>
+    ))}
+  </div>
+</section>
+
+<section id="how">
+  <h2>Why "no upload" actually matters</h2>
+  <p>
+    Every mainstream PDF site works the same way: your file goes up to their server, gets processed,
+    and comes back down. For a holiday photo that is fine. For a signed contract, a payslip, an ID
+    scan or a patient record, it means a copy of that document now lives on someone else's computer.
+  </p>
+  <p>
+    These tools do the work inside the browser tab. There is no upload endpoint, no queue, no
+    account, and no retention policy to read — the file is read from your disk, changed in memory,
+    and written back to your disk.
+  </p>
+  <h3>What you get</h3>
+  <ul>
+    <li><strong>No uploads.</strong> Nothing leaves the device. You can watch the network tab.</li>
+    <li><strong>No signup, no watermark, no file-count cap.</strong> Nothing to upsell.</li>
+    <li><strong>Works offline</strong> once the page has loaded, and it does not slow down at peak hours.</li>
+    <li><strong>Big files are faster</strong>, because there is no round trip.</li>
+  </ul>
+  <h3>What it cannot do</h3>
+  <p>
+    Honest limits: OCR, PDF→Word with layout fidelity, and heavy compression all need real server
+    compute, so they are not here. This site sticks to what a browser can do well.
+  </p>
+</section>

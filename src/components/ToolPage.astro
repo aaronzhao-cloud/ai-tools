@@ -1,0 +1,63 @@
+---
+import { t, href } from '../i18n/dict';
+import { tools, type Tool } from '../data/tools';
+import MergePdf from './tools/MergePdf.astro';
+import SplitPdf from './tools/SplitPdf.astro';
+import ImagesToPdf from './tools/ImagesToPdf.astro';
+
+interface Props {
+  tool: Tool;
+  locale: string;
+}
+const { tool, locale } = Astro.props;
+const d = t(locale);
+
+const registry: Record<string, any> = {
+  'merge-pdf': MergePdf,
+  'split-pdf': SplitPdf,
+  'jpg-to-pdf': ImagesToPdf,
+};
+const ToolUi = registry[tool.slug];
+const others = tools.filter((x) => x.slug !== tool.slug);
+---
+<h1>{tool.h1}</h1>
+<p class="lead">{tool.intro}</p>
+
+<ToolUi locale={locale} />
+
+<section>
+  <h2>{d.howTitle}</h2>
+  <ol class="steps">
+    {tool.steps.map((s) => <li>{s}</li>)}
+  </ol>
+  <p style="color:var(--muted);font-size:14px">
+    All processing happens in your browser tab with JavaScript. Press ⌘D / Ctrl+D to keep the tool
+    available offline — once loaded it works without a network connection.
+  </p>
+</section>
+
+<section>
+  <h2>{d.faqTitle}</h2>
+  {tool.faq.map((f) => (
+    <details>
+      <summary>{f.q}</summary>
+      <p>{f.a}</p>
+    </details>
+  ))}
+</section>
+
+<section>
+  <h2>{d.otherTools}</h2>
+  <div class="cards">
+    {others.map((o) => (
+      <a class="card" href={href(locale, `/${o.slug}/`)}>
+        <b>{o.emoji} {o.name}</b>
+        <small>{o.description.slice(0, 90)}…</small>
+      </a>
+    ))}
+  </div>
+</section>
+
+<p style="color:var(--muted);font-size:13px;margin-top:32px">
+  Last updated {tool.updated}.
+</p>
