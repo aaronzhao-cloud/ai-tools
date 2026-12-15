@@ -6,6 +6,8 @@ export type Tool = {
   category: ToolCategory;
   emoji: string;
   name: string;
+  brand: string; // 拆成独立站时的品牌名
+  brandHtml: string;
   title: string; // 55–60 字符
   description: string; // 140–160 字符
   h1: string;
@@ -21,6 +23,8 @@ export const tools: Tool[] = [
     category: 'pdf',
     emoji: '📎',
     name: 'Merge PDF',
+    brand: 'MergePDF',
+    brandHtml: 'Merge<span>PDF</span>',
     title: 'Merge PDF Without Uploading Files — Free, No Signup',
     description:
       'Merge PDF files right in your browser — nothing gets uploaded, no signup, no file-count limits, and it works offline on Mac, Windows and mobile.',
@@ -53,6 +57,8 @@ export const tools: Tool[] = [
     category: 'pdf',
     emoji: '✂️',
     name: 'Split PDF',
+    brand: 'SplitPDF',
+    brandHtml: 'Split<span>PDF</span>',
     title: 'Split PDF in Your Browser — Free, No Upload',
     description:
       'Split a PDF into single pages or extract just the pages you need, without uploading anything. Runs locally in your browser, free, no signup.',
@@ -85,6 +91,8 @@ export const tools: Tool[] = [
     category: 'image',
     emoji: '🖼️',
     name: 'JPG to PDF',
+    brand: 'JPGtoPDF',
+    brandHtml: 'JPG<span>toPDF</span>',
     title: 'JPG to PDF Converter — No Upload, Free, No Signup',
     description:
       'Turn JPG and PNG images into one PDF without uploading your files. Runs entirely in your browser — free, no watermark, no signup, no limit on pages.',

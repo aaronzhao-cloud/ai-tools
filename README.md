@@ -18,6 +18,17 @@
 
 路由、首页卡片、sitemap、canonical、FAQ 结构化数据都会自动生成。
 
+## 两种部署模式（同一个仓库）
+
+| 模式 | Cloudflare 项目设置 | 结果 |
+|---|---|---|
+| 目录站 | 不设 `SITE` | 全站，工具在 `/merge-pdf/` |
+| 单工具站 | `SITE=merge-pdf` | 只构建这一个工具，挂在 `/` |
+
+可选变量 `SITE_DOMAIN=https://mergepdf.com` 用来覆盖 canonical / sitemap / robots 里的域名，不填就默认 `https://<slug>.pages.dev`。
+
+一个 GitHub 仓库可以连多个 Pages 项目，每个项目填不同的 `SITE`，就得到互相独立的域名。工具拆出去以后，把地址填进 `src/config/site.ts` 的 `toolDomains`，目录站会自动改成跳外部域名，单工具站会自动出现「其他工具」互链。
+
 ## 开发
 
 ```bash

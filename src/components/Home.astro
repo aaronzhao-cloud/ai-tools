@@ -1,7 +1,7 @@
 ---
-import { t, href } from '../i18n/dict';
+import { t } from '../i18n/dict';
 import { tools } from '../data/tools';
-import { site } from '../config/site';
+import { site, toolHref } from '../config/site';
 
 interface Props {
   locale: string;
@@ -16,7 +16,7 @@ const d = t(locale);
 <section id="tools">
   <div class="cards">
     {tools.map((tool) => (
-      <a class="card" href={href(locale, `/${tool.slug}/`)}>
+      <a class="card" href={toolHref(tool.slug, locale)}>
         <b>{tool.emoji} {tool.name}</b>
         <small>{tool.description.slice(0, 100)}…</small>
       </a>
