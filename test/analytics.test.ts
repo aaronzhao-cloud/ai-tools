@@ -41,3 +41,14 @@ test('analytics: tool pages carry data-tool/category/mode and tracked sections',
   assert.ok(home.includes('data-track-section="tool_list"'));
   assert.ok(home.includes('data-track-section="how"'));
 });
+
+test('adsense: aivista.app has AdSense script, account meta and ads.txt', () => {
+  const site = read('src/config/site.ts');
+  assert.ok(site.includes('adsEnabled: true'));
+  assert.ok(site.includes("adsenseClientId: 'ca-pub-4539828417898921'"));
+  const layout = read('src/layouts/BaseLayout.astro');
+  assert.ok(layout.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='));
+  assert.ok(layout.includes('google-adsense-account'));
+  const ads = read('public/ads.txt').trim();
+  assert.equal(ads, 'google.com, pub-4539828417898921, DIRECT, f08c47fec0942fa0');
+});

@@ -86,11 +86,14 @@ const toolPaths = tools.map((x) => `/${x.slug}/`);
     </script>
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     {site.adsEnabled && site.adsenseClientId && (
-      <script
-        async
-        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsenseClientId}`}
-        crossorigin="anonymous"
-      ></script>
+      <>
+        <meta name="google-adsense-account" content={site.adsenseClientId} />
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsenseClientId}`}
+          crossorigin="anonymous"
+        ></script>
+      </>
     )}
   </head>
   <body>

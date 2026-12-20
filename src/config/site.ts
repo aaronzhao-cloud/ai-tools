@@ -28,8 +28,8 @@ export const site = {
   email: 'zhaoshaolong101@gmail.com',
   tagline: singleTool ? singleTool.description : hub.tagline,
   hubDomain: hub.domain,
-  adsEnabled: false,
-  adsenseClientId: '',
+  adsEnabled: true,
+  adsenseClientId: 'ca-pub-4539828417898921', // AdSense：aivista.app 站点所有权验证 + 展示
   gaId: '', // GA4 衡量 ID；Cloudflare 环境变量 PUBLIC_GA_ID 优先
 };
 
