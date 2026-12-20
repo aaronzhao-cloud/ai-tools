@@ -37,7 +37,7 @@ npm run dev      # http://localhost:4321
 npm run build    # 产物在 dist/
 ```
 
-Node 22.23.2，Astro 5（不能升 7，要求 Node ≥ 22.23.4）。
+Node 22.23.2，Astro 5。Cloudflare Pages 环境变量 `NODE_VERSION` 必须写完整版本号 `22.23.2`（不能只写 `22`）；仓库里已放 `.node-version` / `.nvmrc` 同为 `22.23.2`。
 
 ## 约定
 
