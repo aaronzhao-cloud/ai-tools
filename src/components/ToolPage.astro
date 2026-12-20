@@ -2,12 +2,15 @@
 import { t } from '../i18n/dict';
 import { tools, type Tool } from '../data/tools';
 import { isSingleSite, toolDomains, toolHref } from '../config/site';
+import { toolsForLocale, localizeTool } from '../i18n/tools/index';
 import MergePdf from './tools/MergePdf.astro';
 import SplitPdf from './tools/SplitPdf.astro';
 import ImagesToPdf from './tools/ImagesToPdf.astro';
 import SpeakToEnglish from './tools/SpeakToEnglish.astro';
 import BaziZiwei from './tools/BaziZiwei.astro';
 import TriviaQuiz from './tools/TriviaQuiz.astro';
+import SubtitleConvert from './tools/SubtitleConvert.astro';
+import DateCalculator from './tools/DateCalculator.astro';
 
 interface Props {
   tool: Tool;
@@ -21,14 +24,17 @@ const registry: Record<string, any> = {
   'split-pdf': SplitPdf,
   'jpg-to-pdf': ImagesToPdf,
   'speak-to-english': SpeakToEnglish,
+  'srt-to-vtt': SubtitleConvert,
+  'date-calculator': DateCalculator,
   'bazi-ziwei': BaziZiwei,
   'trivia-quiz': TriviaQuiz,
 };
 const ToolUi = registry[tool.slug];
-// 目录站：互链所有兄弟工具；单工具站：只链已经拆出去的独立域名
-const others = tools.filter(
-  (x) => x.slug !== tool.slug && (!isSingleSite || Boolean(toolDomains[x.slug]))
-);
+// 目录站：互链所有兄弟工具（只链该语种下存在的）；单工具站：只链已经拆出去的独立域名
+const others = toolsForLocale(locale)
+  .filter((x) => x.slug !== tool.slug && (!isSingleSite || Boolean(toolDomains[x.slug])))
+  .map((x) => localizeTool(x, locale));
+const lastUpdated = d.toolPage.lastUpdated.replace('{date}', tool.updated);
 ---
 <h1>{tool.h1}</h1>
 <p class="lead">{tool.intro}</p>
@@ -43,20 +49,17 @@ const others = tools.filter(
 </div>
 
 <section id="how" data-track-section="how">
-  <h2>{d.howTitle}</h2>
+  <h2>{d.toolPage.howTitle}</h2>
   <ol class="steps">
     {tool.steps.map((s) => <li>{s}</li>)}
   </ol>
   {tool.category !== 'writing' && (
-    <p style="color:var(--muted);font-size:14px">
-      All processing happens in your browser tab with JavaScript. Press ⌘D / Ctrl+D to keep the tool
-      available offline — once loaded it works without a network connection.
-    </p>
+    <p style="color:var(--muted);font-size:14px">{d.toolPage.localNote}</p>
   )}
 </section>
 
 <section data-track-section="faq">
-  <h2>{d.faqTitle}</h2>
+  <h2>{d.toolPage.faqTitle}</h2>
   {tool.faq.map((f) => (
     <details>
       <summary>{f.q}</summary>
@@ -67,7 +70,7 @@ const others = tools.filter(
 
 {others.length > 0 && (
   <section data-track-section="related">
-    <h2>{d.otherTools}</h2>
+    <h2>{d.toolPage.otherTools}</h2>
     <div class="cards">
       {others.map((o) => (
         <a class="card" href={toolHref(o.slug, locale)}>
@@ -79,6 +82,4 @@ const others = tools.filter(
   </section>
 )}
 
-<p style="color:var(--muted);font-size:13px;margin-top:32px">
-  Last updated {tool.updated}.
-</p>
+<p style="color:var(--muted);font-size:13px;margin-top:32px">{lastUpdated}</p>

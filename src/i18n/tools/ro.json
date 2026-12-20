@@ -1,0 +1,200 @@
+{
+  "merge-pdf": {
+    "name": "Îmbinați PDF",
+    "title": "Îmbinați PDF fără a încărca fișiere - gratuit, fără înregistrare",
+    "description": "Îmbinați fișierele PDF chiar în browser - nimic nu este încărcat, fără înscriere, fără limite de număr de fișiere și funcționează offline pe Mac, Windows și mobil.",
+    "h1": "Îmbinați fișierele PDF fără a le încărca",
+    "intro": "Aruncă fișierele PDF, stabilește ordinea, apasă îmbinare. Totul se întâmplă în această pagină, astfel încât documentele dvs. nu călătoresc niciodată la un server - care este esențialul atunci când fișierul este un contract, o factură sau o fișă medicală.",
+    "steps": [
+      "Aruncați două sau mai multe fișiere PDF (sau faceți clic pentru a le alege).",
+      "Reordonați cu săgețile — ordinea listei este ordinea paginilor.",
+      "Faceți clic pe Îmbinare, apoi pe Descărcare. Fișierul este construit pe mașina dvs."
+    ],
+    "faq": [
+      {
+        "q": "Fișierele mele sunt încărcate undeva?",
+        "a": "Nu. PDF-urile sunt citite de browser-ul dvs. și îmbinate în memorie. Nu există niciun server care să facă treaba, așa că nu se transmite nimic."
+      },
+      {
+        "q": "Există o limită de dimensiune sau număr de fișiere?",
+        "a": "Fără limită artificială. Plafonul practic este memoria dispozitivului dvs. - câteva sute de MB de PDF-uri sunt de obicei bune pe un laptop modern."
+      },
+      {
+        "q": "Funcționează offline?",
+        "a": "Da, odată ce pagina s-a încărcat. Dezactivează Wi-Fi și se îmbină în continuare."
+      }
+    ]
+  },
+  "split-pdf": {
+    "name": "Divizarea PDF-ului",
+    "title": "Împărțiți PDF în browser - gratuit, fără încărcare",
+    "description": "Împărțiți un PDF în pagini individuale sau extrageți doar paginile de care aveți nevoie, fără a încărca nimic. Se rulează local în browser, gratuit, fără înregistrare.",
+    "h1": "Împărțiți un PDF fără a-l încărca",
+    "intro": "Două moduri de a tăia: un PDF pe pagină (descărcat ca zip) sau extrageți un interval de pagini precum 1-3, 7, 12-15 într-un singur fișier nou. Documentul rămâne pe dispozitivul dvs.",
+    "steps": [
+      "Aruncă un PDF.",
+      "Alegeți „un fișier pe pagină” sau introduceți un interval de pagini.",
+      "Faceți clic pe Split, apoi descărcați fișierul zip sau un singur PDF."
+    ],
+    "faq": [
+      {
+        "q": "Ce format de interval de pagini pot introduce?",
+        "a": "Separat prin virgulă, cu liniuțe pentru intervale: 1-3, 7, 12-15. Spațiile sunt ignorate."
+      },
+      {
+        "q": "Fișierul original va fi schimbat?",
+        "a": "Nu. Instrumentul îl citește doar și scrie fișiere noi."
+      },
+      {
+        "q": "Există o limită de pagini?",
+        "a": "Fără limită grea. Documentele foarte mari (500+ pagini) pot dura câteva secunde și mai multă memorie."
+      }
+    ]
+  },
+  "jpg-to-pdf": {
+    "name": "JPG în PDF",
+    "title": "Convertor JPG în PDF - Fără încărcare, gratuit, fără înregistrare",
+    "description": "Transformați imaginile JPG și PNG într-un singur PDF fără a încărca fișierele. Funcționează în întregime în browserul dvs. - gratuit, fără filigran, fără înscriere, fără limită de pagini.",
+    "h1": "Convertiți local JPG și PNG în PDF",
+    "intro": "Capturi de ecran, chitanțe, pagini scanate - introduceți-le, alegeți A4 sau păstrați dimensiunea originală și obțineți un PDF curat. Fără filigran, fără încărcare.",
+    "steps": [
+      "Aruncă imaginile JPG sau PNG.",
+      "Alegeți o dimensiune de pagină (A4 cu margini sau potriviți imaginea).",
+      "Faceți clic pe Conversie, apoi Descărcați PDF-ul."
+    ],
+    "faq": [
+      {
+        "q": "Adaugă un filigran?",
+        "a": "Nu. PDF-ul conține doar imaginile dvs."
+      },
+      {
+        "q": "Pot amesteca JPG și PNG?",
+        "a": "Da, și își păstrează ordinea în listă, care devine ordinea paginilor."
+      },
+      {
+        "q": "Ce se întâmplă cu calitatea imaginii?",
+        "a": "Imaginile sunt încorporate așa cum sunt, nu re-comprimate de un server."
+      }
+    ]
+  },
+  "speak-to-english": {
+    "name": "Vorbește în engleză",
+    "title": "Vorbiți-vă limba, primiți e-mailuri în limba engleză naturală - gratuit",
+    "description": "Vorbiți chineză, bahasa indoneziană, vietnameză sau spaniolă și primiți în câteva secunde un e-mail sau un mesaj în engleză naturală. Utilizări zilnice gratuite, fără înscriere.",
+    "h1": "Spune-o în limba ta. Trimiteți-l în engleză naturală.",
+    "intro": "Vorbiți (sau tastați) în propria limbă – spuneți cui scrieți și de ce aveți nevoie – și primiți înapoi un e-mail sau un mesaj de chat în limba engleză curat, idiomatic. Creat pentru vânzări transfrontaliere, asistență și munca de zi cu zi.",
+    "steps": [
+      "Alegeți limba pe care o vorbiți, tipul de mesaj de care aveți nevoie și un ton.",
+      "Atingeți microfonul și vorbiți (sau tastați). Remediați orice cuvânt auzit greșit de recunoașterea vorbirii.",
+      "Apăsați „Make it native English”, apoi copiați rezultatul sau modificați tonul și regenerați."
+    ],
+    "faq": [
+      {
+        "q": "Vocea mea este încărcată?",
+        "a": "Nu este trimis niciun sunet către acest site. Discursul este transformat în text de recunoașterea vocală a browserului dvs. — în Chrome care utilizează serviciul de vorbire Google, în Safari Apple — și numai textul recunoscut este trimis către serviciul nostru AI pentru a fi rescris. Chrome, Edge și Safari acceptă intrarea vocală; în alte browsere, trebuie doar să tastați. Nu includeți niciodată parolele sau detaliile cardului."
+      },
+      {
+        "q": "Ce limbi pot vorbi?",
+        "a": "Chineză (mandarina), bahasa indoneziană, vietnameză, spaniolă, engleză, japoneză, coreeană și thailandeză."
+      },
+      {
+        "q": "Cât de bun este englezul?",
+        "a": "Solicitarea solicită modelul pentru limba engleză de afaceri naturală, idiomatică, păstrând în același timp faptele și cererile intacte, fără a inventa detalii. Citiți-l o dată înainte de a trimite - sunteți responsabil pentru mesajul final."
+      },
+      {
+        "q": "Este gratuit?",
+        "a": "Primiți 5 rescrieri gratuite în fiecare zi fără cont; numărul este păstrat în browserul dvs. Dacă aveți propria cheie API compatibilă cu OpenAI, o puteți conecta în Setări avansate."
+      }
+    ]
+  },
+  "srt-to-vtt": {
+    "name": "Convertor SRT în VTT",
+    "title": "Convertor SRT în VTT - gratuit, fără încărcare, funcționează offline",
+    "description": "Convertiți subtitrările SRT în VTT (WebVTT) sau VTT înapoi în SRT chiar în browser. Fișierele rămân pe dispozitivul dvs. - gratuit, fără înregistrare, fără filigran, fără limite.",
+    "h1": "Convertiți SRT în VTT (și VTT în SRT) în browser",
+    "intro": "Lipiți un fișier de subtitrare sau plasați un fișier .srt / .vtt, alegeți o direcție și descărcați rezultatul. Marcajele temporale, întreruperile de rând și etichetele de stil sunt gestionate automat și nu se încarcă nimic - conversia rulează pe dispozitivul dvs.",
+    "steps": [
+      "Aruncați un fișier .srt sau .vtt (sau lipiți textul).",
+      "Alegeți direcția: SRT → VTT sau VTT → SRT.",
+      "Faceți clic pe Conversie, apoi copiați rezultatul sau descărcați fișierul."
+    ],
+    "faq": [
+      {
+        "q": "Care este diferența dintre SRT și VTT?",
+        "a": "SRT este formatul mai vechi, simplu, folosit de majoritatea playerelor video; VTT (WebVTT) este standardul web folosit de playerele video HTML5 și platformele de streaming. Principala diferență vizuală este antetul WEBVTT și un punct în loc de virgulă înainte de milisecunde."
+      },
+      {
+        "q": "Fișierele mele sunt încărcate?",
+        "a": "Nu. Conversia rulează în întregime în fila browserului dvs. cu JavaScript. Fișierul de subtitrare nu părăsește dispozitivul."
+      },
+      {
+        "q": "Păstrează cronometrarea și întreruperile de linie?",
+        "a": "Da. Orele de început și de sfârșit ale tacului sunt păstrate la milisecundă, iar subtitrările pe mai multe linii rămân pe linii separate. Etichetele de poziție SRT precum {\\an8} sunt eliminate deoarece VTT nu le folosește."
+      },
+      {
+        "q": "Există o limită de dimensiune a fișierului?",
+        "a": "Fără limită fixă ​​- depinde de memoria browserului dvs. O subtitrare tipică de film de 2 ore (aproximativ 100 KB) se convertește instantaneu."
+      }
+    ]
+  },
+  "date-calculator": {
+    "name": "Calculator de date",
+    "title": "Calculator de date — Zile între date și Adăugați sau scădeți zile",
+    "description": "Numărați zilele, săptămânile și zilele lucrătoare dintre două date sau adăugați și scădeți zile din orice dată. Gratuit, instantaneu și funcționează chiar în browser - fără înregistrare.",
+    "h1": "Zilele dintre date și aritmetica datei, chiar în browser",
+    "intro": "Alegeți o dată de început și de sfârșit pentru a vedea numărul exact de zile, săptămâni și zile lucrătoare dintre ele sau adăugați și scădeți zile din orice dată. Calculele folosesc date calendaristice simple — fără fus orar, fără înscriere, nimic nu părăsește dispozitivul dvs.",
+    "steps": [
+      "Alegeți o dată de început și o dată de încheiere.",
+      "Citiți numărul total de zile, săptămâni și zile lucrătoare dintre ele.",
+      "Utilizați a doua casetă pentru a adăuga sau scădea zile din orice dată."
+    ],
+    "faq": [
+      {
+        "q": "Cum se numără zilele?",
+        "a": "Diferența este numărul de zile calendaristice de la data de început până la data de încheiere (data de încheiere minus data de începere). De exemplu, 1 martie până la 2 martie este 1 zi."
+      },
+      {
+        "q": "Weekend-urile sunt luate în calcul?",
+        "a": "Totalul zilelor include fiecare zi. Linia zilelor lucrătoare contorizează numai de luni până vineri în interiorul intervalului (ambele date incluse) și nu știe despre sărbătorile legale."
+      },
+      {
+        "q": "Se descurcă cu anii bisecti?",
+        "a": "Da. Datele sunt calculate pe calendarul real, deci 29 februarie se numără corect în anii bisecți."
+      },
+      {
+        "q": "Datele mele sunt trimise undeva?",
+        "a": "Nu. Toate calculele au loc în browser cu JavaScript; nu se incarca nimic."
+      }
+    ]
+  },
+  "trivia-quiz": {
+    "name": "World Trivia Quiz",
+    "title": "World Trivia Quiz — Joc gratuit de cunoștințe generale, 6 limbi",
+    "description": "Testați-vă cunoștințele generale despre geografie, știință, istorie, arte și sport. Runde cronometrate de 10 întrebări, explicații instantanee, 6 limbi, fără înscriere.",
+    "h1": "Trivia rapidă: 10 întrebări, 5 subiecte, 6 limbi",
+    "intro": "Alegeți un subiect și alergați cu ceasul. Fiecare răspuns vine cu o explicație pe o singură linie pe care o poți aminti. Joacă în engleză, 简体中文, Español, Deutsch, Français sau 日本語 — cele mai bune scoruri sunt salvate în browser.",
+    "steps": [
+      "Alegeți o limbă, apoi alegeți un subiect sau jucați mixt.",
+      "Răspunde la 10 întrebări înainte ca cronometrul de 15 secunde să se termine — viteza și striațiile adaugă puncte bonus.",
+      "Vedeți scorul, examinați fiecare răspuns și împărtășiți rezultatul."
+    ],
+    "faq": [
+      {
+        "q": "Este chiar gratuit?",
+        "a": "Da — fără cont și nimic de instalat. Jocul este susținut de reclame."
+      },
+      {
+        "q": "Ce limbi sunt disponibile?",
+        "a": "engleză, chineză simplificată, spaniolă, germană, franceză și japoneză. Traducerile au fost produse cu asistență AI și pot conține în continuare cuvinte pe care un vorbitor nativ le-ar șlefui."
+      },
+      {
+        "q": "Cum se calculează scorul meu?",
+        "a": "Fiecare răspuns corect câștigă 100 de puncte plus până la 50 pentru viteză, iar o serie de trei sau mai multe adaugă un bonus. Cel mai bun scor pe subiect este păstrat numai în browser."
+      },
+      {
+        "q": "Pot să joc offline?",
+        "a": "După ce pagina s-a încărcat, da — întreaga bancă de întrebări face parte din pagină."
+      }
+    ]
+  }
+}

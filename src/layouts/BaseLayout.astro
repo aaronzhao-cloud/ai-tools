@@ -1,7 +1,9 @@
 ---
-import { site, nav, isSingleSite, singleTool } from '../config/site';
+import { site, isSingleSite, singleTool } from '../config/site';
 import { tools } from '../data/tools';
-import { t, href } from '../i18n/dict';
+import {
+  t, href, HTML_LANG, OG_LOCALE, LOCALE_DEFS, LOCALE_SHORT, ALL_LANGS, localizePath, splitLocalePath,
+} from '../i18n/dict';
 import '../styles/global.css';
 
 interface Props {
@@ -10,35 +12,53 @@ interface Props {
   locale?: string;
   canonical: string;
   jsonLd?: Record<string, unknown> | null;
+  /** 去掉语言前缀后的站内路径，如 '/merge-pdf/'；用于 hreflang 和语言切换。 */
+  pathNoLocale?: string;
+  /** 当前页面在哪些语种下存在（默认全部语种）。 */
+  availableLocales?: string[];
 }
 const { title, description, locale = 'en', canonical, jsonLd = null } = Astro.props;
 const d = t(locale);
+const langTag = HTML_LANG[locale] ?? locale;
 const ogImage = `${site.domain}/og.png`;
 const gaId = ((import.meta.env.PUBLIC_GA_ID as string | undefined) || site.gaId || '').trim();
 // GA4 content_group: home | tool | page (single-tool sites: '/' is a tool).
 const rawPath = (canonical.replace(site.domain, '') || '/').split('#')[0].split('?')[0];
 const pagePath = rawPath.endsWith('/') ? rawPath : rawPath + '/';
+const pathNoLocale = Astro.props.pathNoLocale ?? splitLocalePath(pagePath).path;
+const availableLocales: string[] = Astro.props.availableLocales ?? ALL_LANGS;
+const strippedPath = pathNoLocale;
 let pageType = 'page';
-let pageName = pagePath;
+let pageName = strippedPath;
 if (singleTool) {
-  if (pagePath === '/') { pageType = 'tool'; pageName = singleTool.slug; }
-} else if (pagePath === '/') {
+  if (strippedPath === '/') { pageType = 'tool'; pageName = singleTool.slug; }
+} else if (strippedPath === '/') {
   pageType = 'home'; pageName = 'home';
 } else {
-  const tl = tools.find((x) => `/${x.slug}/` === pagePath);
+  const tl = tools.find((x) => `/${x.slug}/` === strippedPath);
   if (tl) { pageType = 'tool'; pageName = tl.slug; }
 }
-const toolPaths = tools.map((x) => `/${x.slug}/`);
+const toolPaths = tools.flatMap((x) =>
+  (x.locales && x.locales.length ? x.locales : ALL_LANGS).map((l) => localizePath(l, `/${x.slug}/`))
+);
+// hreflang alternates（只列该页面真实存在的语种）
+const absUrl = (l: string) => `${site.domain}${localizePath(l, pathNoLocale)}`;
+const alternates = availableLocales.map((l) => ({ hreflang: HTML_LANG[l] ?? l, href: absUrl(l) }));
+const xDefault = alternates.find((a) => a.hreflang === HTML_LANG.en)?.href ?? alternates[0]?.href ?? canonical;
+const clientDictJson = JSON.stringify({ common: d.common, tools: d.tools }).replace(/</g, '\\u003c');
 ---
 <!doctype html>
-<html lang={locale}>
+<html lang={langTag}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    <link rel="alternate" hreflang="x-default" href={xDefault} />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content={OG_LOCALE[locale] ?? 'en_US'} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -47,6 +67,7 @@ const toolPaths = tools.map((x) => `/${x.slug}/`);
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0b6b53" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/json" id="app-i18n" set:html={clientDictJson}></script>
     <script is:inline>
       (function () {
         // Failed /api/ calls → api_error (never breaks the page).
@@ -101,7 +122,31 @@ const toolPaths = tools.map((x) => `/${x.slug}/`);
       <div class="wrap">
         <a class="brand" href={href(locale, '/')} set:html={site.brandHtml} />
         <nav>
-          {nav.map((l) => <a href={l.href}>{l.label}</a>)}
+          {isSingleSite ? (
+            <a href={`${site.hubDomain}/`}>{d.nav.allTools}</a>
+          ) : (
+            <a href={href(locale, '/#tools')}>{d.nav.tools}</a>
+          )}
+          <a href={href(locale, '/#how')}>{d.nav.how}</a>
+          <details class="lang-menu">
+            <summary aria-label={d.nav.language} title={d.nav.language}>{LOCALE_SHORT[locale] ?? locale.toUpperCase()}</summary>
+            <ul>
+              {LOCALE_DEFS.map((l) => (
+                <li>
+                  {availableLocales.includes(l.code) ? (
+                    <a
+                      href={localizePath(l.code, pathNoLocale)}
+                      hreflang={l.htmlLang}
+                      lang={l.htmlLang}
+                      aria-current={l.code === locale ? 'true' : undefined}
+                    >{l.label}</a>
+                  ) : (
+                    <a href={localizePath(l.code, '/')} hreflang={l.htmlLang} lang={l.htmlLang}>{l.label}</a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </details>
         </nav>
       </div>
     </header>
@@ -112,9 +157,9 @@ const toolPaths = tools.map((x) => `/${x.slug}/`);
 
     <footer class="site">
       <div class="wrap">
-        <a href={href(locale, '/privacy/')}>Privacy</a>
-        <a href={href(locale, '/terms/')}>Terms</a>
-        {isSingleSite && <a href={`${site.hubDomain}/`}>More tools</a>}
+        <a href={href(locale, '/privacy/')}>{d.nav.privacy}</a>
+        <a href={href(locale, '/terms/')}>{d.nav.terms}</a>
+        {isSingleSite && <a href={`${site.hubDomain}/`}>{d.nav.moreTools}</a>}
         <div style="margin-top:10px">{d.footerNote} · {site.email}</div>
       </div>
     </footer>

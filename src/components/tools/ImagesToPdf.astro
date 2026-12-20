@@ -7,10 +7,10 @@ const { locale } = Astro.props;
 const d = t(locale);
 ---
 <div id="ip-root">
-  <div class="badge">{d.badge}</div>
+  <div class="badge">{d.common.badge}</div>
 
   <div class="dropzone" id="ip-drop">
-    {d.dropHere} — JPG, PNG, WebP
+    {d.common.dropHere} — {d.tools.images.dropSuffix}
     <input id="ip-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden />
   </div>
 
@@ -18,18 +18,18 @@ const d = t(locale);
 
   <div class="row">
     <label class="opt">
-      {d.pageSize}
+      {d.tools.images.pageSize}
       <select id="ip-size">
-        <option value="a4">{d.a4}</option>
-        <option value="fit">{d.matchImage}</option>
+        <option value="a4">{d.tools.images.a4}</option>
+        <option value="fit">{d.tools.images.matchImage}</option>
       </select>
     </label>
     <label class="opt" id="ip-margin-wrap">
-      {d.margin}
+      {d.tools.images.margin}
       <input id="ip-margin" type="number" value="10" min="0" max="40" step="1" style="width:70px" />
     </label>
-    <button class="btn" id="ip-go" disabled>Convert to PDF</button>
-    <button class="btn ghost" id="ip-clear" hidden>{d.clear}</button>
+    <button class="btn" id="ip-go" disabled>{d.tools.images.go}</button>
+    <button class="btn ghost" id="ip-clear" hidden>{d.common.clear}</button>
   </div>
 
   <div class="result" id="ip-result" hidden></div>
@@ -37,6 +37,8 @@ const d = t(locale);
 </div>
 
 <script>
+  import { ct, tt } from '../../i18n/client';
+
   const fmt = (b: number) => (b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
 
   const drop = document.getElementById('ip-drop')!;
@@ -146,7 +148,7 @@ const d = t(locale);
     errBox.hidden = true;
     result.hidden = true;
     const label = goBtn.textContent;
-    goBtn.textContent = 'Working…';
+    goBtn.textContent = ct('working');
     try {
       const { PDFDocument, PageSizes } = await import('pdf-lib');
       const pdf = await PDFDocument.create();
@@ -173,15 +175,19 @@ const d = t(locale);
 
       const bytes = await pdf.save();
       const blob = new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' });
-      result.innerHTML = `<strong>${files.length} image${files.length > 1 ? 's' : ''} → PDF (${fmt(blob.size)}).</strong> `;
+      result.textContent = '';
+      const strong = document.createElement('strong');
+      strong.textContent = tt('images', files.length > 1 ? 'doneMany' : 'doneOne', { n: files.length, size: fmt(blob.size) });
+      result.appendChild(strong);
+      result.appendChild(document.createTextNode(' '));
       const btn = document.createElement('button');
       btn.className = 'btn';
-      btn.textContent = 'Download PDF';
+      btn.textContent = ct('downloadPdf');
       btn.addEventListener('click', () => save(blob, 'images.pdf'));
       result.appendChild(btn);
       result.hidden = false;
     } catch (e: any) {
-      errBox.textContent = 'Could not convert these images. (' + (e?.message ?? e) + ')';
+      errBox.textContent = tt('images', 'error', { msg: e?.message ?? e });
       errBox.hidden = false;
     } finally {
       goBtn.textContent = label;

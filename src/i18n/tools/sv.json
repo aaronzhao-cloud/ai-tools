@@ -1,0 +1,200 @@
+{
+  "merge-pdf": {
+    "name": "Slå samman PDF",
+    "title": "Slå samman PDF utan att ladda upp filer – gratis, ingen registrering",
+    "description": "Slå ihop PDF-filer direkt i din webbläsare – ingenting laddas upp, ingen registrering, inga gränser för filantal och det fungerar offline på Mac, Windows och mobil.",
+    "h1": "Slå ihop PDF-filer utan att ladda upp dem",
+    "intro": "Släpp dina PDF-filer, ställ in ordningen, tryck sammanfoga. Allt händer på den här sidan, så dina dokument går aldrig till en server – vilket är hela poängen när filen är ett kontrakt, en faktura eller en journal.",
+    "steps": [
+      "Släpp två eller fler PDF-filer (eller klicka för att välja dem).",
+      "Ordna om med pilarna — listordningen är sidordningen.",
+      "Klicka på Sammanfoga och sedan på Ladda ned. Filen är byggd på din maskin."
+    ],
+    "faq": [
+      {
+        "q": "Laddas mina filer upp någonstans?",
+        "a": "Nej. PDF-filerna läses av din webbläsare och slås samman i minnet. Det finns ingen server som gör jobbet, så ingenting sänds."
+      },
+      {
+        "q": "Finns det en filstorlek eller antalsgräns?",
+        "a": "Ingen konstgjord gräns. Det praktiska taket är enhetens minne — några hundra MB PDF-filer är vanligtvis bra på en modern bärbar dator."
+      },
+      {
+        "q": "Fungerar det offline?",
+        "a": "Ja, när sidan har laddats. Stäng av Wi-Fi och det går fortfarande ihop."
+      }
+    ]
+  },
+  "split-pdf": {
+    "name": "Dela upp PDF",
+    "title": "Dela PDF i din webbläsare – gratis, ingen uppladdning",
+    "description": "Dela upp en PDF i enstaka sidor eller extrahera bara de sidor du behöver, utan att ladda upp något. Körs lokalt i din webbläsare, gratis, ingen registrering.",
+    "h1": "Dela en PDF utan att ladda upp den",
+    "intro": "Två sätt att klippa: en PDF-fil per sida (laddas ned som en zip), eller dra ut ett sidintervall som 1-3, 7, 12-15 till en enda ny fil. Dokumentet finns kvar på din enhet.",
+    "steps": [
+      "Släpp en PDF.",
+      "Välj \"en fil per sida\" eller skriv ett sidintervall.",
+      "Klicka på Dela och ladda sedan ned zip-filen eller den enskilda PDF-filen."
+    ],
+    "faq": [
+      {
+        "q": "Vilket sidintervallsformat kan jag skriva?",
+        "a": "Kommaseparerad, med bindestreck för intervall: 1-3, 7, 12-15. Mellanslag ignoreras."
+      },
+      {
+        "q": "Kommer originalfilen att ändras?",
+        "a": "Aldrig. Verktyget läser bara det och skriver nya filer."
+      },
+      {
+        "q": "Finns det en sidgräns?",
+        "a": "Ingen hård gräns. Mycket stora dokument (500+ sidor) kan ta några sekunder och mer minne."
+      }
+    ]
+  },
+  "jpg-to-pdf": {
+    "name": "JPG till PDF",
+    "title": "JPG till PDF-konverterare - ingen uppladdning, gratis, ingen registrering",
+    "description": "Förvandla JPG- och PNG-bilder till en PDF utan att ladda upp dina filer. Körs helt och hållet i din webbläsare - gratis, ingen vattenstämpel, ingen registrering, ingen begränsning på sidor.",
+    "h1": "Konvertera JPG och PNG till PDF lokalt",
+    "intro": "Skärmdumpar, kvitton, skannade sidor – släpp in dem, välj A4 eller behåll originalstorleken och få en ren PDF. Ingen vattenstämpel, ingen uppladdning.",
+    "steps": [
+      "Släpp dina JPG- eller PNG-bilder.",
+      "Välj en sidstorlek (A4 med marginaler, eller matcha bilden).",
+      "Klicka på Konvertera och sedan på Ladda ner PDF-filen."
+    ],
+    "faq": [
+      {
+        "q": "Lägger det till en vattenstämpel?",
+        "a": "Nej. PDF-filen innehåller bara dina bilder."
+      },
+      {
+        "q": "Kan jag blanda JPG och PNG?",
+        "a": "Ja, och de behåller sin ordning i listan, som blir sidordningen."
+      },
+      {
+        "q": "Vad händer med bildkvaliteten?",
+        "a": "Bilderna är inbäddade som de är, inte omkomprimerade av en server."
+      }
+    ]
+  },
+  "speak-to-english": {
+    "name": "Tala på engelska",
+    "title": "Tala ditt språk, få naturliga engelska e-postmeddelanden – gratis",
+    "description": "Tala kinesiska, Bahasa Indonesia, vietnamesiska eller spanska och få ett snyggt, naturligt engelskt e-postmeddelande eller meddelande på några sekunder. Gratis daglig användning, ingen registrering.",
+    "h1": "Säg det på ditt språk. Skicka den på naturlig engelska.",
+    "intro": "Prata (eller skriv) på ditt eget språk – säg vem du skriver till och vad du behöver – och få tillbaka ett rent, idiomatiskt engelskt e-post- eller chattmeddelande. Byggd för gränsöverskridande försäljning, support och vardagsarbete.",
+    "steps": [
+      "Välj det språk du talar, vilken typ av meddelande du behöver och en ton.",
+      "Tryck på mikrofonen och prata (eller skriv). Åtgärda alla ord som taligenkänningen hörde fel.",
+      "Tryck på \"Make it native English\", kopiera sedan resultatet eller justera tonen och regenerera."
+    ],
+    "faq": [
+      {
+        "q": "Är min röst uppladdad?",
+        "a": "Inget ljud skickas till denna webbplats. Tal omvandlas till text av din webbläsares taligenkänning – i Chrome som använder Googles taltjänst, i Safari Apples – och bara den igenkända texten skickas till vår AI-tjänst för att skrivas om. Chrome, Edge och Safari stöder röstinmatning; i andra webbläsare skriv bara. Inkludera aldrig lösenord eller kortuppgifter."
+      },
+      {
+        "q": "Vilka språk kan jag tala?",
+        "a": "kinesiska (mandarin), Bahasa Indonesia, vietnamesiska, spanska, engelska, japanska, koreanska och thailändska."
+      },
+      {
+        "q": "Hur bra är engelskan?",
+        "a": "Uppmaningen frågar modellen om naturlig, idiomatisk affärsengelska samtidigt som du behåller dina fakta och förfrågningar intakta, utan att hitta på detaljer. Läs den en gång innan du skickar – du är ansvarig för det slutliga meddelandet."
+      },
+      {
+        "q": "Är det gratis?",
+        "a": "Du får 5 gratis omskrivningar varje dag utan konto; räkningen sparas i din webbläsare. Om du har en egen OpenAI-kompatibel API-nyckel kan du koppla in den under Avancerade inställningar."
+      }
+    ]
+  },
+  "srt-to-vtt": {
+    "name": "SRT till VTT-omvandlare",
+    "title": "SRT till VTT Converter - Gratis, ingen uppladdning, fungerar offline",
+    "description": "Konvertera SRT-undertexter till VTT (WebVTT) eller VTT tillbaka till SRT direkt i din webbläsare. Filer stannar på din enhet – gratis, ingen registrering, ingen vattenstämpel, inga gränser.",
+    "h1": "Konvertera SRT till VTT (och VTT till SRT) i din webbläsare",
+    "intro": "Klistra in en undertextfil eller släpp en .srt/.vtt-fil, välj en riktning och ladda ner resultatet. Tidsstämplar, radbrytningar och stylingtaggar hanteras automatiskt och ingenting laddas upp – konverteringen körs på din enhet.",
+    "steps": [
+      "Släpp en .srt- eller .vtt-fil (eller klistra in texten).",
+      "Välj riktning: SRT → VTT eller VTT → SRT.",
+      "Klicka på Konvertera och kopiera sedan resultatet eller ladda ner filen."
+    ],
+    "faq": [
+      {
+        "q": "Vad är skillnaden mellan SRT och VTT?",
+        "a": "SRT är det äldre, enkla formatet som används av de flesta videospelare; VTT (WebVTT) är webbstandarden som används av HTML5-videospelare och streamingplattformar. Den största visuella skillnaden är WEBVTT-huvudet och en punkt istället för ett kommatecken före millisekunderna."
+      },
+      {
+        "q": "Är mina filer uppladdade?",
+        "a": "Nej. Konverteringen körs helt på din webbläsarflik med JavaScript. Din undertextfil lämnar aldrig din enhet."
+      },
+      {
+        "q": "Håller det tidpunkten och radbrytningarna?",
+        "a": "Ja. Cue start- och sluttider hålls på millisekund, och flerrads undertexter stannar på separata rader. SRT-positionstaggar som {\\an8} tas bort eftersom VTT inte använder dem."
+      },
+      {
+        "q": "Finns det en filstorleksgräns?",
+        "a": "Ingen fast gräns – det beror på ditt webbläsarminne. En typisk 2-timmars filmundertext (cirka 100 kB) konverteras omedelbart."
+      }
+    ]
+  },
+  "date-calculator": {
+    "name": "Datumkalkylator",
+    "title": "Datumkalkylator — dagar mellan datum och lägg till eller subtrahera dagar",
+    "description": "Räkna dagar, veckor och veckodagar mellan två datum, eller lägg till och subtrahera dagar från vilket datum som helst. Gratis, omedelbar och fungerar direkt i din webbläsare – ingen registrering.",
+    "h1": "Dagar mellan datum och datumräkning, direkt i din webbläsare",
+    "intro": "Välj ett start- och slutdatum för att se det exakta antalet dagar, veckor och veckodagar mellan dem, eller lägg till och subtrahera dagar från vilket datum som helst. Beräkningar använder vanliga kalenderdatum – inga tidszoner, ingen registrering, ingenting lämnar din enhet.",
+    "steps": [
+      "Välj ett startdatum och ett slutdatum.",
+      "Läs det totala antalet dagar, veckor och veckodagar mellan dem.",
+      "Använd den andra rutan för att lägga till eller subtrahera dagar från vilket datum som helst."
+    ],
+    "faq": [
+      {
+        "q": "Hur räknas dagarna?",
+        "a": "Skillnaden är antalet kalenderdagar från startdatum till slutdatum (slutdatum minus startdatum). Till exempel är 1 mars till 2 mars 1 dag."
+      },
+      {
+        "q": "Räknas helgerna?",
+        "a": "Det totala antalet dagar inkluderar varje dag. Vardagarsraden räknas endast måndag till fredag ​​inom intervallet (båda datumen inkluderade) och känner inte till helgdagar."
+      },
+      {
+        "q": "Klarar den skottår?",
+        "a": "Ja. Datum räknas ut på den riktiga kalendern, så den 29 februari räknas korrekt i skottår."
+      },
+      {
+        "q": "Skickas min data någonstans?",
+        "a": "Nej. Alla beräkningar sker i din webbläsare med JavaScript; ingenting laddas upp."
+      }
+    ]
+  },
+  "trivia-quiz": {
+    "name": "World Trivia Quiz",
+    "title": "World Trivia Quiz — Gratis allmän kunskapsspel, 6 språk",
+    "description": "Testa dina allmänna kunskaper inom geografi, vetenskap, historia, konst och sport. Tidsbestämda 10-frågerundor, omedelbara förklaringar, 6 språk, ingen registrering.",
+    "h1": "Quick-fire trivia: 10 frågor, 5 ämnen, 6 språk",
+    "intro": "Välj ett ämne och kör på klockan. Varje svar kommer med en förklaring på en rad som du kan komma ihåg. Spela på engelska, 简体中文, Español, Deutsch, Français eller 日本語 — bästa poäng sparas i din webbläsare.",
+    "steps": [
+      "Välj ett språk och välj sedan ett ämne eller spela blandat.",
+      "Svara på 10 frågor innan 15-sekunderstimern tar slut - hastighet och streck ger bonuspoäng.",
+      "Se ditt resultat, granska varje svar och dela resultatet."
+    ],
+    "faq": [
+      {
+        "q": "Är det verkligen gratis?",
+        "a": "Ja — inget konto och inget att installera. Spelet stöds av annonser."
+      },
+      {
+        "q": "Vilka språk är tillgängliga?",
+        "a": "Engelska, förenklad kinesiska, spanska, tyska, franska och japanska. Översättningar producerades med hjälp av AI och kan fortfarande innehålla formuleringar som en infödd talare skulle polera."
+      },
+      {
+        "q": "Hur beräknas min poäng?",
+        "a": "Varje rätt svar ger 100 poäng plus upp till 50 för snabbhet, och en rad på tre eller fler lägger till en bonus. Ditt bästa resultat per ämne sparas endast i din webbläsare."
+      },
+      {
+        "q": "Kan jag spela offline?",
+        "a": "Efter att sidan har laddats, ja — hela frågebanken är en del av sidan."
+      }
+    ]
+  }
+}

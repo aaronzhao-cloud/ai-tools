@@ -1,0 +1,200 @@
+{
+  "merge-pdf": {
+    "name": "Mesclar PDF",
+    "title": "Mesclar PDF sem fazer upload de arquivos — Gratuito, sem inscrição",
+    "description": "Mescle arquivos PDF diretamente no seu navegador: nada é carregado, nenhuma inscrição, nenhum limite de contagem de arquivos e funciona offline no Mac, Windows e dispositivos móveis.",
+    "h1": "Mesclar arquivos PDF sem carregá-los",
+    "intro": "Solte seus PDFs, defina a ordem e clique em mesclar. Tudo acontece dentro desta página, para que seus documentos nunca viajem para um servidor — que é o ponto principal quando o arquivo é um contrato, uma fatura ou um prontuário médico.",
+    "steps": [
+      "Solte dois ou mais arquivos PDF (ou clique para selecioná-los).",
+      "Reordene com as setas — a ordem da lista é a ordem das páginas.",
+      "Clique em Mesclar e em Baixar. O arquivo é criado em sua máquina."
+    ],
+    "faq": [
+      {
+        "q": "Meus arquivos são carregados em algum lugar?",
+        "a": "Não. Os PDFs são lidos pelo seu navegador e mesclados na memória. Não há servidor fazendo o trabalho, então nada é transmitido."
+      },
+      {
+        "q": "Existe um tamanho de arquivo ou limite de contagem?",
+        "a": "Sem limite artificial. O limite prático é a memória do seu dispositivo – algumas centenas de MB de PDFs geralmente são suficientes em um laptop moderno."
+      },
+      {
+        "q": "Funciona off-line?",
+        "a": "Sim, assim que a página for carregada. Desligue o Wi-Fi e ele ainda mesclará."
+      }
+    ]
+  },
+  "split-pdf": {
+    "name": "Dividir PDF",
+    "title": "Divida o PDF no seu navegador — grátis, sem upload",
+    "description": "Divida um PDF em páginas únicas ou extraia apenas as páginas necessárias, sem fazer upload de nada. Funciona localmente no seu navegador, gratuitamente, sem inscrição.",
+    "h1": "Divida um PDF sem carregá-lo",
+    "intro": "Duas maneiras de cortar: um PDF por página (baixado como zip) ou extrair um intervalo de páginas como 1-3, 7, 12-15 em um único arquivo novo. O documento permanece no seu dispositivo.",
+    "steps": [
+      "Solte um PDF.",
+      "Escolha “um arquivo por página” ou digite um intervalo de páginas.",
+      "Clique em Dividir e baixe o zip ou o PDF único."
+    ],
+    "faq": [
+      {
+        "q": "Que formato de intervalo de páginas posso digitar?",
+        "a": "Separados por vírgulas, com travessões para intervalos: 1-3, 7, 12-15. Os espaços são ignorados."
+      },
+      {
+        "q": "O arquivo original será alterado?",
+        "a": "Nunca. A ferramenta apenas lê e grava novos arquivos."
+      },
+      {
+        "q": "Existe um limite de páginas?",
+        "a": "Sem limite rígido. Documentos muito grandes (mais de 500 páginas) podem consumir alguns segundos e mais memória."
+      }
+    ]
+  },
+  "jpg-to-pdf": {
+    "name": "JPG para PDF",
+    "title": "Conversor JPG para PDF — Sem upload, grátis, sem inscrição",
+    "description": "Transforme imagens JPG e PNG em um PDF sem enviar seus arquivos. Funciona inteiramente no seu navegador – gratuito, sem marca d'água, sem inscrição, sem limite de páginas.",
+    "h1": "Converta JPG e PNG para PDF localmente",
+    "intro": "Capturas de tela, recibos, páginas digitalizadas – coloque-os, escolha A4 ou mantenha o tamanho original e obtenha um PDF limpo. Sem marca d'água, sem upload.",
+    "steps": [
+      "Solte suas imagens JPG ou PNG.",
+      "Escolha um tamanho de página (A4 com margens ou combine com a imagem).",
+      "Clique em Converter e baixe o PDF."
+    ],
+    "faq": [
+      {
+        "q": "Adiciona marca d'água?",
+        "a": "Não. O PDF contém apenas suas imagens."
+      },
+      {
+        "q": "Posso misturar JPG e PNG?",
+        "a": "Sim, e eles mantêm sua ordem na lista, que passa a ser a ordem das páginas."
+      },
+      {
+        "q": "O que acontece com a qualidade da imagem?",
+        "a": "As imagens são incorporadas como estão, não recompactadas por um servidor."
+      }
+    ]
+  },
+  "speak-to-english": {
+    "name": "Fale com inglês",
+    "title": "Fale seu idioma, receba e-mails em inglês natural — grátis",
+    "description": "Fale chinês, bahasa indonésio, vietnamita ou espanhol e receba um e-mail ou mensagem em inglês sofisticado e natural em segundos. Usos diários gratuitos, sem inscrição.",
+    "h1": "Diga em seu idioma. Envie em inglês natural.",
+    "intro": "Fale (ou digite) em seu próprio idioma – diga para quem você está escrevendo e o que você precisa – e receba de volta um e-mail ou uma mensagem de chat em inglês, limpo e idiomático. Construído para vendas internacionais, suporte e trabalho diário.",
+    "steps": [
+      "Escolha o idioma que você fala, o tipo de mensagem que você precisa e um tom.",
+      "Toque no microfone e fale (ou digite). Corrija qualquer palavra que o reconhecimento de fala tenha ouvido incorretamente.",
+      "Pressione \"Tornar inglês nativo\", copie o resultado ou ajuste o tom e regenere."
+    ],
+    "faq": [
+      {
+        "q": "Minha voz foi carregada?",
+        "a": "Nenhum áudio é enviado para este site. A fala é transformada em texto pelo reconhecimento de fala do seu navegador – no Chrome que usa o serviço de fala do Google, no Safari da Apple – e apenas o texto reconhecido é enviado ao nosso serviço de IA para ser reescrito. Chrome, Edge e Safari suportam entrada de voz; em outros navegadores basta digitar. Nunca inclua senhas ou detalhes do cartão."
+      },
+      {
+        "q": "Quais idiomas posso falar?",
+        "a": "Chinês (mandarim), bahasa indonésio, vietnamita, espanhol, inglês, japonês, coreano e tailandês."
+      },
+      {
+        "q": "Quão bom é o inglês?",
+        "a": "O prompt solicita ao modelo um inglês comercial natural e idiomático, mantendo seus fatos e solicitações intactos, sem inventar detalhes. Leia uma vez antes de enviar – você é responsável pela mensagem final."
+      },
+      {
+        "q": "É grátis?",
+        "a": "Você ganha 5 reescritas grátis todos os dias sem uma conta; a contagem é mantida no seu navegador. Se você tiver sua própria chave de API compatível com OpenAI, poderá conectá-la em Configurações avançadas."
+      }
+    ]
+  },
+  "srt-to-vtt": {
+    "name": "Conversor de SRT para VTT",
+    "title": "Conversor SRT para VTT – Gratuito, sem upload, funciona offline",
+    "description": "Converta legendas SRT para VTT (WebVTT) ou VTT de volta para SRT diretamente no seu navegador. Os arquivos permanecem no seu dispositivo — gratuitamente, sem inscrição, sem marca d'água, sem limites.",
+    "h1": "Converta SRT em VTT (e VTT em SRT) em seu navegador",
+    "intro": "Cole um arquivo de legenda ou solte um arquivo .srt/.vtt, escolha uma direção e baixe o resultado. Carimbos de data e hora, quebras de linha e tags de estilo são tratados automaticamente e nada é carregado – a conversão é executada no seu dispositivo.",
+    "steps": [
+      "Solte um arquivo .srt ou .vtt (ou cole o texto).",
+      "Escolha a direção: SRT → VTT ou VTT → SRT.",
+      "Clique em Converter e copie o resultado ou baixe o arquivo."
+    ],
+    "faq": [
+      {
+        "q": "Qual é a diferença entre SRT e VTT?",
+        "a": "SRT é o formato mais antigo e simples usado pela maioria dos reprodutores de vídeo; VTT (WebVTT) é o padrão da web usado por reprodutores de vídeo HTML5 e plataformas de streaming. A principal diferença visual é o cabeçalho WEBVTT e um ponto em vez de vírgula antes dos milissegundos."
+      },
+      {
+        "q": "Meus arquivos foram carregados?",
+        "a": "Não. A conversão é executada inteiramente na aba do seu navegador com JavaScript. Seu arquivo de legenda nunca sai do seu dispositivo."
+      },
+      {
+        "q": "Ele mantém o tempo e as quebras de linha?",
+        "a": "Sim. Os horários de início e término das dicas são mantidos em milissegundos e as legendas de várias linhas permanecem em linhas separadas. Tags de posição SRT como {\\an8} são removidas porque VTT não as utiliza."
+      },
+      {
+        "q": "Existe um limite de tamanho de arquivo?",
+        "a": "Sem limite fixo – depende da memória do seu navegador. Uma legenda típica de filme de 2 horas (cerca de 100 KB) é convertida instantaneamente."
+      }
+    ]
+  },
+  "date-calculator": {
+    "name": "Calculadora de Data",
+    "title": "Calculadora de data - dias entre datas e adição ou subtração de dias",
+    "description": "Conte os dias, semanas e dias da semana entre duas datas ou adicione e subtraia dias de qualquer data. Gratuito, instantâneo e funciona diretamente no seu navegador – sem inscrição.",
+    "h1": "Dias entre datas e aritmética de datas, diretamente no seu navegador",
+    "intro": "Escolha uma data de início e de término para ver o número exato de dias, semanas e dias da semana entre eles ou adicione e subtraia dias de qualquer data. Os cálculos usam datas simples do calendário — sem fusos horários, sem inscrição, nada sai do seu dispositivo.",
+    "steps": [
+      "Escolha uma data de início e uma data de término.",
+      "Leia o total de dias, semanas e dias da semana entre eles.",
+      "Use a segunda caixa para adicionar ou subtrair dias de qualquer data."
+    ],
+    "faq": [
+      {
+        "q": "Como são contados os dias?",
+        "a": "A diferença é o número de dias corridos desde a data de início até a data de término (a data de término menos a data de início). Por exemplo, 1º de março a 2 de março equivale a 1 dia."
+      },
+      {
+        "q": "Os fins de semana são contados?",
+        "a": "O total de dias inclui todos os dias. A linha de dias de semana conta apenas de segunda a sexta-feira dentro do intervalo (ambas as datas incluídas) e não considera feriados."
+      },
+      {
+        "q": "Ele lida com anos bissextos?",
+        "a": "Sim. As datas são calculadas no calendário real, portanto, 29 de fevereiro é contado corretamente em anos bissextos."
+      },
+      {
+        "q": "Meus dados são enviados para algum lugar?",
+        "a": "Não. Todos os cálculos acontecem no seu navegador com JavaScript; nada é carregado."
+      }
+    ]
+  },
+  "trivia-quiz": {
+    "name": "Questionário mundial de curiosidades",
+    "title": "World Trivia Quiz - Jogo de conhecimentos gerais gratuito, 6 idiomas",
+    "description": "Teste seus conhecimentos gerais em geografia, ciências, história, artes e esportes. Rodadas cronometradas de 10 perguntas, explicações instantâneas, 6 idiomas, sem inscrição.",
+    "h1": "Curiosidades rápidas: 10 perguntas, 5 tópicos, 6 idiomas",
+    "intro": "Escolha um tópico e corra contra o relógio. Cada resposta vem com uma explicação de uma linha que você pode lembrar. Jogue em inglês, 简体中文, espanhol, alemão, francês ou 日本語 — as melhores pontuações são salvas no seu navegador.",
+    "steps": [
+      "Escolha um idioma e, em seguida, escolha um tópico ou jogue de forma mista.",
+      "Responda 10 perguntas antes que o tempo de 15 segundos acabe – velocidade e sequências adicionam pontos extras.",
+      "Veja sua pontuação, revise cada resposta e compartilhe o resultado."
+    ],
+    "faq": [
+      {
+        "q": "É realmente grátis?",
+        "a": "Sim – sem conta e nada para instalar. O jogo é suportado por anúncios."
+      },
+      {
+        "q": "Quais idiomas estão disponíveis?",
+        "a": "Inglês, chinês simplificado, espanhol, alemão, francês e japonês. As traduções foram produzidas com assistência de IA e ainda podem conter palavras que um falante nativo aperfeiçoaria."
+      },
+      {
+        "q": "Como minha pontuação é calculada?",
+        "a": "Cada resposta correta ganha 100 pontos mais até 50 por velocidade, e uma sequência de três ou mais adiciona um bônus. Sua melhor pontuação por tópico é mantida apenas no seu navegador."
+      },
+      {
+        "q": "Posso jogar off-line?",
+        "a": "Depois que a página for carregada, sim – todo o banco de questões faz parte da página."
+      }
+    ]
+  }
+}

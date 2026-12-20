@@ -1,0 +1,200 @@
+{
+  "merge-pdf": {
+    "name": "Sloučit PDF",
+    "title": "Sloučit PDF bez nahrávání souborů – zdarma, bez registrace",
+    "description": "Slučujte soubory PDF přímo ve svém prohlížeči – nic se nenahrává, žádná registrace, žádné omezení počtu souborů a funguje to offline na Macu, Windows a mobilu.",
+    "h1": "Sloučit soubory PDF bez jejich nahrávání",
+    "intro": "Pusťte soubory PDF, nastavte pořadí a stiskněte tlačítko sloučit. Vše se děje na této stránce, takže vaše dokumenty nikdy neputují na server – což je úplný bod, když je souborem smlouva, faktura nebo lékařský záznam.",
+    "steps": [
+      "Přetáhněte dva nebo více souborů PDF (nebo je vyberte kliknutím).",
+      "Změnit pořadí pomocí šipek — pořadí seznamu odpovídá pořadí stránek.",
+      "Klikněte na Sloučit a poté na Stáhnout. Soubor je vytvořen na vašem počítači."
+    ],
+    "faq": [
+      {
+        "q": "Jsou moje soubory někde nahrané?",
+        "a": "Ne. Soubory PDF jsou čteny vaším prohlížečem a sloučeny v paměti. Práci neprovádí žádný server, takže se nic nepřenáší."
+      },
+      {
+        "q": "Existuje limit velikosti souboru nebo počtu?",
+        "a": "Žádný umělý limit. Praktickým stropem je paměť vašeho zařízení – několik set MB souborů PDF je na moderním notebooku obvykle v pořádku."
+      },
+      {
+        "q": "Funguje to offline?",
+        "a": "Ano, jakmile se stránka načte. Vypněte Wi-Fi a stále se sloučí."
+      }
+    ]
+  },
+  "split-pdf": {
+    "name": "Rozdělit PDF",
+    "title": "Rozdělit PDF ve vašem prohlížeči – zdarma, bez nahrávání",
+    "description": "Rozdělte PDF na jednotlivé stránky nebo extrahujte pouze stránky, které potřebujete, aniž byste cokoli nahrávali. Běží lokálně ve vašem prohlížeči, zdarma, bez registrace.",
+    "h1": "Rozdělit PDF bez jeho nahrání",
+    "intro": "Dva způsoby, jak vyjmout: jeden PDF na stránku (staženo jako zip), nebo vytáhnout rozsah stránek jako 1-3, 7, 12-15 do jednoho nového souboru. Dokument zůstane ve vašem zařízení.",
+    "steps": [
+      "Pusťte jeden PDF.",
+      "Zvolte \"jeden soubor na stránku\" nebo zadejte rozsah stránek.",
+      "Klikněte na Rozdělit a poté si stáhněte zip nebo jeden soubor PDF."
+    ],
+    "faq": [
+      {
+        "q": "Jaký formát rozsahu stránek mohu zadat?",
+        "a": "Oddělené čárkou, s pomlčkami pro rozsahy: 1-3, 7, 12-15. Mezery jsou ignorovány."
+      },
+      {
+        "q": "Bude původní soubor změněn?",
+        "a": "Nikdy. Nástroj jej pouze čte a zapisuje nové soubory."
+      },
+      {
+        "q": "Je nějaký počet stránek?",
+        "a": "Žádný pevný limit. Velmi velké dokumenty (více než 500 stránek) mohou trvat několik sekund a více paměti."
+      }
+    ]
+  },
+  "jpg-to-pdf": {
+    "name": "JPG do PDF",
+    "title": "Převaděč JPG do PDF – bez nahrávání, zdarma, bez registrace",
+    "description": "Převeďte obrázky JPG a PNG do jednoho PDF bez nahrávání souborů. Běží zcela ve vašem prohlížeči – zdarma, bez vodoznaku, bez registrace, bez omezení stránek.",
+    "h1": "Převeďte JPG a PNG do PDF lokálně",
+    "intro": "Snímky obrazovky, účtenky, naskenované stránky – vložte je, vyberte si A4 nebo ponechte původní velikost a získejte jedno čisté PDF. Žádný vodoznak, žádné nahrávání.",
+    "steps": [
+      "Pusťte své obrázky JPG nebo PNG.",
+      "Vyberte velikost stránky (A4 s okraji nebo shodujte se s obrázkem).",
+      "Klikněte na Převést a poté Stáhnout PDF."
+    ],
+    "faq": [
+      {
+        "q": "Přidává vodoznak?",
+        "a": "Ne. PDF obsahuje pouze vaše obrázky."
+      },
+      {
+        "q": "Mohu kombinovat JPG a PNG?",
+        "a": "Ano, a ponechají si své pořadí v seznamu, který se stane pořadím stránek."
+      },
+      {
+        "q": "Co se stane s kvalitou obrazu?",
+        "a": "Obrázky jsou vloženy tak, jak jsou, nejsou znovu komprimovány serverem."
+      }
+    ]
+  },
+  "speak-to-english": {
+    "name": "Mluvte anglicky",
+    "title": "Mluvte svým jazykem, získejte přirozené anglické e-maily – zdarma",
+    "description": "Mluvte čínsky, bahasa indonéština, vietnamština nebo španělština a získejte e-mail nebo zprávu v přirozené angličtině během několika sekund. Denní použití zdarma, bez registrace.",
+    "h1": "Řekněte to ve svém jazyce. Pošlete to v přirozené angličtině.",
+    "intro": "Mluvte (nebo pište) ve svém vlastním jazyce – řekněte, komu píšete a co potřebujete – a získejte zpět čistý, typický anglický e-mail nebo chatovou zprávu. Vytvořeno pro přeshraniční prodej, podporu a každodenní práci.",
+    "steps": [
+      "Vyberte jazyk, kterým mluvíte, typ zprávy, kterou potřebujete, a tón.",
+      "Klepněte na mikrofon a mluvte (nebo napište). Opravte jakékoli slovo, které rozpoznávání řeči zaslechlo.",
+      "Stiskněte „Make it native English“, poté zkopírujte výsledek nebo dolaďte tón a regenerujte."
+    ],
+    "faq": [
+      {
+        "q": "Je můj hlas nahraný?",
+        "a": "Na tento web není odesílán žádný zvuk. Řeč je přeměněna na text pomocí rozpoznávání řeči vašeho prohlížeče – v Chrome, který používá hlasovou službu Google, v Safari od Apple – a pouze rozpoznaný text je odeslán naší službě AI k přepsání. Chrome, Edge a Safari podporují hlasový vstup; v jiných prohlížečích stačí napsat. Nikdy neuvádějte hesla nebo údaje o kartě."
+      },
+      {
+        "q": "Které jazyky mohu mluvit?",
+        "a": "Čínština (mandarínština), indonéská bahasa, vietnamština, španělština, angličtina, japonština, korejština a thajština."
+      },
+      {
+        "q": "Jak dobrá je angličtina?",
+        "a": "Výzva žádá modelku o přirozenou, idiomatickou obchodní angličtinu, přičemž vaše fakta a požadavky zůstávají nedotčené, bez vymýšlení detailů. Před odesláním si ji jednou přečtěte – za konečnou zprávu odpovídáte vy."
+      },
+      {
+        "q": "je to zdarma?",
+        "a": "Získáte 5 bezplatných přepsání každý den bez účtu; počet je uložen ve vašem prohlížeči. Pokud máte svůj vlastní klíč API kompatibilní s OpenAI, můžete jej zapojit v části Pokročilá nastavení."
+      }
+    ]
+  },
+  "srt-to-vtt": {
+    "name": "Převodník SRT na VTT",
+    "title": "Převodník SRT na VTT – zdarma, bez nahrávání, funguje offline",
+    "description": "Převeďte titulky SRT na VTT (WebVTT) nebo VTT zpět na SRT přímo ve vašem prohlížeči. Soubory zůstanou ve vašem zařízení – zdarma, bez registrace, bez vodoznaku, bez omezení.",
+    "h1": "Převeďte SRT na VTT (a VTT na SRT) ve vašem prohlížeči",
+    "intro": "Vložte soubor s titulky nebo přetáhněte soubor .srt / .vtt, vyberte směr a stáhněte výsledek. Časová razítka, konce řádků a stylingové značky se zpracovávají automaticky a nic se nenahrává – převod běží na vašem zařízení.",
+    "steps": [
+      "Přetáhněte soubor .srt nebo .vtt (nebo vložte text).",
+      "Vyberte směr: SRT → VTT nebo VTT → SRT.",
+      "Klikněte na Převést a zkopírujte výsledek nebo stáhněte soubor."
+    ],
+    "faq": [
+      {
+        "q": "Jaký je rozdíl mezi SRT a VTT?",
+        "a": "SRT je starší, jednoduchý formát používaný většinou video přehrávačů; VTT (WebVTT) je webový standard používaný přehrávači videa HTML5 a streamovacími platformami. Hlavním vizuálním rozdílem je záhlaví WEBVTT a tečka místo čárky před milisekundami."
+      },
+      {
+        "q": "Jsou moje soubory nahrané?",
+        "a": "Ne. Převod probíhá výhradně na kartě prohlížeče pomocí JavaScriptu. Soubor s titulky nikdy neopustí vaše zařízení."
+      },
+      {
+        "q": "Dodržuje časování a zalomení řádků?",
+        "a": "Ano. Čas začátku a konce cue se udržuje na milisekundy a víceřádkové titulky zůstávají na samostatných řádcích. Značky pozice SRT jako {\\an8} jsou odstraněny, protože je VTT nepoužívá."
+      },
+      {
+        "q": "Je nějaký limit velikosti souboru?",
+        "a": "Žádný pevný limit – záleží na paměti vašeho prohlížeče. Typické 2hodinové filmové titulky (kolem 100 kB) se převedou okamžitě."
+      }
+    ]
+  },
+  "date-calculator": {
+    "name": "Kalkulačka data",
+    "title": "Kalkulačka data — Dny mezi daty & Přidat nebo Odečíst dny",
+    "description": "Počítejte dny, týdny a dny v týdnu mezi dvěma daty nebo přidejte a odečtěte dny od libovolného data. Zdarma, okamžitě a funguje přímo ve vašem prohlížeči – bez registrace.",
+    "h1": "Dny mezi daty a aritmetika data přímo ve vašem prohlížeči",
+    "intro": "Vyberte počáteční a koncové datum, abyste viděli přesný počet dnů, týdnů a dnů v týdnu mezi nimi, nebo přidejte a odečtěte dny od libovolného data. Výpočty používají obyčejná kalendářní data – žádná časová pásma, žádná registrace, nic neopustí vaše zařízení.",
+    "steps": [
+      "Vyberte datum zahájení a datum ukončení.",
+      "Přečtěte si celkové dny, týdny a dny v týdnu mezi nimi.",
+      "Pomocí druhého pole můžete přidat nebo odečíst dny od libovolného data."
+    ],
+    "faq": [
+      {
+        "q": "Jak se počítají dny?",
+        "a": "Rozdíl je v počtu kalendářních dnů od data zahájení do data ukončení (datum ukončení mínus datum zahájení). Například od 1. do 2. března je 1 den."
+      },
+      {
+        "q": "Počítají se víkendy?",
+        "a": "Celkový počet dní zahrnuje každý den. Řádek pro pracovní dny počítá v rámci rozsahu pouze pondělí až pátek (včetně obou dat) a nezná státní svátky."
+      },
+      {
+        "q": "Zvládá přestupné roky?",
+        "a": "Ano. Data se počítají podle skutečného kalendáře, takže 29. únor se počítá správně v přestupných letech."
+      },
+      {
+        "q": "Odesílají se moje data někam?",
+        "a": "Ne. Všechny výpočty probíhají ve vašem prohlížeči pomocí JavaScriptu; nic není nahráno."
+      }
+    ]
+  },
+  "trivia-quiz": {
+    "name": "Světový kvíz Trivia",
+    "title": "World Trivia Quiz — bezplatná hra pro obecné znalosti, 6 jazyků",
+    "description": "Otestujte si své všeobecné znalosti ze zeměpisu, vědy, historie, umění a sportu. Časovaná kola s 10 otázkami, okamžitá vysvětlení, 6 jazyků, bez registrace.",
+    "h1": "Rychlopalné drobnosti: 10 otázek, 5 témat, 6 jazyků",
+    "intro": "Vyberte si téma a běžte s časem. Každá odpověď obsahuje jednořádkové vysvětlení, které si pamatujete. Hrajte v angličtině, 简体中文, Español, Deutsch, Français nebo 日本語 – nejlepší skóre se uloží do vašeho prohlížeče.",
+    "steps": [
+      "Vyberte jazyk a poté vyberte téma nebo hrajte smíšeně.",
+      "Odpovězte na 10 otázek, než vyprší 15sekundový časovač – rychlost a pruhy přidávají bonusové body.",
+      "Podívejte se na své skóre, zkontrolujte každou odpověď a sdílejte výsledek."
+    ],
+    "faq": [
+      {
+        "q": "Je to opravdu zdarma?",
+        "a": "Ano – žádný účet a nic k instalaci. Hra je podporována reklamami."
+      },
+      {
+        "q": "Které jazyky jsou k dispozici?",
+        "a": "Angličtina, zjednodušená čínština, španělština, němčina, francouzština a japonština. Překlady byly vytvořeny s pomocí umělé inteligence a mohou stále obsahovat formulace, které by rodilý mluvčí vypiloval."
+      },
+      {
+        "q": "Jak se počítá moje skóre?",
+        "a": "Každá správná odpověď získá 100 bodů plus až 50 za rychlost a série tří a více přidává bonus. Vaše nejlepší skóre na téma je uloženo pouze ve vašem prohlížeči."
+      },
+      {
+        "q": "Mohu hrát offline?",
+        "a": "Po načtení stránky ano — celá banka otázek je součástí stránky."
+      }
+    ]
+  }
+}

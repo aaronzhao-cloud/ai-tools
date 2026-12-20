@@ -1,0 +1,200 @@
+{
+  "merge-pdf": {
+    "name": "Fusionner un PDF",
+    "title": "Fusionner des PDF sans télécharger de fichiers – Gratuit, sans inscription",
+    "description": "Fusionnez des fichiers PDF directement dans votre navigateur : rien n'est téléchargé, aucune inscription, aucune limite de nombre de fichiers et cela fonctionne hors ligne sur Mac, Windows et mobile.",
+    "h1": "Fusionner des fichiers PDF sans les télécharger",
+    "intro": "Déposez vos PDF, définissez l'ordre, cliquez sur Fusionner. Tout se passe à l'intérieur de cette page, donc vos documents ne transitent jamais vers un serveur, ce qui est tout l'intérêt lorsque le dossier est un contrat, une facture ou un dossier médical.",
+    "steps": [
+      "Déposez deux fichiers PDF ou plus (ou cliquez pour les sélectionner).",
+      "Réorganisez avec les flèches – l’ordre de la liste est l’ordre des pages.",
+      "Cliquez sur Fusionner, puis sur Télécharger. Le fichier est construit sur votre machine."
+    ],
+    "faq": [
+      {
+        "q": "Mes fichiers sont-ils téléchargés n'importe où ?",
+        "a": "Non. Les PDF sont lus par votre navigateur et fusionnés en mémoire. Aucun serveur ne fait le travail, donc rien n'est transmis."
+      },
+      {
+        "q": "Y a-t-il une taille de fichier ou une limite de nombre ?",
+        "a": "Aucune limite artificielle. Le plafond pratique est la mémoire de votre appareil : quelques centaines de Mo de PDF suffisent généralement sur un ordinateur portable moderne."
+      },
+      {
+        "q": "Est-ce que ça marche hors ligne ?",
+        "a": "Oui, une fois la page chargée. Désactivez le Wi-Fi et il fusionne toujours."
+      }
+    ]
+  },
+  "split-pdf": {
+    "name": "Fractionner un PDF",
+    "title": "Divisez un PDF dans votre navigateur – Gratuit, sans téléchargement",
+    "description": "Divisez un PDF en pages uniques ou extrayez uniquement les pages dont vous avez besoin, sans rien télécharger. Fonctionne localement dans votre navigateur, gratuitement, sans inscription.",
+    "h1": "Diviser un PDF sans le télécharger",
+    "intro": "Deux façons de couper : un PDF par page (téléchargé sous forme de zip) ou d'extraire une plage de pages comme 1-3, 7, 12-15 dans un seul nouveau fichier. Le document reste sur votre appareil.",
+    "steps": [
+      "Déposez un PDF.",
+      "Choisissez « un fichier par page » ou saisissez une plage de pages.",
+      "Cliquez sur Diviser, puis téléchargez le zip ou le PDF unique."
+    ],
+    "faq": [
+      {
+        "q": "Quel format de plage de pages puis-je saisir ?",
+        "a": "Séparés par des virgules, avec des tirets pour les plages : 1-3, 7, 12-15. Les espaces sont ignorés."
+      },
+      {
+        "q": "Le fichier original sera-t-il modifié ?",
+        "a": "Jamais. L'outil le lit uniquement et écrit de nouveaux fichiers."
+      },
+      {
+        "q": "Y a-t-il une limite de pages ?",
+        "a": "Pas de limite stricte. Les documents très volumineux (plus de 500 pages) peuvent prendre quelques secondes et plus de mémoire."
+      }
+    ]
+  },
+  "jpg-to-pdf": {
+    "name": "JPG en PDF",
+    "title": "Convertisseur JPG en PDF – Pas de téléchargement, gratuit, sans inscription",
+    "description": "Transformez les images JPG et PNG en un seul PDF sans télécharger vos fichiers. Fonctionne entièrement dans votre navigateur – gratuit, sans filigrane, sans inscription, sans limite de pages.",
+    "h1": "Convertir localement JPG et PNG en PDF",
+    "intro": "Captures d'écran, reçus, pages numérisées : déposez-les, choisissez A4 ou conservez le format d'origine et obtenez un PDF propre. Pas de filigrane, pas de téléchargement.",
+    "steps": [
+      "Déposez vos images JPG ou PNG.",
+      "Choisissez un format de page (A4 avec marges ou correspondant à l'image).",
+      "Cliquez sur Convertir, puis Téléchargez le PDF."
+    ],
+    "faq": [
+      {
+        "q": "Est-ce que ça ajoute un filigrane ?",
+        "a": "Non. Le PDF contient uniquement vos images."
+      },
+      {
+        "q": "Puis-je mélanger JPG et PNG ?",
+        "a": "Oui, et ils conservent leur ordre dans la liste, qui devient l'ordre des pages."
+      },
+      {
+        "q": "Qu'arrive-t-il à la qualité de l'image ?",
+        "a": "Les images sont intégrées telles quelles, non recompressées par un serveur."
+      }
+    ]
+  },
+  "speak-to-english": {
+    "name": "Parler en anglais",
+    "title": "Parlez votre langue et recevez des e-mails en anglais naturel – gratuitement",
+    "description": "Parlez chinois, bahasa indonésien, vietnamien ou espagnol et recevez un e-mail ou un message en anglais soigné et naturel en quelques secondes. Utilisations quotidiennes gratuites, sans inscription.",
+    "h1": "Dites-le dans votre langue. Envoyez-le en anglais naturel.",
+    "intro": "Parlez (ou tapez) dans votre propre langue – dites à qui vous écrivez et ce dont vous avez besoin – et recevez un e-mail ou un message de discussion en anglais clair et idiomatique. Conçu pour les ventes transfrontalières, l'assistance et le travail quotidien.",
+    "steps": [
+      "Choisissez la langue que vous parlez, le type de message dont vous avez besoin et un ton.",
+      "Appuyez sur le micro et parlez (ou tapez). Corrigez n'importe quel mot que la reconnaissance vocale a mal entendu.",
+      "Appuyez sur \"Rendre l'anglais natif\", puis copiez le résultat ou modifiez le ton et régénérez-le."
+    ],
+    "faq": [
+      {
+        "q": "Ma voix est-elle téléchargée ?",
+        "a": "Aucun audio n'est envoyé à ce site. La parole est transformée en texte par la reconnaissance vocale de votre navigateur — dans Chrome qui utilise le service vocal de Google, dans Safari d'Apple — et seul le texte reconnu est envoyé à notre service d'IA pour être réécrit. Chrome, Edge et Safari prennent en charge la saisie vocale ; dans d'autres navigateurs, tapez simplement. N'incluez jamais de mots de passe ou de détails de carte."
+      },
+      {
+        "q": "Quelles langues puis-je parler ?",
+        "a": "Chinois (mandarin), bahasa indonésien, vietnamien, espagnol, anglais, japonais, coréen et thaï."
+      },
+      {
+        "q": "L'anglais est-il bon ?",
+        "a": "L'invite demande au modèle un anglais des affaires naturel et idiomatique tout en gardant vos faits et vos demandes intacts, sans inventer de détails. Lisez-le une fois avant de l’envoyer – vous êtes responsable du message final."
+      },
+      {
+        "q": "Est-ce gratuit ?",
+        "a": "Vous obtenez 5 réécritures gratuites chaque jour sans compte ; le décompte est conservé dans votre navigateur. Si vous disposez de votre propre clé API compatible OpenAI, vous pouvez la connecter sous Paramètres avancés."
+      }
+    ]
+  },
+  "srt-to-vtt": {
+    "name": "Convertisseur SRT en VTT",
+    "title": "Convertisseur SRT en VTT - Gratuit, sans téléchargement, fonctionne hors ligne",
+    "description": "Convertissez les sous-titres SRT en VTT (WebVTT) ou VTT en SRT directement dans votre navigateur. Les fichiers restent sur votre appareil – gratuitement, sans inscription, sans filigrane, sans limites.",
+    "h1": "Convertissez SRT en VTT (et VTT en SRT) dans votre navigateur",
+    "intro": "Collez un fichier de sous-titres ou déposez un fichier .srt / .vtt, choisissez une direction et téléchargez le résultat. Les horodatages, les sauts de ligne et les balises de style sont gérés automatiquement et rien n'est téléchargé : la conversion s'exécute sur votre appareil.",
+    "steps": [
+      "Déposez un fichier .srt ou .vtt (ou collez le texte).",
+      "Choisissez la direction : SRT → VTT ou VTT → SRT.",
+      "Cliquez sur Convertir, puis copiez le résultat ou téléchargez le fichier."
+    ],
+    "faq": [
+      {
+        "q": "Quelle est la différence entre SRT et VTT ?",
+        "a": "SRT est le format simple et ancien utilisé par la plupart des lecteurs vidéo ; VTT (WebVTT) est le standard Web utilisé par les lecteurs vidéo HTML5 et les plateformes de streaming. La principale différence visuelle est l'en-tête WEBVTT et un point au lieu d'une virgule avant les millisecondes."
+      },
+      {
+        "q": "Mes fichiers sont-ils téléchargés ?",
+        "a": "Non. La conversion s'exécute entièrement dans l'onglet de votre navigateur avec JavaScript. Votre fichier de sous-titres ne quitte jamais votre appareil."
+      },
+      {
+        "q": "Est-ce qu'il conserve le timing et les sauts de ligne ?",
+        "a": "Oui. Les heures de début et de fin des repères sont conservées à la milliseconde près et les sous-titres multilignes restent sur des lignes distinctes. Les balises de position SRT comme {\\an8} sont supprimées car VTT ne les utilise pas."
+      },
+      {
+        "q": "Y a-t-il une limite de taille de fichier ?",
+        "a": "Aucune limite fixe — cela dépend de la mémoire de votre navigateur. Un sous-titre typique d'un film de 2 heures (environ 100 Ko) est converti instantanément."
+      }
+    ]
+  },
+  "date-calculator": {
+    "name": "Calculateur de dates",
+    "title": "Calculateur de dates - Jours entre les dates et ajouter ou soustraire des jours",
+    "description": "Comptez les jours, les semaines et les jours de la semaine entre deux dates, ou ajoutez et soustrayez des jours à n'importe quelle date. Gratuit, instantané et fonctionne directement dans votre navigateur – aucune inscription.",
+    "h1": "Jours entre les dates et arithmétique des dates, directement dans votre navigateur",
+    "intro": "Choisissez une date de début et de fin pour voir le nombre exact de jours, de semaines et de jours de la semaine entre eux, ou ajoutez et soustrayez des jours à n'importe quelle date. Les calculs utilisent des dates de calendrier simples : pas de fuseau horaire, pas d'inscription, rien ne quitte votre appareil.",
+    "steps": [
+      "Choisissez une date de début et une date de fin.",
+      "Lisez le total des jours, des semaines et des jours de la semaine entre eux.",
+      "Utilisez la deuxième case pour ajouter ou soustraire des jours à n’importe quelle date."
+    ],
+    "faq": [
+      {
+        "q": "Comment sont comptés les jours ?",
+        "a": "La différence est le nombre de jours calendaires entre la date de début et la date de fin (la date de fin moins la date de début). Par exemple, du 1er au 2 mars équivaut à 1 jour."
+      },
+      {
+        "q": "Les week-ends sont-ils comptés ?",
+        "a": "Le nombre total de jours inclut chaque jour. La ligne des jours de la semaine ne compte que du lundi au vendredi à l'intérieur de la plage (les deux dates incluses) et ne connaît pas les jours fériés."
+      },
+      {
+        "q": "Est-ce que ça gère les années bissextiles ?",
+        "a": "Oui. Les dates sont calculées sur le calendrier réel, le 29 février est donc correctement compté dans les années bissextiles."
+      },
+      {
+        "q": "Mes données sont-elles envoyées quelque part ?",
+        "a": "Non. Tous les calculs s'effectuent dans votre navigateur avec JavaScript ; rien n'est téléchargé."
+      }
+    ]
+  },
+  "trivia-quiz": {
+    "name": "Quiz mondial",
+    "title": "World Trivia Quiz — Jeu de connaissances générales gratuit, 6 langues",
+    "description": "Testez vos connaissances générales en géographie, sciences, histoire, arts et sports. Tours de 10 questions chronométrés, explications instantanées, 6 langues, sans inscription.",
+    "h1": "Quiz rapide : 10 questions, 5 sujets, 6 langues",
+    "intro": "Choisissez un sujet et faites la course contre la montre. Chaque réponse est accompagnée d’une explication en une ligne dont vous vous souviendrez. Jouez en anglais, 简体中文, Español, Deutsch, Français ou 日本語 — les meilleurs scores sont enregistrés dans votre navigateur.",
+    "steps": [
+      "Choisissez une langue, puis choisissez un sujet ou jouez en mixte.",
+      "Répondez à 10 questions avant la fin du chronomètre de 15 secondes : la vitesse et les séquences ajoutent des points bonus.",
+      "Consultez votre score, examinez chaque réponse et partagez le résultat."
+    ],
+    "faq": [
+      {
+        "q": "Est-ce vraiment gratuit ?",
+        "a": "Oui, pas de compte et rien à installer. Le jeu est soutenu par des publicités."
+      },
+      {
+        "q": "Quelles langues sont disponibles ?",
+        "a": "Anglais, chinois simplifié, espagnol, allemand, français et japonais. Les traductions ont été produites avec l’aide de l’IA et peuvent encore contenir des mots qu’un locuteur natif peaufinerait."
+      },
+      {
+        "q": "Comment est calculé mon score ?",
+        "a": "Chaque bonne réponse rapporte 100 points plus jusqu'à 50 pour la vitesse, et une séquence de trois ou plus ajoute un bonus. Votre meilleur score par sujet est conservé uniquement dans votre navigateur."
+      },
+      {
+        "q": "Puis-je jouer hors ligne ?",
+        "a": "Une fois la page chargée, oui, toute la banque de questions fait partie de la page."
+      }
+    ]
+  }
+}

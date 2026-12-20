@@ -1,0 +1,200 @@
+{
+  "merge-pdf": {
+    "name": "Scal PDF",
+    "title": "Scal pliki PDF bez przesyłania plików — bezpłatnie i bez rejestracji",
+    "description": "Łącz pliki PDF bezpośrednio w przeglądarce — nic nie jest przesyłane, nie ma rejestracji, nie ma ograniczeń dotyczących liczby plików i działa w trybie offline na komputerach Mac, Windows i urządzeniach mobilnych.",
+    "h1": "Scal pliki PDF bez ich przesyłania",
+    "intro": "Upuść pliki PDF, ustal kolejność i naciśnij opcję Scal. Wszystko dzieje się na tej stronie, więc Twoje dokumenty nigdy nie trafiają na serwer – i o to właśnie chodzi, gdy plikiem jest umowa, faktura lub dokumentacja medyczna.",
+    "steps": [
+      "Upuść dwa lub więcej plików PDF (lub kliknij, aby je wybrać).",
+      "Zmień kolejność za pomocą strzałek — kolejność na liście jest kolejnością stron.",
+      "Kliknij Scal, a następnie Pobierz. Plik jest zbudowany na twoim komputerze."
+    ],
+    "faq": [
+      {
+        "q": "Czy moje pliki są gdzieś przesłane?",
+        "a": "Nie. Pliki PDF są odczytywane przez Twoją przeglądarkę i łączone w pamięci. Żaden serwer nie wykonuje pracy, więc nic nie jest przesyłane."
+      },
+      {
+        "q": "Czy istnieje limit rozmiaru lub liczby plików?",
+        "a": "Bez sztucznego limitu. Praktycznym sufitem jest pamięć urządzenia — kilkaset MB plików PDF zwykle wystarczy na nowoczesnym laptopie."
+      },
+      {
+        "q": "Czy to działa w trybie offline?",
+        "a": "Tak, po załadowaniu strony. Wyłącz Wi-Fi i nadal się łączy."
+      }
+    ]
+  },
+  "split-pdf": {
+    "name": "Podziel plik PDF",
+    "title": "Podziel plik PDF w przeglądarce — bezpłatnie, bez przesyłania",
+    "description": "Podziel plik PDF na pojedyncze strony lub wyodrębnij tylko te strony, których potrzebujesz, bez przesyłania czegokolwiek. Działa lokalnie w przeglądarce, bezpłatnie i bez rejestracji.",
+    "h1": "Podziel plik PDF bez przesyłania go",
+    "intro": "Dwa sposoby wycinania: jeden plik PDF na stronę (pobrany w formacie zip) lub wyciągnięcie zakresu stron, np. 1-3, 7, 12-15, do jednego nowego pliku. Dokument pozostaje na Twoim urządzeniu.",
+    "steps": [
+      "Upuść jeden plik PDF.",
+      "Wybierz „jeden plik na stronę” lub wpisz zakres stron.",
+      "Kliknij opcję Podziel, a następnie pobierz plik ZIP lub pojedynczy plik PDF."
+    ],
+    "faq": [
+      {
+        "q": "Jaki format zakresu stron mogę wpisać?",
+        "a": "Oddzielone przecinkami, z myślnikami dla zakresów: 1-3, 7, 12-15. Spacje są ignorowane."
+      },
+      {
+        "q": "Czy oryginalny plik zostanie zmieniony?",
+        "a": "Nigdy. Narzędzie tylko je odczytuje i zapisuje nowe pliki."
+      },
+      {
+        "q": "Czy istnieje limit stron?",
+        "a": "Brak twardego limitu. Bardzo duże dokumenty (ponad 500 stron) mogą zająć kilka sekund i więcej pamięci."
+      }
+    ]
+  },
+  "jpg-to-pdf": {
+    "name": "JPG do PDF",
+    "title": "Konwerter JPG na PDF — bez przesyłania, za darmo i bez rejestracji",
+    "description": "Zamień obrazy JPG i PNG w jeden plik PDF bez przesyłania plików. Działa całkowicie w przeglądarce — bezpłatnie, bez znaku wodnego, bez rejestracji i bez ograniczeń liczby stron.",
+    "h1": "Konwertuj lokalnie pliki JPG i PNG na format PDF",
+    "intro": "Zrzuty ekranu, rachunki, zeskanowane strony — wrzuć je, wybierz format A4 lub zachowaj oryginalny rozmiar i uzyskaj jeden czysty plik PDF. Bez znaku wodnego, bez przesyłania.",
+    "steps": [
+      "Upuść swoje obrazy JPG lub PNG.",
+      "Wybierz rozmiar strony (A4 z marginesami lub dopasuj do obrazu).",
+      "Kliknij Konwertuj, a następnie Pobierz plik PDF."
+    ],
+    "faq": [
+      {
+        "q": "Czy dodaje znak wodny?",
+        "a": "Nie. Plik PDF zawiera tylko Twoje obrazy."
+      },
+      {
+        "q": "Czy mogę mieszać pliki JPG i PNG?",
+        "a": "Tak, i zachowują swoją kolejność na liście, która staje się kolejnością stron."
+      },
+      {
+        "q": "Co się dzieje z jakością obrazu?",
+        "a": "Obrazy są osadzone w niezmienionej postaci i nie są ponownie kompresowane przez serwer."
+      }
+    ]
+  },
+  "speak-to-english": {
+    "name": "Porozmawiaj po angielsku",
+    "title": "Mów w swoim języku, otrzymuj e-maile w naturalnym języku angielskim — bezpłatnie",
+    "description": "Mów po chińsku, indonezyjsku, wietnamsku lub hiszpańsku, a w ciągu kilku sekund otrzymasz dopracowany, naturalny e-mail w języku angielskim. Bezpłatne codzienne korzystanie, bez rejestracji.",
+    "h1": "Powiedz to w swoim języku. Wyślij go w naturalnym języku angielskim.",
+    "intro": "Mów (lub pisz) w swoim własnym języku — powiedz, do kogo piszesz i czego potrzebujesz — i otrzymaj czysty, idiomatyczny e-mail lub wiadomość na czacie w języku angielskim. Zbudowany z myślą o sprzedaży transgranicznej, wsparciu i codziennej pracy.",
+    "steps": [
+      "Wybierz język, którym mówisz, rodzaj wiadomości, której potrzebujesz i ton.",
+      "Kliknij mikrofon i mów (lub pisz). Napraw dowolne słowo, które zostało źle zrozumiane podczas rozpoznawania mowy.",
+      "Naciśnij „Ustaw jako natywny angielski”, a następnie skopiuj wynik lub dostosuj ton i zregeneruj."
+    ],
+    "faq": [
+      {
+        "q": "Czy mój głos został przesłany?",
+        "a": "Do tej witryny nie jest przesyłany żaden dźwięk. Mowa jest zamieniana na tekst przez funkcję rozpoznawania mowy w przeglądarce — w przeglądarce Chrome korzystającej z usługi mowy Google, w przeglądarce Safari Apple — i tylko rozpoznany tekst jest wysyłany do naszej usługi AI w celu przepisania. Chrome, Edge i Safari obsługują wprowadzanie głosowe; w innych przeglądarkach po prostu wpisz. Nigdy nie podawaj haseł ani danych karty."
+      },
+      {
+        "q": "W jakich językach mogę mówić?",
+        "a": "Chiński (mandaryński), indonezyjski, wietnamski, hiszpański, angielski, japoński, koreański i tajski."
+      },
+      {
+        "q": "Jak dobry jest angielski?",
+        "a": "Podpowiedź zawiera pytanie o model naturalnego, idiomatycznego języka angielskiego biznesowego, przy jednoczesnym zachowaniu faktów i żądań w stanie nienaruszonym, bez wymyślania szczegółów. Przeczytaj go raz przed wysłaniem – jesteś odpowiedzialny za ostateczną wiadomość."
+      },
+      {
+        "q": "Czy to jest bezpłatne?",
+        "a": "Otrzymujesz 5 darmowych przeróbek każdego dnia bez konta; licznik jest przechowywany w Twojej przeglądarce. Jeśli posiadasz własny klucz API zgodny z OpenAI, możesz go podłączyć w Ustawieniach zaawansowanych."
+      }
+    ]
+  },
+  "srt-to-vtt": {
+    "name": "Konwerter SRT na VTT",
+    "title": "Konwerter SRT na VTT — bezpłatny, bez przesyłania, działa w trybie offline",
+    "description": "Konwertuj napisy SRT na VTT (WebVTT) lub VTT z powrotem na SRT bezpośrednio w przeglądarce. Pliki pozostają na Twoim urządzeniu — bezpłatnie, bez rejestracji, bez znaku wodnego i bez ograniczeń.",
+    "h1": "Konwertuj SRT na VTT (i VTT na SRT) w swojej przeglądarce",
+    "intro": "Wklej plik napisów lub upuść plik .srt / .vtt, wybierz kierunek i pobierz wynik. Sygnatury czasowe, podziały wierszy i znaczniki stylizacji są obsługiwane automatycznie i nic nie jest przesyłane – konwersja odbywa się na Twoim urządzeniu.",
+    "steps": [
+      "Upuść plik .srt lub .vtt (lub wklej tekst).",
+      "Wybierz kierunek: SRT → VTT lub VTT → SRT.",
+      "Kliknij Konwertuj, a następnie skopiuj wynik lub pobierz plik."
+    ],
+    "faq": [
+      {
+        "q": "Jaka jest różnica między SRT i VTT?",
+        "a": "SRT to starszy, prosty format używany przez większość odtwarzaczy wideo; VTT (WebVTT) to standard sieciowy używany przez odtwarzacze wideo HTML5 i platformy do przesyłania strumieniowego. Główną różnicą wizualną jest nagłówek WEBVTT i kropka zamiast przecinka przed milisekundami."
+      },
+      {
+        "q": "Czy moje pliki zostały przesłane?",
+        "a": "Nie. Konwersja odbywa się całkowicie w zakładce przeglądarki z JavaScriptem. Twój plik z napisami nigdy nie opuszcza Twojego urządzenia."
+      },
+      {
+        "q": "Czy zachowuje synchronizację i podziały linii?",
+        "a": "Tak. Czasy rozpoczęcia i zakończenia sygnalizacji są podawane co do milisekundy, a napisy wieloliniowe pozostają w oddzielnych liniach. Tagi pozycji SRT, takie jak {\\an8}, zostały usunięte, ponieważ VTT ich nie używa."
+      },
+      {
+        "q": "Czy istnieje limit rozmiaru pliku?",
+        "a": "Brak stałego limitu — zależy to od pamięci przeglądarki. Typowy 2-godzinny napis do filmu (około 100 KB) konwertuje się błyskawicznie."
+      }
+    ]
+  },
+  "date-calculator": {
+    "name": "Kalkulator daty",
+    "title": "Kalkulator dat — dni pomiędzy datami oraz dodawanie i odejmowanie dni",
+    "description": "Licz dni, tygodnie i dni tygodnia pomiędzy dwiema datami lub dodawaj i odejmij dni od dowolnej daty. Bezpłatnie, natychmiastowo i działa bezpośrednio w Twojej przeglądarce — bez rejestracji.",
+    "h1": "Dni pomiędzy datami i arytmetyka dat bezpośrednio w przeglądarce",
+    "intro": "Wybierz datę początkową i końcową, aby zobaczyć dokładną liczbę dni, tygodni i dni tygodnia między nimi, lub dodaj i odejmij dni od dowolnej daty. Obliczenia wykorzystują zwykłe daty kalendarzowe — bez stref czasowych, bez rejestracji, nic nie opuszcza Twojego urządzenia.",
+    "steps": [
+      "Wybierz datę początkową i końcową.",
+      "Przeczytaj całkowitą liczbę dni, tygodni i dni tygodnia pomiędzy nimi.",
+      "Użyj drugiego pola, aby dodać lub odjąć dni od dowolnej daty."
+    ],
+    "faq": [
+      {
+        "q": "Jak liczone są dni?",
+        "a": "Różnica polega na liczbie dni kalendarzowych od daty początkowej do daty końcowej (data końcowa minus data początkowa). Na przykład okres od 1 marca do 2 marca to 1 dzień."
+      },
+      {
+        "q": "Czy weekendy są liczone?",
+        "a": "Całkowita liczba dni obejmuje każdy dzień. Linia dni tygodnia uwzględnia w danym zakresie tylko dni od poniedziałku do piątku (w tym obie daty) i nie uwzględnia dni ustawowo wolnych od pracy."
+      },
+      {
+        "q": "Czy uwzględnia lata przestępne?",
+        "a": "Tak. Daty obliczane są na podstawie prawdziwego kalendarza, więc 29 lutego jest liczony poprawnie w latach przestępnych."
+      },
+      {
+        "q": "Czy moje dane są gdzieś przesyłane?",
+        "a": "Nie. Wszystkie obliczenia odbywają się w Twojej przeglądarce z JavaScriptem; nic nie jest przesyłane."
+      }
+    ]
+  },
+  "trivia-quiz": {
+    "name": "Quiz ciekawostek o świecie",
+    "title": "Quiz Ciekawostek o Świecie — darmowa gra wiedzy ogólnej, w 6 językach",
+    "description": "Sprawdź swoją wiedzę ogólną z geografii, nauk ścisłych, historii, sztuki i sportu. Rundy składające się z 10 pytań w określonym czasie, natychmiastowe wyjaśnienia, 6 języków, bez rejestracji.",
+    "h1": "Szybkie ciekawostki: 10 pytań, 5 tematów, 6 języków",
+    "intro": "Wybierz temat i ścigaj się z czasem. Każda odpowiedź zawiera jednowierszowe wyjaśnienie, które możesz zapamiętać. Graj w języku angielskim, 简体中文, Español, Deutsch, Français lub 日本語 — najlepsze wyniki są zapisywane w Twojej przeglądarce.",
+    "steps": [
+      "Wybierz język, a następnie wybierz temat lub zagraj mieszanie.",
+      "Odpowiedz na 10 pytań, zanim skończy się 15-sekundowy licznik czasu — prędkość i serie dodają dodatkowe punkty.",
+      "Sprawdź swój wynik, przejrzyj każdą odpowiedź i udostępnij wynik."
+    ],
+    "faq": [
+      {
+        "q": "Czy to naprawdę jest darmowe?",
+        "a": "Tak — nie ma konta i niczego do zainstalowania. Gra jest obsługiwana przez reklamy."
+      },
+      {
+        "q": "Jakie języki są dostępne?",
+        "a": "Angielski, chiński uproszczony, hiszpański, niemiecki, francuski i japoński. Tłumaczenia zostały utworzone przy pomocy sztucznej inteligencji i mogą nadal zawierać sformułowania, które polski język byłby w stanie wypolerować."
+      },
+      {
+        "q": "Jak obliczany jest mój wynik?",
+        "a": "Każda prawidłowa odpowiedź zapewnia 100 punktów plus maksymalnie 50 za szybkość, a seria trzech lub więcej dodaje premię. Twój najlepszy wynik w danym temacie jest przechowywany tylko w Twojej przeglądarce."
+      },
+      {
+        "q": "Czy mogę grać offline?",
+        "a": "Po załadowaniu strony tak — cały bank pytań jest częścią strony."
+      }
+    ]
+  }
+}

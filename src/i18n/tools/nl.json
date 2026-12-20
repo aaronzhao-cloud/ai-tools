@@ -1,0 +1,200 @@
+{
+  "merge-pdf": {
+    "name": "PDF samenvoegen",
+    "title": "PDF samenvoegen zonder bestanden te uploaden - Gratis, geen aanmelding",
+    "description": "Voeg PDF-bestanden rechtstreeks in uw browser samen: er wordt niets geüpload, u hoeft zich niet aan te melden, er zijn geen limieten voor het aantal bestanden en het werkt offline op Mac, Windows en mobiel.",
+    "h1": "Voeg PDF-bestanden samen zonder ze te uploaden",
+    "intro": "Zet uw PDF's neer, stel de volgorde in en druk op Samenvoegen. Alles gebeurt op deze pagina, zodat uw documenten nooit naar een server gaan – wat het hele punt is als het bestand een contract, een factuur of een medisch dossier is.",
+    "steps": [
+      "Zet twee of meer PDF-bestanden neer (of klik om ze te kiezen).",
+      "Herschik met de pijlen: de lijstvolgorde is de paginavolgorde.",
+      "Klik op Samenvoegen en vervolgens op Downloaden. Het bestand wordt op uw machine gebouwd."
+    ],
+    "faq": [
+      {
+        "q": "Worden mijn bestanden ergens geüpload?",
+        "a": "Nee. De PDF's worden door uw browser gelezen en in het geheugen samengevoegd. Er is geen server die het werk doet, dus er wordt niets verzonden."
+      },
+      {
+        "q": "Is er een bestandsgrootte of een limiet voor het aantal?",
+        "a": "Geen kunstmatige limiet. Het praktische plafond is het geheugen van uw apparaat; een paar honderd MB aan PDF's is meestal prima op een moderne laptop."
+      },
+      {
+        "q": "Werkt het offline?",
+        "a": "Ja, zodra de pagina is geladen. Schakel Wi-Fi uit en het wordt nog steeds samengevoegd."
+      }
+    ]
+  },
+  "split-pdf": {
+    "name": "PDF splitsen",
+    "title": "PDF splitsen in uw browser – gratis, geen upload",
+    "description": "Splits een PDF in afzonderlijke pagina's of extraheer alleen de pagina's die u nodig heeft, zonder iets te uploaden. Draait lokaal in uw browser, gratis, geen aanmelding.",
+    "h1": "Splits een PDF zonder deze te uploaden",
+    "intro": "Twee manieren om te knippen: één PDF per pagina (gedownload als zip), of een paginabereik zoals 1-3, 7, 12-15 uittrekken in één nieuw bestand. Het document blijft op uw apparaat staan.",
+    "steps": [
+      "Zet één pdf neer.",
+      "Kies 'één bestand per pagina' of typ een paginabereik.",
+      "Klik op Splitsen en download vervolgens de zip of de enkele pdf."
+    ],
+    "faq": [
+      {
+        "q": "Welk paginabereikformaat kan ik typen?",
+        "a": "Door komma's gescheiden, met streepjes voor bereiken: 1-3, 7, 12-15. Spaties worden genegeerd."
+      },
+      {
+        "q": "Zal het originele bestand worden gewijzigd?",
+        "a": "Nooit. De tool leest het alleen en schrijft nieuwe bestanden."
+      },
+      {
+        "q": "Is er een paginalimiet?",
+        "a": "Geen harde grens. Zeer grote documenten (meer dan 500 pagina's) kunnen enkele seconden en meer geheugen in beslag nemen."
+      }
+    ]
+  },
+  "jpg-to-pdf": {
+    "name": "JPG naar PDF",
+    "title": "JPG naar PDF-converter - geen upload, gratis, geen aanmelding",
+    "description": "Zet JPG- en PNG-afbeeldingen om in één PDF zonder uw bestanden te uploaden. Draait volledig in uw browser - gratis, geen watermerk, geen aanmelding, geen limiet op pagina's.",
+    "h1": "Converteer JPG en PNG lokaal naar PDF",
+    "intro": "Schermafbeeldingen, kwitanties, gescande pagina's: plaats ze erin, kies A4 of behoud het originele formaat en ontvang één schone PDF. Geen watermerk, geen upload.",
+    "steps": [
+      "Zet uw JPG- of PNG-afbeeldingen neer.",
+      "Kies een paginaformaat (A4 met marges, of passend bij de afbeelding).",
+      "Klik op Converteren en download vervolgens de PDF."
+    ],
+    "faq": [
+      {
+        "q": "Voegt het een watermerk toe?",
+        "a": "Nee. De PDF bevat alleen uw afbeeldingen."
+      },
+      {
+        "q": "Kan ik JPG en PNG combineren?",
+        "a": "Ja, en ze behouden hun volgorde in de lijst, die de paginavolgorde wordt."
+      },
+      {
+        "q": "Wat gebeurt er met de beeldkwaliteit?",
+        "a": "De afbeeldingen worden zoals ze zijn ingesloten en niet opnieuw gecomprimeerd door een server."
+      }
+    ]
+  },
+  "speak-to-english": {
+    "name": "Praat met Engels",
+    "title": "Spreek uw taal en ontvang gratis e-mails in natuurlijk Engels",
+    "description": "Spreek Chinees, Bahasa Indonesia, Vietnamees of Spaans en ontvang binnen enkele seconden een verzorgde, natuurlijk Engelse e-mail of bericht. Gratis dagelijks gebruik, geen aanmelding.",
+    "h1": "Zeg het in uw taal. Stuur het in natuurlijk Engels.",
+    "intro": "Praat (of typ) in uw eigen taal (zeg naar wie u schrijft en wat u nodig heeft) en ontvang een helder, idiomatisch Engels e-mail- of chatbericht terug. Gebouwd voor grensoverschrijdende verkoop, ondersteuning en dagelijks werk.",
+    "steps": [
+      "Kies de taal die u spreekt, het soort bericht dat u nodig heeft en een toon.",
+      "Tik op de microfoon en praat (of typ). Herstel elk woord dat door de spraakherkenning verkeerd is verstaan.",
+      "Druk op \"Make it native English\", kopieer vervolgens het resultaat of pas de toon aan en genereer opnieuw."
+    ],
+    "faq": [
+      {
+        "q": "Is mijn stem geüpload?",
+        "a": "Er wordt geen audio naar deze site verzonden. Spraak wordt omgezet in tekst door de spraakherkenning van uw browser (in Chrome dat de spraakservice van Google gebruikt, in Safari Apple) en alleen de herkende tekst wordt naar onze AI-service gestuurd om te worden herschreven. Chrome, Edge en Safari ondersteunen spraakinvoer; in andere browsers typt u gewoon. Vermeld nooit wachtwoorden of kaartgegevens."
+      },
+      {
+        "q": "Welke talen kan ik spreken?",
+        "a": "Chinees (Mandarijn), Bahasa Indonesia, Vietnamees, Spaans, Engels, Japans, Koreaans en Thais."
+      },
+      {
+        "q": "Hoe goed is het Engels?",
+        "a": "De prompt vraagt ​​het model om natuurlijk, idiomatisch zakelijk Engels, terwijl uw feiten en verzoeken intact blijven, zonder details te verzinnen. Lees het één keer voordat u het verzendt; u bent verantwoordelijk voor het uiteindelijke bericht."
+      },
+      {
+        "q": "Is het gratis?",
+        "a": "Je krijgt elke dag 5 gratis herschrijvingen zonder account; de telling wordt bijgehouden in uw browser. Als u uw eigen OpenAI-compatibele API-sleutel heeft, kunt u deze aansluiten onder Geavanceerde instellingen."
+      }
+    ]
+  },
+  "srt-to-vtt": {
+    "name": "SRT naar VTT-converter",
+    "title": "SRT naar VTT-converter - Gratis, geen upload, werkt offline",
+    "description": "Converteer SRT-ondertitels naar VTT (WebVTT) of VTT terug naar SRT, rechtstreeks in uw browser. Bestanden blijven op uw apparaat staan: gratis, geen aanmelding, geen watermerk, geen limieten.",
+    "h1": "Converteer SRT naar VTT (en VTT naar SRT) in uw browser",
+    "intro": "Plak een ondertitelbestand of zet een .srt/.vtt-bestand neer, kies een richting en download het resultaat. Tijdstempels, regeleinden en stijltags worden automatisch afgehandeld en er wordt niets geüpload: de conversie wordt op uw apparaat uitgevoerd.",
+    "steps": [
+      "Zet een .srt- of .vtt-bestand neer (of plak de tekst).",
+      "Kies de richting: SRT → VTT of VTT → SRT.",
+      "Klik op Converteren en kopieer vervolgens het resultaat of download het bestand."
+    ],
+    "faq": [
+      {
+        "q": "Wat is het verschil tussen SRT en VTT?",
+        "a": "SRT is het oudere, eenvoudige formaat dat door de meeste videospelers wordt gebruikt; VTT (WebVTT) is de webstandaard die wordt gebruikt door HTML5-videospelers en streamingplatforms. Het belangrijkste visuele verschil is de WEBVTT-header en een punt in plaats van een komma vóór de milliseconden."
+      },
+      {
+        "q": "Worden mijn bestanden geüpload?",
+        "a": "Nee. De conversie wordt volledig uitgevoerd in uw browsertabblad met JavaScript. Uw ondertitelbestand verlaat nooit uw apparaat."
+      },
+      {
+        "q": "Houdt het de timing en regeleinden aan?",
+        "a": "Ja. De begin- en eindtijden van de cue worden tot op de milliseconde beperkt, en ondertitels met meerdere regels blijven op afzonderlijke regels. SRT-positietags zoals {\\an8} zijn verwijderd omdat VTT deze niet gebruikt."
+      },
+      {
+        "q": "Is er een limiet voor de bestandsgrootte?",
+        "a": "Geen vaste limiet: het hangt af van het geheugen van uw browser. Een typische filmondertitel van 2 uur (ongeveer 100 KB) wordt onmiddellijk omgezet."
+      }
+    ]
+  },
+  "date-calculator": {
+    "name": "Datumcalculator",
+    "title": "Datumcalculator - Dagen tussen datums en dagen optellen of aftrekken",
+    "description": "Tel de dagen, weken en weekdagen tussen twee datums, of tel dagen op of trek ze af van een willekeurige datum. Gratis, direct en werkt rechtstreeks in uw browser – geen aanmelding.",
+    "h1": "Dagen tussen datums en datumberekeningen, rechtstreeks in uw browser",
+    "intro": "Kies een begin- en einddatum om het exacte aantal dagen, weken en weekdagen daartussen te zien, of voeg dagen toe aan of trek ze af van een willekeurige datum. Berekeningen gebruiken gewone kalenderdatums: geen tijdzones, geen aanmelding, niets verlaat uw apparaat.",
+    "steps": [
+      "Kies een startdatum en een einddatum.",
+      "Lees het totaal aantal dagen, weken en weekdagen daartussen af.",
+      "Gebruik het tweede vak om dagen toe te voegen aan of af te trekken van een datum."
+    ],
+    "faq": [
+      {
+        "q": "Hoe worden de dagen geteld?",
+        "a": "Het verschil is het aantal kalenderdagen vanaf de startdatum tot de einddatum (de einddatum minus de startdatum). 1 maart tot en met 2 maart is bijvoorbeeld 1 dag."
+      },
+      {
+        "q": "Worden weekenden meegeteld?",
+        "a": "Het totaal aantal dagen omvat elke dag. De weekdagenlijn telt alleen maandag tot en met vrijdag binnen het bereik (beide data inbegrepen) en kent geen feestdagen."
+      },
+      {
+        "q": "Kan het omgaan met schrikkeljaren?",
+        "a": "Ja. Datums worden berekend op de echte kalender, dus 29 februari wordt correct geteld in schrikkeljaren."
+      },
+      {
+        "q": "Worden mijn gegevens ergens naartoe verzonden?",
+        "a": "Nee. Alle berekeningen gebeuren in uw browser met JavaScript; er wordt niets geüpload."
+      }
+    ]
+  },
+  "trivia-quiz": {
+    "name": "Wereld Trivia-quiz",
+    "title": "World Trivia Quiz - Gratis spel voor algemene kennis, 6 talen",
+    "description": "Test je algemene kennis over aardrijkskunde, wetenschap, geschiedenis, kunst en sport. Getimede rondes van 10 vragen, directe uitleg, 6 talen, geen aanmelding.",
+    "h1": "Snelle trivia: 10 vragen, 5 onderwerpen, 6 talen",
+    "intro": "Kies een onderwerp en race tegen de klok. Bij elk antwoord staat een uitleg van één regel die u kunt onthouden. Speel in het Engels, 简体中文, Español, Deutsch, Français of 日本語 - de beste scores worden in uw browser opgeslagen.",
+    "steps": [
+      "Kies een taal en kies vervolgens een onderwerp of speel gemengd.",
+      "Beantwoord 10 vragen voordat de timer van 15 seconden afloopt. Snelheid en streaks leveren bonuspunten op.",
+      "Bekijk uw score, bekijk elk antwoord en deel het resultaat."
+    ],
+    "faq": [
+      {
+        "q": "Is het echt gratis?",
+        "a": "Ja – geen account en niets te installeren. Het spel wordt ondersteund door advertenties."
+      },
+      {
+        "q": "Welke talen zijn beschikbaar?",
+        "a": "Engels, Vereenvoudigd Chinees, Spaans, Duits, Frans en Japans. Vertalingen zijn geproduceerd met behulp van AI en kunnen nog steeds bewoordingen bevatten die een moedertaalspreker zou oppoetsen."
+      },
+      {
+        "q": "Hoe wordt mijn score berekend?",
+        "a": "Elk juist antwoord levert 100 punten op, plus maximaal 50 voor snelheid, en een reeks van drie of meer voegt een bonus toe. Je beste score per onderwerp wordt alleen in je browser bijgehouden."
+      },
+      {
+        "q": "Kan ik offline spelen?",
+        "a": "Nadat de pagina is geladen, ja – de hele vragenbank maakt deel uit van de pagina."
+      }
+    ]
+  }
+}

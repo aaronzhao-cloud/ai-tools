@@ -1,0 +1,200 @@
+{
+  "merge-pdf": {
+    "name": "Hợp nhất PDF",
+    "title": "Hợp nhất PDF mà không cần tải tệp lên - Miễn phí, không cần đăng ký",
+    "description": "Hợp nhất các tệp PDF ngay trong trình duyệt của bạn — không có gì được tải lên, không cần đăng ký, không giới hạn số lượng tệp và nó hoạt động ngoại tuyến trên Mac, Windows và thiết bị di động.",
+    "h1": "Hợp nhất các tệp PDF mà không cần tải chúng lên",
+    "intro": "Thả các tệp PDF của bạn, đặt thứ tự, nhấn hợp nhất. Mọi thứ diễn ra bên trong trang này, vì vậy tài liệu của bạn không bao giờ được chuyển đến máy chủ — đó là vấn đề quan trọng khi tệp là hợp đồng, hóa đơn hoặc hồ sơ y tế.",
+    "steps": [
+      "Thả hai hoặc nhiều tệp PDF (hoặc nhấp để chọn chúng).",
+      "Sắp xếp lại bằng các mũi tên - thứ tự danh sách là thứ tự trang.",
+      "Nhấp vào Hợp nhất, sau đó Tải xuống. Tệp được xây dựng trên máy của bạn."
+    ],
+    "faq": [
+      {
+        "q": "Các tập tin của tôi có được tải lên ở bất cứ đâu không?",
+        "a": "Không. Các tệp PDF được trình duyệt của bạn đọc và hợp nhất vào bộ nhớ. Không có máy chủ nào thực hiện công việc nên không có gì được truyền đi."
+      },
+      {
+        "q": "Có giới hạn kích thước hoặc số lượng tập tin không?",
+        "a": "Không có giới hạn nhân tạo. Mức trần thực tế là bộ nhớ thiết bị của bạn - một vài trăm MB tệp PDF thường phù hợp trên một máy tính xách tay hiện đại."
+      },
+      {
+        "q": "Nó có hoạt động ngoại tuyến không?",
+        "a": "Có, khi trang đã được tải. Tắt Wi-Fi và nó vẫn hợp nhất."
+      }
+    ]
+  },
+  "split-pdf": {
+    "name": "Tách PDF",
+    "title": "Tách PDF trong trình duyệt của bạn - Miễn phí, không cần tải lên",
+    "description": "Chia tệp PDF thành các trang riêng lẻ hoặc chỉ trích xuất các trang bạn cần mà không cần tải lên bất kỳ thứ gì. Chạy cục bộ trong trình duyệt của bạn, miễn phí, không cần đăng ký.",
+    "h1": "Tách một tệp PDF mà không cần tải nó lên",
+    "intro": "Hai cách để cắt: một tệp PDF trên mỗi trang (được tải xuống dưới dạng zip) hoặc kéo một phạm vi trang như 1-3, 7, 12-15 thành một tệp mới. Tài liệu vẫn còn trên thiết bị của bạn.",
+    "steps": [
+      "Thả một bản PDF.",
+      "Chọn \"một tệp trên mỗi trang\" hoặc nhập một phạm vi trang.",
+      "Nhấp vào Tách, sau đó tải xuống tệp zip hoặc tệp PDF đơn lẻ."
+    ],
+    "faq": [
+      {
+        "q": "Tôi có thể nhập định dạng phạm vi trang nào?",
+        "a": "Được phân tách bằng dấu phẩy, có dấu gạch ngang cho các phạm vi: 1-3, 7, 12-15. Không gian được bỏ qua."
+      },
+      {
+        "q": "Tập tin gốc có bị thay đổi không?",
+        "a": "Không bao giờ. Công cụ này chỉ đọc nó và ghi các tập tin mới."
+      },
+      {
+        "q": "Có giới hạn trang không?",
+        "a": "Không có giới hạn cứng. Các tài liệu rất lớn (hơn 500 trang) có thể mất vài giây và tốn nhiều bộ nhớ hơn."
+      }
+    ]
+  },
+  "jpg-to-pdf": {
+    "name": "JPG sang PDF",
+    "title": "Chuyển đổi JPG sang PDF - Không tải lên, miễn phí, không đăng ký",
+    "description": "Biến hình ảnh JPG và PNG thành một tệp PDF mà không cần tải tệp của bạn lên. Chạy hoàn toàn trong trình duyệt của bạn - miễn phí, không có hình mờ, không đăng ký, không giới hạn số trang.",
+    "h1": "Chuyển đổi JPG và PNG sang PDF cục bộ",
+    "intro": "Ảnh chụp màn hình, biên lai, trang được quét — thả chúng vào, chọn A4 hoặc giữ nguyên kích thước gốc và nhận một bản PDF sạch. Không có hình mờ, không tải lên.",
+    "steps": [
+      "Thả hình ảnh JPG hoặc PNG của bạn.",
+      "Chọn kích thước trang (A4 có lề hoặc khớp với hình ảnh).",
+      "Nhấp vào Chuyển đổi, sau đó Tải xuống bản PDF."
+    ],
+    "faq": [
+      {
+        "q": "Nó có thêm hình mờ không?",
+        "a": "Không. Bản PDF chỉ chứa hình ảnh của bạn."
+      },
+      {
+        "q": "Tôi có thể trộn JPG và PNG không?",
+        "a": "Có, và họ giữ thứ tự của mình trong danh sách, thứ tự này sẽ trở thành thứ tự trang."
+      },
+      {
+        "q": "Điều gì xảy ra với chất lượng hình ảnh?",
+        "a": "Hình ảnh được nhúng nguyên trạng, không được máy chủ nén lại."
+      }
+    ]
+  },
+  "speak-to-english": {
+    "name": "Nói chuyện với tiếng Anh",
+    "title": "Nói ngôn ngữ của bạn, nhận email tiếng Anh tự nhiên — Miễn phí",
+    "description": "Nói tiếng Trung Quốc, tiếng Bahasa Indonesia, tiếng Việt hoặc tiếng Tây Ban Nha và nhận được email hoặc tin nhắn bằng tiếng Anh tự nhiên, lịch sự chỉ trong vài giây. Sử dụng miễn phí hàng ngày, không cần đăng ký.",
+    "h1": "Nói nó bằng ngôn ngữ của bạn. Gửi nó bằng tiếng Anh tự nhiên.",
+    "intro": "Nói chuyện (hoặc gõ) bằng ngôn ngữ của bạn — cho biết bạn đang viết thư cho ai và bạn cần gì — và nhận lại một email hoặc tin nhắn trò chuyện bằng tiếng Anh rõ ràng, thành ngữ. Được xây dựng để bán hàng, hỗ trợ và công việc hàng ngày xuyên biên giới.",
+    "steps": [
+      "Chọn ngôn ngữ bạn nói, loại thông điệp bạn cần và giọng điệu.",
+      "Nhấn vào micrô và nói chuyện (hoặc gõ). Sửa bất kỳ từ nào mà nhận dạng giọng nói bị nghe nhầm.",
+      "Nhấn \"Tạo tiếng Anh bản địa\", sau đó sao chép kết quả hoặc điều chỉnh âm điệu và tạo lại."
+    ],
+    "faq": [
+      {
+        "q": "Giọng nói của tôi có được tải lên không?",
+        "a": "Không có âm thanh được gửi đến trang web này. Giọng nói được chuyển thành văn bản bằng tính năng nhận dạng giọng nói của trình duyệt — trong Chrome sử dụng dịch vụ giọng nói của Google, trong Safari của Apple — và chỉ văn bản được nhận dạng mới được gửi đến dịch vụ AI của chúng tôi để viết lại. Chrome, Edge và Safari hỗ trợ nhập liệu bằng giọng nói; trong các trình duyệt khác chỉ cần gõ. Không bao giờ bao gồm mật khẩu hoặc chi tiết thẻ."
+      },
+      {
+        "q": "Tôi có thể nói được những ngôn ngữ nào?",
+        "a": "Tiếng Trung (Quan Thoại), tiếng Bahasa Indonesia, tiếng Việt, tiếng Tây Ban Nha, tiếng Anh, tiếng Nhật, tiếng Hàn và tiếng Thái."
+      },
+      {
+        "q": "Tiếng Anh tốt thế nào?",
+        "a": "Lời nhắc yêu cầu mô hình sử dụng tiếng Anh thương mại một cách tự nhiên, thành ngữ trong khi vẫn giữ nguyên các thông tin và yêu cầu của bạn mà không cần phát minh ra chi tiết. Đọc nó một lần trước khi gửi - bạn chịu trách nhiệm về tin nhắn cuối cùng."
+      },
+      {
+        "q": "Nó có miễn phí không?",
+        "a": "Bạn nhận được 5 lần viết lại miễn phí mỗi ngày mà không cần có tài khoản; số lượng được lưu giữ trong trình duyệt của bạn. Nếu bạn có khóa API tương thích OpenAI của riêng mình, bạn có thể cắm nó vào trong Cài đặt nâng cao."
+      }
+    ]
+  },
+  "srt-to-vtt": {
+    "name": "Bộ chuyển đổi SRT sang VTT",
+    "title": "Bộ chuyển đổi SRT sang VTT - Miễn phí, Không tải lên, Hoạt động ngoại tuyến",
+    "description": "Chuyển đổi phụ đề SRT sang VTT (WebVTT) hoặc VTT quay lại SRT ngay trong trình duyệt của bạn. Các tập tin vẫn còn trên thiết bị của bạn — miễn phí, không cần đăng ký, không có hình mờ, không giới hạn.",
+    "h1": "Chuyển đổi SRT sang VTT (và VTT sang SRT) trong trình duyệt của bạn",
+    "intro": "Dán file phụ đề hoặc thả file .srt/.vtt, chọn hướng và tải kết quả xuống. Dấu thời gian, ngắt dòng và thẻ tạo kiểu được xử lý tự động và không có gì được tải lên — quá trình chuyển đổi chạy trên thiết bị của bạn.",
+    "steps": [
+      "Thả tệp .srt hoặc .vtt (hoặc dán văn bản).",
+      "Chọn hướng: SRT → VTT hoặc VTT → SRT.",
+      "Bấm vào Convert, sau đó sao chép kết quả hoặc tải file xuống."
+    ],
+    "faq": [
+      {
+        "q": "Sự khác biệt giữa SRT và VTT là gì?",
+        "a": "SRT là định dạng đơn giản, cũ hơn được hầu hết các trình phát video sử dụng; VTT (WebVTT) là tiêu chuẩn web được sử dụng bởi các trình phát video và nền tảng phát trực tuyến HTML5. Sự khác biệt trực quan chính là tiêu đề WEBVTT và dấu chấm thay vì dấu phẩy trước mili giây."
+      },
+      {
+        "q": "Các tập tin của tôi có được tải lên không?",
+        "a": "Không. Quá trình chuyển đổi diễn ra hoàn toàn trong tab trình duyệt của bạn bằng JavaScript. Tệp phụ đề của bạn không bao giờ rời khỏi thiết bị của bạn."
+      },
+      {
+        "q": "Liệu nó có giữ được thời gian và ngắt dòng không?",
+        "a": "Đúng. Thời gian bắt đầu và kết thúc của tín hiệu được giữ ở mức mili giây và phụ đề nhiều dòng nằm trên các dòng riêng biệt. Các thẻ vị trí SRT như {\\an8} bị xóa vì VTT không sử dụng chúng."
+      },
+      {
+        "q": "Có giới hạn kích thước tập tin?",
+        "a": "Không có giới hạn cố định - nó phụ thuộc vào bộ nhớ trình duyệt của bạn. Phụ đề phim dài 2 giờ thông thường (khoảng 100 KB) sẽ chuyển đổi ngay lập tức."
+      }
+    ]
+  },
+  "date-calculator": {
+    "name": "Máy tính ngày",
+    "title": "Máy tính ngày - Số ngày giữa các ngày và cộng hoặc trừ ngày",
+    "description": "Đếm số ngày, tuần và ngày trong tuần giữa hai ngày hoặc cộng và trừ ngày từ bất kỳ ngày nào. Miễn phí, tức thì và hoạt động ngay trong trình duyệt của bạn — không cần đăng ký.",
+    "h1": "Ngày giữa các ngày và số học ngày, ngay trong trình duyệt của bạn",
+    "intro": "Chọn ngày bắt đầu và ngày kết thúc để xem chính xác số ngày, tuần và ngày trong tuần giữa chúng hoặc cộng và trừ số ngày từ bất kỳ ngày nào. Các phép tính sử dụng ngày theo lịch đơn giản — không có múi giờ, không cần đăng ký, không có gì rời khỏi thiết bị của bạn.",
+    "steps": [
+      "Chọn ngày bắt đầu và ngày kết thúc.",
+      "Đọc tổng số ngày, tuần và ngày trong tuần giữa chúng.",
+      "Sử dụng hộp thứ hai để cộng hoặc trừ ngày của bất kỳ ngày nào."
+    ],
+    "faq": [
+      {
+        "q": "Ngày được tính như thế nào?",
+        "a": "Sự khác biệt là số ngày theo lịch từ ngày bắt đầu đến ngày kết thúc (ngày kết thúc trừ đi ngày bắt đầu). Ví dụ: từ ngày 1 tháng 3 đến ngày 2 tháng 3 là 1 ngày."
+      },
+      {
+        "q": "Cuối tuần có được tính không?",
+        "a": "Tổng số ngày bao gồm mỗi ngày. Dòng các ngày trong tuần chỉ tính từ Thứ Hai đến Thứ Sáu trong phạm vi (bao gồm cả hai ngày) và không biết về các ngày lễ."
+      },
+      {
+        "q": "Nó có xử lý được năm nhuận không?",
+        "a": "Đúng. Ngày tháng được tính theo lịch thật nên ngày 29/2 được tính chính xác vào năm nhuận."
+      },
+      {
+        "q": "Dữ liệu của tôi có được gửi đi đâu không?",
+        "a": "Không. Tất cả các phép tính diễn ra trong trình duyệt của bạn bằng JavaScript; không có gì được tải lên."
+      }
+    ]
+  },
+  "trivia-quiz": {
+    "name": "Câu đố đố vui về thế giới",
+    "title": "World Trivia Quiz — Trò chơi kiến thức tổng hợp miễn phí, 6 ngôn ngữ",
+    "description": "Kiểm tra kiến ​​thức tổng quát của bạn về địa lý, khoa học, lịch sử, nghệ thuật và thể thao. Vòng thi gồm 10 câu hỏi được tính thời gian, giải thích tức thì, 6 ngôn ngữ, không cần đăng ký.",
+    "h1": "Đố vui nhanh: 10 câu hỏi, 5 chủ đề, 6 ngôn ngữ",
+    "intro": "Chọn một chủ đề và chạy đua với thời gian. Mỗi câu trả lời đều có một lời giải thích ngắn gọn mà bạn có thể nhớ được. Chơi bằng tiếng Anh, 简体中文, Español, Deutsch, Français hoặc 日本語 — điểm số tốt nhất sẽ được lưu trong trình duyệt của bạn.",
+    "steps": [
+      "Chọn một ngôn ngữ, sau đó chọn một chủ đề hoặc chơi hỗn hợp.",
+      "Trả lời 10 câu hỏi trước khi hết thời gian 15 giây - tốc độ và các chuỗi sẽ cộng thêm điểm thưởng.",
+      "Xem điểm của bạn, xem lại mọi câu trả lời và chia sẻ kết quả."
+    ],
+    "faq": [
+      {
+        "q": "Nó có thực sự miễn phí không?",
+        "a": "Có — không có tài khoản và không có gì để cài đặt. Trò chơi được hỗ trợ bởi quảng cáo."
+      },
+      {
+        "q": "Những ngôn ngữ nào có sẵn?",
+        "a": "Tiếng Anh, tiếng Trung giản thể, tiếng Tây Ban Nha, tiếng Đức, tiếng Pháp và tiếng Nhật. Các bản dịch được tạo ra với sự hỗ trợ của AI và vẫn có thể chứa từ ngữ mà người bản xứ sẽ trau chuốt."
+      },
+      {
+        "q": "Điểm của tôi được tính như thế nào?",
+        "a": "Mỗi câu trả lời đúng sẽ kiếm được 100 điểm cộng với tối đa 50 điểm cho tốc độ và chuỗi ba câu trở lên sẽ cộng thêm một phần thưởng. Điểm tốt nhất của bạn cho mỗi chủ đề chỉ được lưu trong trình duyệt của bạn."
+      },
+      {
+        "q": "Tôi có thể chơi ngoại tuyến không?",
+        "a": "Sau khi trang được tải xong, vâng - toàn bộ ngân hàng câu hỏi là một phần của trang."
+      }
+    ]
+  }
+}

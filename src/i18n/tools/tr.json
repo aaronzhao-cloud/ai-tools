@@ -1,0 +1,200 @@
+{
+  "merge-pdf": {
+    "name": "PDF'yi birleştir",
+    "title": "Dosyaları Yüklemeden PDF'yi Birleştir - Ücretsiz, Kayıt Yok",
+    "description": "PDF dosyalarını doğrudan tarayıcınızda birleştirin; hiçbir şey yüklenmez, kayıt olmaz, dosya sayısı sınırı yoktur ve Mac, Windows ve mobil cihazlarda çevrimdışı çalışır.",
+    "h1": "PDF dosyalarını yüklemeden birleştirme",
+    "intro": "PDF'lerinizi bırakın, sırayı belirleyin, birleştirme tuşuna basın. Her şey bu sayfanın içinde gerçekleşir, dolayısıyla belgeleriniz hiçbir zaman bir sunucuya gitmez; dosyanın bir sözleşme, fatura veya tıbbi kayıt olması durumunda asıl mesele budur.",
+    "steps": [
+      "İki veya daha fazla PDF dosyasını bırakın (veya seçmek için tıklayın).",
+      "Oklarla yeniden sıralayın — liste sırası sayfa sırasıdır.",
+      "Birleştir'i ve ardından İndir'i tıklayın. Dosya makinenizde oluşturulmuştur."
+    ],
+    "faq": [
+      {
+        "q": "Dosyalarım herhangi bir yere yüklendi mi?",
+        "a": "Hayır. PDF'ler tarayıcınız tarafından okunur ve bellekte birleştirilir. İşi yapan bir sunucu olmadığından hiçbir şey iletilmez."
+      },
+      {
+        "q": "Dosya boyutu veya sayı sınırı var mı?",
+        "a": "Yapay sınır yok. Pratik tavan, cihazınızın belleğidir; modern bir dizüstü bilgisayarda birkaç yüz MB PDF genellikle yeterlidir."
+      },
+      {
+        "q": "Çevrimdışı çalışıyor mu?",
+        "a": "Evet, sayfa yüklendikten sonra. Wi-Fi'yi kapatın ve hala birleşiyor."
+      }
+    ]
+  },
+  "split-pdf": {
+    "name": "PDF'yi böl",
+    "title": "PDF'yi Tarayıcınızda Bölün - Ücretsiz, Yükleme Yok",
+    "description": "PDF'yi tek sayfalara bölün veya hiçbir şey yüklemeden yalnızca ihtiyacınız olan sayfaları çıkarın. Tarayıcınızda yerel olarak çalışır, ücretsizdir, kayıt gerektirmez.",
+    "h1": "PDF'yi yüklemeden bölme",
+    "intro": "Kesmenin iki yolu: sayfa başına bir PDF (zip olarak indirilir) veya 1-3, 7, 12-15 gibi bir sayfa aralığını tek bir yeni dosyaya çekin. Belge cihazınızda kalır.",
+    "steps": [
+      "Bir PDF bırakın.",
+      "\"Sayfa başına bir dosya\" seçeneğini seçin veya bir sayfa aralığı yazın.",
+      "Böl'e tıklayın, ardından zip dosyasını veya tek PDF'yi indirin."
+    ],
+    "faq": [
+      {
+        "q": "Hangi sayfa aralığı biçimini yazabilirim?",
+        "a": "1-3, 7, 12-15 aralıkları için tirelerle ayrılmış virgül. Boşluklar dikkate alınmaz."
+      },
+      {
+        "q": "Orijinal dosya değiştirilecek mi?",
+        "a": "Asla. Araç yalnızca onu okur ve yeni dosyalar yazar."
+      },
+      {
+        "q": "Sayfa sınırlaması var mı?",
+        "a": "Kesin sınır yok. Çok büyük belgeler (500'den fazla sayfa) birkaç saniye ve daha fazla hafıza gerektirebilir."
+      }
+    ]
+  },
+  "jpg-to-pdf": {
+    "name": "JPG'den PDF'ye",
+    "title": "JPG'den PDF'ye Dönüştürücü — Yükleme Yok, Ücretsiz, Kayıt Yok",
+    "description": "Dosyalarınızı yüklemeden JPG ve PNG görsellerini tek bir PDF'ye dönüştürün. Tamamen tarayıcınızda çalışır; ücretsiz, filigran yok, kayıt yok, sayfa sınırı yok.",
+    "h1": "JPG ve PNG'yi yerel olarak PDF'ye dönüştürün",
+    "intro": "Ekran görüntüleri, makbuzlar, taranmış sayfalar; bunları bırakın, A4 seçin veya orijinal boyutunu koruyun ve temiz bir PDF elde edin. Filigran yok, yükleme yok.",
+    "steps": [
+      "JPG veya PNG görsellerinizi bırakın.",
+      "Bir sayfa boyutu seçin (kenar boşluklu A4 veya görselle eşleştirin).",
+      "Dönüştür'ü ve ardından PDF'yi İndir'i tıklayın."
+    ],
+    "faq": [
+      {
+        "q": "Filigran ekliyor mu?",
+        "a": "Hayır. PDF yalnızca resimlerinizi içerir."
+      },
+      {
+        "q": "JPG ve PNG'yi karıştırabilir miyim?",
+        "a": "Evet ve sayfa sırası haline gelen listedeki sıralarını korurlar."
+      },
+      {
+        "q": "Görüntü kalitesine ne olur?",
+        "a": "Görüntüler olduğu gibi gömülür, bir sunucu tarafından yeniden sıkıştırılmaz."
+      }
+    ]
+  },
+  "speak-to-english": {
+    "name": "İngilizce konuş",
+    "title": "Dilinizi Konuşun, Doğal İngilizce E-postalar Alın — Ücretsiz",
+    "description": "Çince, Bahasa Endonezcesi, Vietnamca veya İspanyolca konuşun ve saniyeler içinde gösterişli, doğal İngilizce bir e-posta veya mesaj alın. Ücretsiz günlük kullanım, kayıt yok.",
+    "h1": "Kendi dilinizde söyleyin. Doğal İngilizceyle gönderin.",
+    "intro": "Kendi dilinizde konuşun (veya yazın) - kime yazdığınızı ve neye ihtiyacınız olduğunu söyleyin - ve temiz, deyimsel bir İngilizce e-posta veya sohbet mesajı alın. Sınır ötesi satış, destek ve günlük işler için tasarlandı.",
+    "steps": [
+      "Konuştuğunuz dili, ihtiyacınız olan mesaj türünü ve ses tonunu seçin.",
+      "Mikrofona dokunun ve konuşun (veya yazın). Konuşma tanımanın yanlış duyduğu herhangi bir kelimeyi düzeltin.",
+      "\"Ana dili İngilizce yap\"a basın, ardından sonucu kopyalayın veya ses tonu üzerinde ince ayar yapın ve yeniden oluşturun."
+    ],
+    "faq": [
+      {
+        "q": "Sesim yüklendi mi?",
+        "a": "Bu siteye ses gönderilmiyor. Konuşma, tarayıcınızın konuşma tanıma özelliği (Google'ın konuşma hizmetini kullanan Chrome'da, Safari Apple'ın hizmetinde) tarafından metne dönüştürülür ve yalnızca tanınan metin yeniden yazılmak üzere AI hizmetimize gönderilir. Chrome, Edge ve Safari ses girişini destekler; diğer tarayıcılarda yazmanız yeterlidir. Asla şifre veya kart ayrıntılarını eklemeyin."
+      },
+      {
+        "q": "Hangi dilleri konuşabilirim?",
+        "a": "Çince (Mandarin), Bahasa Endonezcesi, Vietnamca, İspanyolca, İngilizce, Japonca, Korece ve Tayca."
+      },
+      {
+        "q": "İngilizce ne kadar iyi?",
+        "a": "Bilgi istemi, ayrıntıları icat etmeden gerçeklerinizi ve isteklerinizi olduğu gibi korurken modelden doğal, deyimsel iş İngilizcesi ister. Göndermeden önce bir kez okuyun; son mesajın sorumluluğu size aittir."
+      },
+      {
+        "q": "Ücretsiz mi?",
+        "a": "Hesap olmadan her gün 5 ücretsiz yeniden yazma hakkınız vardır; sayı tarayıcınızda tutulur. Kendi OpenAI uyumlu API anahtarınız varsa bunu Gelişmiş ayarlar altında takabilirsiniz."
+      }
+    ]
+  },
+  "srt-to-vtt": {
+    "name": "SRT'den VTT'ye dönüştürücü",
+    "title": "SRT'den VTT'ye Dönüştürücü — Ücretsiz, Yükleme Yok, Çevrimdışı Çalışıyor",
+    "description": "SRT altyazılarını doğrudan tarayıcınızda VTT'ye (WebVTT) veya VTT'yi tekrar SRT'ye dönüştürün. Dosyalar cihazınızda kalır; ücretsiz, kayıt yok, filigran yok, sınır yok.",
+    "h1": "Tarayıcınızda SRT'yi VTT'ye (ve VTT'yi SRT'ye) dönüştürün",
+    "intro": "Bir altyazı dosyası yapıştırın veya bir .srt / .vtt dosyasını bırakın, bir yön seçin ve sonucu indirin. Zaman damgaları, satır sonları ve stil etiketleri otomatik olarak işlenir ve hiçbir şey yüklenmez; dönüşüm cihazınızda çalışır.",
+    "steps": [
+      "Bir .srt veya .vtt dosyasını bırakın (veya metni yapıştırın).",
+      "Yönü seçin: SRT → VTT veya VTT → SRT.",
+      "Dönüştür'e tıklayın, ardından sonucu kopyalayın veya dosyayı indirin."
+    ],
+    "faq": [
+      {
+        "q": "SRT ve VTT arasındaki fark nedir?",
+        "a": "SRT, çoğu video oynatıcının kullandığı eski ve basit formattır; VTT (WebVTT), HTML5 video oynatıcıları ve akış platformları tarafından kullanılan web standardıdır. Temel görsel fark, WEBVTT başlığı ve milisaniyelerden önce virgül yerine nokta kullanılmasıdır."
+      },
+      {
+        "q": "Dosyalarım yüklendi mi?",
+        "a": "Hayır. Dönüşüm tamamen tarayıcı sekmenizde JavaScript ile çalışır. Altyazı dosyanız asla cihazınızdan ayrılmaz."
+      },
+      {
+        "q": "Zamanlamayı ve satır sonlarını koruyor mu?",
+        "a": "Evet. İşaret başlangıç ​​ve bitiş süreleri milisaniye cinsinden tutulur ve çok satırlı altyazılar ayrı satırlarda kalır. {\\an8} gibi SRT konum etiketleri, VTT bunları kullanmadığından kaldırıldı."
+      },
+      {
+        "q": "Dosya boyutu sınırı var mı?",
+        "a": "Sabit bir sınır yoktur; tarayıcınızın belleğine bağlıdır. Tipik bir 2 saatlik film altyazısı (yaklaşık 100 KB) anında dönüştürülür."
+      }
+    ]
+  },
+  "date-calculator": {
+    "name": "Tarih Hesaplayıcı",
+    "title": "Tarih Hesaplayıcı - Tarihler Arasındaki Günler ve Gün Ekleme veya Çıkarma",
+    "description": "İki tarih arasındaki günleri, haftaları ve hafta içi günleri sayın veya herhangi bir tarihten gün ekleyip çıkarın. Ücretsiz, anında ve doğrudan tarayıcınızda çalışır; kaydolmanıza gerek yoktur.",
+    "h1": "Tarihler arasındaki günler ve tarih aritmetiği, doğrudan tarayıcınızda",
+    "intro": "Aralarındaki günlerin, haftaların ve hafta içi günlerin tam sayısını görmek için bir başlangıç ve bitiş tarihi seçin veya herhangi bir tarihe gün ekleyip çıkarın. Hesaplamalar düz takvim tarihlerini kullanır; saat dilimi yok, kayıt yok, cihazınızdan hiçbir şey çıkmıyor.",
+    "steps": [
+      "Bir başlangıç ​​tarihi ve bitiş tarihi seçin.",
+      "Aralarındaki toplam günleri, haftaları ve hafta günlerini okuyun.",
+      "Herhangi bir tarihten gün eklemek veya çıkarmak için ikinci kutuyu kullanın."
+    ],
+    "faq": [
+      {
+        "q": "Günler nasıl sayılır?",
+        "a": "Aradaki fark, başlangıç ​​tarihinden bitiş tarihine kadar olan takvim günü sayısıdır (bitiş tarihi eksi başlangıç ​​tarihi). Örneğin 1 Mart ile 2 Mart arası 1 gündür."
+      },
+      {
+        "q": "Hafta sonları sayılıyor mu?",
+        "a": "Toplam günlere her gün dahildir. Hafta içi satırı yalnızca Pazartesi'den Cuma'ya kadar olan aralığı (her iki tarih de dahil) sayar ve resmi tatilleri bilmez."
+      },
+      {
+        "q": "Artık yılları ele alıyor mu?",
+        "a": "Evet. Tarihler gerçek takvime göre hesaplandığı için 29 Şubat artık yıllarda doğru sayılıyor."
+      },
+      {
+        "q": "Verilerim herhangi bir yere gönderiliyor mu?",
+        "a": "Hayır. Tüm hesaplamalar tarayıcınızda JavaScript ile yapılır; hiçbir şey yüklenmedi."
+      }
+    ]
+  },
+  "trivia-quiz": {
+    "name": "Dünya Bilgi Yarışması",
+    "title": "Dünya Bilgi Yarışması — Ücretsiz Genel Bilgi Oyunu, 6 Dil",
+    "description": "Coğrafya, bilim, tarih, sanat ve spor alanlarındaki genel bilginizi test edin. Süreli 10 soruluk turlar, anında açıklamalar, 6 dil, kayıt yok.",
+    "h1": "Hızlı bilgi: 10 soru, 5 konu, 6 dil",
+    "intro": "Bir konu seçin ve zamanla yarışın. Her yanıt, hatırlayabileceğiniz tek satırlık bir açıklamayla birlikte gelir. İngilizce, 简体中文, Español, Deutsch, Français veya 日本語 dillerinde oynayın — en iyi skorlar tarayıcınıza kaydedilir.",
+    "steps": [
+      "Bir dil seçin, ardından bir konu seçin veya karışık oynayın.",
+      "15 saniyelik süre dolmadan 10 soruyu yanıtlayın; hız ve seriler bonus puan kazandırır.",
+      "Puanınızı görün, her yanıtı inceleyin ve sonucu paylaşın."
+    ],
+    "faq": [
+      {
+        "q": "Gerçekten ücretsiz mi?",
+        "a": "Evet — hesap yok ve yüklenecek bir şey yok. Oyun reklamlarla desteklenmektedir."
+      },
+      {
+        "q": "Hangi diller mevcut?",
+        "a": "İngilizce, Basitleştirilmiş Çince, İspanyolca, Almanca, Fransızca ve Japonca. Çeviriler yapay zeka yardımıyla üretildi ve hâlâ anadili İngilizce olan birinin düzeltebileceği ifadeler içeriyor olabilir."
+      },
+      {
+        "q": "Puanım nasıl hesaplanır?",
+        "a": "Her doğru cevap 100 puan artı hız için 50'ye kadar puan kazandırır ve üç veya daha fazla seri bir bonus ekler. Konu başına en iyi puanınız yalnızca tarayıcınızda tutulur."
+      },
+      {
+        "q": "Çevrimdışı oynayabilir miyim?",
+        "a": "Sayfa yüklendikten sonra evet; soru bankasının tamamı sayfanın bir parçasıdır."
+      }
+    ]
+  }
+}

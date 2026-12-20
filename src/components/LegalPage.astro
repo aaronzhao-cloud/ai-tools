@@ -1,0 +1,40 @@
+---
+import { t } from '../i18n/dict';
+import { site } from '../config/site';
+
+interface Props {
+  page: 'privacy' | 'terms';
+  locale: string;
+}
+const { page, locale } = Astro.props;
+const d = t(locale);
+const p = d.privacy;
+const tm = d.terms;
+---
+{page === 'privacy' ? (
+  <>
+    <h1>{p.h1}</h1>
+    <p class="lead">{p.lead}</p>
+    <h2>{p.localH}</h2>
+    <p>{p.localP}</p>
+    <h2>{p.aiH}</h2>
+    <p>{p.aiP}</p>
+    <h2>{p.collectedH}</h2>
+    <p>{p.collectedP}</p>
+    <h2>{p.adsH}</h2>
+    <p>{p.adsP}</p>
+    <h2>{p.contact}</h2>
+    <p>{site.email}</p>
+  </>
+) : (
+  <>
+    <h1>{tm.h1}</h1>
+    <p class="lead">{tm.lead}</p>
+    <h2>{tm.useH}</h2>
+    <p>{tm.useP}</p>
+    <h2>{tm.warrantyH}</h2>
+    <p>{tm.warrantyP}</p>
+    <h2>{tm.contact}</h2>
+    <p>{site.email}</p>
+  </>
+)}

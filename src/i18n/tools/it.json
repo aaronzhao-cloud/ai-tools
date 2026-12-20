@@ -1,0 +1,200 @@
+{
+  "merge-pdf": {
+    "name": "Unisci PDF",
+    "title": "Unisci PDF senza caricare file: gratis, senza registrazione",
+    "description": "Unisci i file PDF direttamente nel tuo browser: non verrà caricato nulla, nessuna registrazione, nessun limite al numero di file e funziona offline su Mac, Windows e dispositivi mobili.",
+    "h1": "Unisci file PDF senza caricarli",
+    "intro": "Rilascia i tuoi PDF, imposta l'ordine, premi Unisci. Tutto avviene all'interno di questa pagina, quindi i tuoi documenti non viaggiano mai verso un server, che è il punto centrale quando il file è un contratto, una fattura o una cartella clinica.",
+    "steps": [
+      "Rilascia due o più file PDF (o fai clic per selezionarli).",
+      "Riordina con le frecce: l'ordine dell'elenco è l'ordine delle pagine.",
+      "Fare clic su Unisci, quindi su Scarica. Il file è creato sul tuo computer."
+    ],
+    "faq": [
+      {
+        "q": "I miei file vengono caricati da qualche parte?",
+        "a": "No. I PDF vengono letti dal tuo browser e uniti in memoria. Non c'è nessun server che esegue il lavoro, quindi non viene trasmesso nulla."
+      },
+      {
+        "q": "Esiste una dimensione del file o un limite di conteggio?",
+        "a": "Nessun limite artificiale. Il limite pratico è la memoria del tuo dispositivo: poche centinaia di MB di PDF di solito vanno bene su un laptop moderno."
+      },
+      {
+        "q": "Funziona offline?",
+        "a": "Sì, una volta caricata la pagina. Disattiva il Wi-Fi e si fonde ancora."
+      }
+    ]
+  },
+  "split-pdf": {
+    "name": "PDF diviso",
+    "title": "Dividi PDF nel tuo browser: gratis, senza caricamento",
+    "description": "Dividi un PDF in singole pagine o estrai solo le pagine che ti servono, senza caricare nulla. Funziona localmente nel tuo browser, gratuitamente, senza registrazione.",
+    "h1": "Dividi un PDF senza caricarlo",
+    "intro": "Due modi per tagliare: un PDF per pagina (scaricato come zip) oppure estrarre un intervallo di pagine come 1-3, 7, 12-15 in un unico nuovo file. Il documento rimane sul tuo dispositivo.",
+    "steps": [
+      "Rilascia un PDF.",
+      "Scegli \"un file per pagina\" o digita un intervallo di pagine.",
+      "Fai clic su Dividi, quindi scarica lo zip o il PDF singolo."
+    ],
+    "faq": [
+      {
+        "q": "Quale formato di intervallo di pagine posso digitare?",
+        "a": "Separati da virgole, con trattini per gli intervalli: 1-3, 7, 12-15. Gli spazi vengono ignorati."
+      },
+      {
+        "q": "Il file originale verrà modificato?",
+        "a": "Mai. Lo strumento si limita a leggerlo e a scrivere nuovi file."
+      },
+      {
+        "q": "C'è un limite di pagine?",
+        "a": "Nessun limite rigido. Documenti molto grandi (oltre 500 pagine) potrebbero richiedere alcuni secondi e più memoria."
+      }
+    ]
+  },
+  "jpg-to-pdf": {
+    "name": "JPG in PDF",
+    "title": "Convertitore da JPG a PDF: nessun caricamento, gratuito, nessuna registrazione",
+    "description": "Trasforma le immagini JPG e PNG in un unico PDF senza caricare i tuoi file. Funziona interamente nel tuo browser: gratis, senza filigrana, senza registrazione, senza limiti di pagine.",
+    "h1": "Converti JPG e PNG in PDF localmente",
+    "intro": "Schermate, ricevute, pagine scansionate: inseriscile, scegli A4 o mantieni le dimensioni originali e ottieni un PDF pulito. Nessuna filigrana, nessun caricamento.",
+    "steps": [
+      "Rilascia le tue immagini JPG o PNG.",
+      "Scegli un formato di pagina (A4 con margini o abbinalo all'immagine).",
+      "Fare clic su Converti, quindi su Scarica il PDF."
+    ],
+    "faq": [
+      {
+        "q": "Aggiunge una filigrana?",
+        "a": "No. Il PDF contiene solo le tue immagini."
+      },
+      {
+        "q": "Posso mescolare JPG e PNG?",
+        "a": "Sì, e mantengono l'ordine nell'elenco, che diventa l'ordine delle pagine."
+      },
+      {
+        "q": "Cosa succede alla qualità dell'immagine?",
+        "a": "Le immagini sono incorporate così come sono, non ricompresse da un server."
+      }
+    ]
+  },
+  "speak-to-english": {
+    "name": "Parla in inglese",
+    "title": "Parla la tua lingua, ricevi e-mail in inglese naturale: gratis",
+    "description": "Parla cinese, indonesiano, vietnamita o spagnolo e ricevi un'e-mail o un messaggio in inglese lucido e naturale in pochi secondi. Usi giornalieri gratuiti, nessuna registrazione.",
+    "h1": "Dillo nella tua lingua. Invialo in inglese naturale.",
+    "intro": "Parla (o scrivi) nella tua lingua, dì a chi stai scrivendo e di cosa hai bisogno, e riceverai in risposta un'e-mail o un messaggio di chat in inglese pulito e idiomatico. Costruito per le vendite transfrontaliere, il supporto e il lavoro quotidiano.",
+    "steps": [
+      "Scegli la lingua che parli, il tipo di messaggio di cui hai bisogno e un tono.",
+      "Tocca il microfono e parla (o digita). Correggi qualsiasi parola che il riconoscimento vocale ha frainteso.",
+      "Premi \"Rendilo inglese nativo\", quindi copia il risultato o modifica il tono e rigenera."
+    ],
+    "faq": [
+      {
+        "q": "La mia voce è caricata?",
+        "a": "Nessun audio viene inviato a questo sito. La voce viene trasformata in testo dal riconoscimento vocale del tuo browser (in Chrome che utilizza il servizio vocale di Google, in Safari di Apple) e solo il testo riconosciuto viene inviato al nostro servizio di intelligenza artificiale per essere riscritto. Chrome, Edge e Safari supportano l'input vocale; in altri browser basta digitare. Non includere mai password o dettagli della carta."
+      },
+      {
+        "q": "Quali lingue posso parlare?",
+        "a": "Cinese (mandarino), bahasa indonesiano, vietnamita, spagnolo, inglese, giapponese, coreano e tailandese."
+      },
+      {
+        "q": "Quanto è buono l'inglese?",
+        "a": "Il prompt richiede al modello un inglese commerciale naturale e idiomatico mantenendo intatti i fatti e le richieste, senza inventare dettagli. Leggilo una volta prima di inviarlo: sei responsabile del messaggio finale."
+      },
+      {
+        "q": "È gratuito?",
+        "a": "Ottieni 5 riscritture gratuite ogni giorno senza un account; il conteggio viene mantenuto nel tuo browser. Se disponi di una chiave API compatibile con OpenAI, puoi collegarla in Impostazioni avanzate."
+      }
+    ]
+  },
+  "srt-to-vtt": {
+    "name": "Convertitore da SRT a VTT",
+    "title": "Convertitore da SRT a VTT: gratuito, senza caricamento, funziona offline",
+    "description": "Converti i sottotitoli SRT in VTT (WebVTT) o VTT nuovamente in SRT direttamente nel tuo browser. I file rimangono sul tuo dispositivo: gratis, senza registrazione, senza filigrana, senza limiti.",
+    "h1": "Converti SRT in VTT (e VTT in SRT) nel tuo browser",
+    "intro": "Incolla un file di sottotitoli o rilascia un file .srt / .vtt, scegli una direzione e scarica il risultato. Timestamp, interruzioni di riga e tag di stile vengono gestiti automaticamente e non viene caricato nulla: la conversione viene eseguita sul tuo dispositivo.",
+    "steps": [
+      "Rilascia un file .srt o .vtt (o incolla il testo).",
+      "Scegli la direzione: SRT → VTT o VTT → SRT.",
+      "Fai clic su Converti, quindi copia il risultato o scarica il file."
+    ],
+    "faq": [
+      {
+        "q": "Qual è la differenza tra SRT e VTT?",
+        "a": "SRT è il formato più vecchio e semplice utilizzato dalla maggior parte dei lettori video; VTT (WebVTT) è lo standard web utilizzato dai lettori video HTML5 e dalle piattaforme di streaming. La principale differenza visiva è l'intestazione WEBVTT e un punto invece di una virgola prima dei millisecondi."
+      },
+      {
+        "q": "I miei file sono caricati?",
+        "a": "No. La conversione viene eseguita interamente nella scheda del tuo browser con JavaScript. Il tuo file dei sottotitoli non lascia mai il tuo dispositivo."
+      },
+      {
+        "q": "Mantiene i tempi e le interruzioni di riga?",
+        "a": "SÌ. I tempi di inizio e fine del segnale vengono mantenuti al millisecondo e i sottotitoli su più righe rimangono su righe separate. I tag di posizione SRT come {\\an8} vengono rimossi perché VTT non li utilizza."
+      },
+      {
+        "q": "Esiste un limite alla dimensione del file?",
+        "a": "Nessun limite fisso: dipende dalla memoria del tuo browser. Un tipico sottotitolo di un film di 2 ore (circa 100 KB) viene convertito istantaneamente."
+      }
+    ]
+  },
+  "date-calculator": {
+    "name": "Calcolatore della data",
+    "title": "Calcolatore della data: giorni tra le date e aggiungi o sottrai giorni",
+    "description": "Conta i giorni, le settimane e i giorni feriali tra due date oppure aggiungi e sottrai giorni da qualsiasi data. Gratuito, immediato e funziona direttamente nel tuo browser: nessuna registrazione.",
+    "h1": "Giorni tra le date e aritmetica delle date, direttamente nel tuo browser",
+    "intro": "Scegli una data di inizio e di fine per vedere il numero esatto di giorni, settimane e giorni feriali tra di loro oppure aggiungi e sottrai giorni da qualsiasi data. I calcoli utilizzano semplici date di calendario: nessun fuso orario, nessuna registrazione, niente lascia il tuo dispositivo.",
+    "steps": [
+      "Scegli una data di inizio e una data di fine.",
+      "Leggi il totale dei giorni, delle settimane e dei giorni feriali tra di loro.",
+      "Utilizza la seconda casella per aggiungere o sottrarre giorni da qualsiasi data."
+    ],
+    "faq": [
+      {
+        "q": "Come vengono contati i giorni?",
+        "a": "La differenza è il numero di giorni di calendario dalla data di inizio alla data di fine (la data di fine meno la data di inizio). Ad esempio, dal 1 marzo al 2 marzo corrisponde a 1 giorno."
+      },
+      {
+        "q": "Vengono conteggiati i fine settimana?",
+        "a": "I giorni totali includono ogni giorno. La riga dei giorni feriali conta solo dal lunedì al venerdì all'interno dell'intervallo (entrambe le date incluse) e non tiene conto dei giorni festivi."
+      },
+      {
+        "q": "Gestisce gli anni bisestili?",
+        "a": "SÌ. Le date vengono calcolate sul calendario reale, quindi il 29 febbraio viene conteggiato correttamente negli anni bisestili."
+      },
+      {
+        "q": "I miei dati vengono inviati ovunque?",
+        "a": "No. Tutti i calcoli avvengono nel tuo browser con JavaScript; non viene caricato nulla."
+      }
+    ]
+  },
+  "trivia-quiz": {
+    "name": "Quiz mondiale",
+    "title": "World Trivia Quiz: gioco gratuito di conoscenza generale, 6 lingue",
+    "description": "Metti alla prova le tue conoscenze generali su geografia, scienza, storia, arte e sport. Turni di 10 domande cronometrate, spiegazioni istantanee, 6 lingue, nessuna registrazione.",
+    "h1": "Curiosità a fuoco rapido: 10 domande, 5 argomenti, 6 lingue",
+    "intro": "Scegli un argomento e gareggia contro il tempo. Ogni risposta viene fornita con una spiegazione di una riga che puoi ricordare. Gioca in inglese, 简体中文, spagnolo, tedesco, francese o 日本語: i migliori punteggi vengono salvati nel tuo browser.",
+    "steps": [
+      "Scegli una lingua, quindi scegli un argomento o gioca misto.",
+      "Rispondi a 10 domande prima che scada il timer di 15 secondi: velocità e serie aggiungono punti bonus.",
+      "Visualizza il tuo punteggio, rivedi ogni risposta e condividi il risultato."
+    ],
+    "faq": [
+      {
+        "q": "È davvero gratuito?",
+        "a": "Sì, nessun account e niente da installare. Il gioco è supportato da annunci pubblicitari."
+      },
+      {
+        "q": "Quali lingue sono disponibili?",
+        "a": "Inglese, cinese semplificato, spagnolo, tedesco, francese e giapponese. Le traduzioni sono state prodotte con l'assistenza dell'intelligenza artificiale e potrebbero contenere ancora parole che un madrelingua potrebbe lucidare."
+      },
+      {
+        "q": "Come viene calcolato il mio punteggio?",
+        "a": "Ogni risposta corretta fa guadagnare 100 punti più un massimo di 50 per la velocità e una serie di tre o più aggiunge un bonus. Il tuo punteggio migliore per argomento viene conservato solo nel tuo browser."
+      },
+      {
+        "q": "Posso giocare offline?",
+        "a": "Dopo che la pagina è stata caricata, sì, l'intera banca delle domande fa parte della pagina."
+      }
+    ]
+  }
+}

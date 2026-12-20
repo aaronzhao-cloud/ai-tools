@@ -1,0 +1,198 @@
+---
+import { t } from '../../i18n/dict';
+interface Props {
+  locale: string;
+}
+const { locale } = Astro.props;
+const d = t(locale);
+const ts = d.tools.subtitle;
+---
+<div id="sc-root">
+  <div class="badge">{d.common.badge}</div>
+
+  <div class="row">
+    <label class="opt" for="sc-mode">
+      {ts.mode}
+      <select id="sc-mode">
+        <option value="vtt">{ts.srtToVtt}</option>
+        <option value="srt">{ts.vttToSrt}</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="dropzone" id="sc-drop">
+    {ts.dropHere}
+    <input id="sc-input" type="file" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden />
+  </div>
+
+  <textarea id="sc-in" class="sc-area" rows="9" placeholder={ts.inputPh} spellcheck="false" aria-label={ts.inputPh}></textarea>
+
+  <div class="row">
+    <button class="btn" id="sc-go" disabled>{ts.go}</button>
+    <button class="btn ghost" id="sc-clear" hidden>{d.common.clear}</button>
+  </div>
+
+  <div class="error" id="sc-error" hidden></div>
+
+  <div class="result" id="sc-result" hidden>
+    <div id="sc-done" style="font-weight:600;margin-bottom:8px"></div>
+    <textarea id="sc-out" class="sc-area" rows="9" spellcheck="false" readonly></textarea>
+    <div class="row">
+      <button class="btn" id="sc-copy" type="button">{ts.copy}</button>
+      <button class="btn ghost" id="sc-download" type="button">{ts.download}</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  #sc-root .sc-area {
+    width: 100%;
+    font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--fg);
+    resize: vertical;
+  }
+  #sc-root .dropzone { margin: 10px 0; padding: 20px; }
+</style>
+
+<script>
+  import { detectFormat, convertSubtitle } from '../../lib/subtitle';
+  import { ct, tt } from '../../i18n/client';
+
+  const drop = document.getElementById('sc-drop')!;
+  const input = document.getElementById('sc-input') as HTMLInputElement;
+  const modeSel = document.getElementById('sc-mode') as HTMLSelectElement;
+  const inEl = document.getElementById('sc-in') as HTMLTextAreaElement;
+  const outEl = document.getElementById('sc-out') as HTMLTextAreaElement;
+  const goBtn = document.getElementById('sc-go') as HTMLButtonElement;
+  const clearBtn = document.getElementById('sc-clear') as HTMLButtonElement;
+  const copyBtn = document.getElementById('sc-copy') as HTMLButtonElement;
+  const dlBtn = document.getElementById('sc-download') as HTMLButtonElement;
+  const result = document.getElementById('sc-result')!;
+  const doneEl = document.getElementById('sc-done')!;
+  const errBox = document.getElementById('sc-error')!;
+
+  let fileName = '';
+
+  function refresh() {
+    const has = inEl.value.trim().length > 0;
+    goBtn.disabled = !has;
+    clearBtn.hidden = !has;
+    if (!has) {
+      result.hidden = true;
+      errBox.hidden = true;
+    }
+  }
+
+  function setMode(mode: string) {
+    if (mode === 'vtt' || mode === 'srt') modeSel.value = mode;
+  }
+
+  function loadText(text: string, name?: string) {
+    inEl.value = text;
+    fileName = name || '';
+    errBox.hidden = true;
+    result.hidden = true;
+    // 根据内容自动选一个方向，用户仍可手动改
+    const fmt = detectFormat(text);
+    if (fmt === 'srt') setMode('vtt');
+    else if (fmt === 'vtt') setMode('srt');
+    refresh();
+  }
+
+  function readFile(f: File) {
+    const reader = new FileReader();
+    reader.onload = () => loadText(String(reader.result || ''), f.name);
+    reader.onerror = () => loadText('', '');
+    reader.readAsText(f);
+  }
+
+  refresh();
+
+  inEl.addEventListener('input', refresh);
+  clearBtn.addEventListener('click', () => {
+    inEl.value = '';
+    fileName = '';
+    refresh();
+    inEl.focus();
+  });
+
+  modeSel.addEventListener('change', () => {
+    result.hidden = true;
+    errBox.hidden = true;
+  });
+
+  drop.addEventListener('click', () => input.click());
+  input.addEventListener('change', () => {
+    if (input.files?.[0]) readFile(input.files[0]);
+    input.value = '';
+  });
+  ['dragenter', 'dragover'].forEach((ev) =>
+    drop.addEventListener(ev, (e) => {
+      e.preventDefault();
+      drop.classList.add('over');
+    })
+  );
+  ['dragleave', 'drop'].forEach((ev) =>
+    drop.addEventListener(ev, (e) => {
+      e.preventDefault();
+      drop.classList.remove('over');
+    })
+  );
+  drop.addEventListener('drop', (e: any) => {
+    const f = e.dataTransfer?.files?.[0];
+    if (f) readFile(f);
+  });
+
+  goBtn.addEventListener('click', () => {
+    errBox.hidden = true;
+    result.hidden = true;
+    const text = inEl.value.trim();
+    if (!text) {
+      errBox.textContent = tt('subtitle', 'errorEmpty');
+      errBox.hidden = false;
+      return;
+    }
+    const to = modeSel.value as 'vtt' | 'srt';
+    try {
+      const out = convertSubtitle(text, to);
+      outEl.value = out;
+      const cues = (out.match(/-->/g) || []).length;
+      doneEl.textContent = tt('subtitle', 'done', { n: cues });
+      result.hidden = false;
+    } catch {
+      errBox.textContent = tt('subtitle', 'errorParse');
+      errBox.hidden = false;
+    }
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(outEl.value);
+    } catch {
+      outEl.select();
+      try {
+        document.execCommand('copy');
+      } catch {
+        /* ignore */
+      }
+    }
+    copyBtn.textContent = tt('subtitle', 'copied');
+    setTimeout(() => (copyBtn.textContent = tt('subtitle', 'copy')), 1600);
+  });
+
+  dlBtn.addEventListener('click', () => {
+    const ext = modeSel.value === 'vtt' ? 'vtt' : 'srt';
+    const base = fileName ? fileName.replace(/\.[^.]+$/, '') : 'subtitle';
+    const blob = new Blob([outEl.value], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${base}.${ext}`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  });
+</script>

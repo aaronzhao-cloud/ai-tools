@@ -1,0 +1,200 @@
+{
+  "merge-pdf": {
+    "name": "PDF egyesítése",
+    "title": "PDF egyesítése fájlok feltöltése nélkül – ingyenes, regisztráció nélkül",
+    "description": "Egyesítse a PDF-fájlokat közvetlenül a böngészőben – semmi sem töltődik fel, nincs regisztráció, nincs fájlszám-korlát, és offline módban működik Macen, Windowson és mobilon.",
+    "h1": "PDF-fájlok egyesítése feltöltés nélkül",
+    "intro": "Dobja el a PDF-eket, állítsa be a sorrendet, és nyomja meg az Egyesítés gombot. Minden ezen az oldalon belül történik, így a dokumentumai soha nem jutnak el a szerverre – ez az egész lényeg, ha az akta egy szerződés, egy számla vagy egy egészségügyi dokumentáció.",
+    "steps": [
+      "Dobjon el két vagy több PDF-fájlt (vagy kattintson a kiválasztáshoz).",
+      "Rendezd át a nyilakkal – a lista sorrendje az oldalak sorrendje.",
+      "Kattintson az Egyesítés, majd a Letöltés gombra. A fájl a gépedre épül."
+    ],
+    "faq": [
+      {
+        "q": "Fel vannak töltve a fájljaim valahova?",
+        "a": "Nem. A PDF-fájlokat a böngésző olvassa be, és egyesíti a memóriában. A munkát nem végzi el szerver, így a rendszer nem továbbít semmit."
+      },
+      {
+        "q": "Van fájlméret vagy számkorlát?",
+        "a": "Nincs mesterséges határ. A praktikus felső határ az eszköz memóriája – néhány száz MB PDF-fájl általában megfelelő egy modern laptopon."
+      },
+      {
+        "q": "Működik offline?",
+        "a": "Igen, ha az oldal betöltődött. Kapcsolja ki a Wi-Fi-t, és továbbra is egyesül."
+      }
+    ]
+  },
+  "split-pdf": {
+    "name": "PDF felosztása",
+    "title": "PDF felosztása a böngészőben – ingyenes, feltöltés nélkül",
+    "description": "Osszon fel egy PDF-fájlt egyetlen oldalra, vagy csak a szükséges oldalakat bontsa ki anélkül, hogy bármit is feltöltene. Helyben fut a böngészőben, ingyenes, regisztráció nélkül.",
+    "h1": "PDF felosztása feltöltés nélkül",
+    "intro": "Kétféleképpen vághat ki: oldalanként egy PDF-fájlt (zip-ként letöltve), vagy húzzon ki egy oldaltartományt, például 1-3, 7, 12-15 egyetlen új fájlba. A dokumentum az eszközön marad.",
+    "steps": [
+      "Dobj egy PDF-et.",
+      "Válassza az „oldalonként egy fájl” lehetőséget, vagy írjon be egy oldaltartományt.",
+      "Kattintson a Felosztás lehetőségre, majd töltse le a zip-fájlt vagy az egyetlen PDF-fájlt."
+    ],
+    "faq": [
+      {
+        "q": "Milyen oldaltartomány-formátumot írhatok be?",
+        "a": "Vesszővel elválasztva, kötőjellel a következő tartományokhoz: 1-3, 7, 12-15. A szóközöket figyelmen kívül hagyja."
+      },
+      {
+        "q": "Az eredeti fájl megváltozik?",
+        "a": "Soha. Az eszköz csak beolvassa és új fájlokat ír."
+      },
+      {
+        "q": "Van oldalkorlát?",
+        "a": "Nincs kemény határ. A nagyon nagy dokumentumok (500+ oldal) néhány másodpercet és több memóriát is igénybe vehetnek."
+      }
+    ]
+  },
+  "jpg-to-pdf": {
+    "name": "JPG-ből PDF-be",
+    "title": "JPG-ből PDF konvertáló – nincs feltöltés, ingyenes, nincs regisztráció",
+    "description": "A fájlok feltöltése nélkül alakítsa át a JPG és PNG képeket egyetlen PDF-fájlba. Teljesen a böngészőjében fut – ingyenes, nincs vízjel, nincs regisztráció, nincs oldalkorlát.",
+    "h1": "JPG és PNG konvertálása PDF formátumba helyileg",
+    "intro": "Képernyőképek, nyugták, beszkennelt oldalak – dobja be őket, válasszon A4-et, vagy tartsa meg az eredeti méretet, és kap egy tiszta PDF-et. Nincs vízjel, nincs feltöltés.",
+    "steps": [
+      "Dobja el a JPG vagy PNG képeket.",
+      "Válasszon egy oldalméretet (A4-es margókkal, vagy illeszkedjen a képhez).",
+      "Kattintson a Konvertálás, majd a PDF letöltése lehetőségre."
+    ],
+    "faq": [
+      {
+        "q": "Vízjelet ad hozzá?",
+        "a": "Nem. A PDF csak az Ön képeit tartalmazza."
+      },
+      {
+        "q": "Keverhetem a JPG-t és a PNG-t?",
+        "a": "Igen, és megtartják a sorrendjüket a listában, amiből oldalsorrend lesz."
+      },
+      {
+        "q": "Mi történik a képminőséggel?",
+        "a": "A képek be vannak ágyazva, ahogy vannak, nem tömöríti újra a szerver."
+      }
+    ]
+  },
+  "speak-to-english": {
+    "name": "Beszélj angolul",
+    "title": "Beszéljen a nyelvén, természetes angol e-maileket kap – ingyenes",
+    "description": "Beszéljen kínaiul, indonéziai indonéziai, vietnámiul vagy spanyolul, és pillanatok alatt megkapja a csiszolt, természetes angol e-mailt vagy üzenetet. Ingyenes napi használat, regisztráció nélkül.",
+    "h1": "Mondja el a saját nyelvén. Küldje el természetes angolul.",
+    "intro": "Beszéljen (vagy gépeljen) a saját nyelvén – mondja meg, kinek ír, és mire van szüksége –, és kapjon vissza egy tiszta, idiomatikus angol e-mailt vagy csevegőüzenetet. Határon átnyúló értékesítéshez, támogatáshoz és mindennapi munkához készült.",
+    "steps": [
+      "Válassza ki a beszélt nyelvet, a kívánt üzenet típusát és hangnemét.",
+      "Koppintson a mikrofonra, és beszéljen (vagy gépeljen). Javítsa ki a félreértett beszédfelismerő szót.",
+      "Nyomja meg a „Make it native English” gombot, majd másolja ki az eredményt, vagy módosítsa a hangszínt, és állítsa be újra."
+    ],
+    "faq": [
+      {
+        "q": "Fel van töltve a hangom?",
+        "a": "Nem küldenek hangot erre az oldalra. A beszédet a böngésző beszédfelismerése alakítja át szöveggé – a Google beszédszolgáltatását használó Chrome-ban, a Safari Apple-ben –, és csak a felismert szöveg kerül átírásra az AI-szolgáltatásunkba. A Chrome, az Edge és a Safari támogatja a hangbevitelt; más böngészőkben csak írja be. Soha ne adjon meg jelszavakat vagy kártyaadatokat."
+      },
+      {
+        "q": "Milyen nyelveken beszélhetek?",
+        "a": "kínai (mandarin), indonéz bahasa, vietnami, spanyol, angol, japán, koreai és thai."
+      },
+      {
+        "q": "Mennyire jó az angol?",
+        "a": "A prompt természetes, idiomatikus üzleti angol nyelvet kér a modelltől, miközben az Ön tényeit és kéréseit érintetlenül tartja, részletek kitalálása nélkül. Olvassa el egyszer, mielőtt elküldi – a végső üzenetért Ön a felelős."
+      },
+      {
+        "q": "Ingyenes?",
+        "a": "Minden nap 5 ingyenes átírást kap fiók nélkül; a számláló a böngészőben tárolódik. Ha van saját OpenAI-kompatibilis API-kulcsa, akkor azt a Speciális beállítások alatt csatlakoztathatja."
+      }
+    ]
+  },
+  "srt-to-vtt": {
+    "name": "SRT-VTT konverter",
+    "title": "SRT–VTT konverter – ingyenes, nincs feltöltés, offline módban működik",
+    "description": "Konvertálja az SRT-feliratokat VTT-vé (WebVTT) vagy a VTT-t vissza SRT-vé közvetlenül a böngészőjében. A fájlok az eszközön maradnak – ingyenes, nincs regisztráció, nincs vízjel, nincsenek korlátozások.",
+    "h1": "Konvertálja az SRT-t VTT-vé (és a VTT-t SRT-vé) a böngészőjében",
+    "intro": "Illesszen be egy feliratfájlt vagy dobjon egy .srt / .vtt fájlt, válasszon egy irányt, és töltse le az eredményt. Az időbélyegek, sortörések és stíluscímkék kezelése automatikusan történik, és semmi sem kerül feltöltésre – a konverzió az eszközön fut.",
+    "steps": [
+      "Dobjon el egy .srt vagy .vtt fájlt (vagy illessze be a szöveget).",
+      "Válassza ki az irányt: SRT → VTT vagy VTT → SRT.",
+      "Kattintson a Konvertálás gombra, majd másolja az eredményt, vagy töltse le a fájlt."
+    ],
+    "faq": [
+      {
+        "q": "Mi a különbség az SRT és a VTT között?",
+        "a": "Az SRT a legtöbb videolejátszó által használt régebbi, egyszerű formátum; A VTT (WebVTT) a HTML5 videólejátszók és streaming platformok által használt webes szabvány. A fő vizuális különbség a WEBVTT fejléc és egy pont a vessző helyett az ezredmásodpercek előtt."
+      },
+      {
+        "q": "Fel vannak töltve a fájljaim?",
+        "a": "Nem. Az átalakítás teljes egészében a böngésző lapján fut JavaScripttel. A feliratfájl soha nem hagyja el az eszközt."
+      },
+      {
+        "q": "Megtartja az időzítést és a sortöréseket?",
+        "a": "Igen. A cue kezdési és befejezési idejét ezredmásodpercben tartják, és a többsoros feliratok külön sorokban maradnak. Az SRT pozíciócímkék, például a {\\an8}, eltávolításra kerülnek, mert a VTT nem használja őket."
+      },
+      {
+        "q": "Van fájlméret-korlát?",
+        "a": "Nincs rögzített korlát – ez a böngésző memóriájától függ. Egy tipikus 2 órás filmfelirat (körülbelül 100 KB) azonnal konvertálódik."
+      }
+    ]
+  },
+  "date-calculator": {
+    "name": "Dátum kalkulátor",
+    "title": "Dátumkalkulátor – Napok a dátumok között és a napok összeadása vagy kivonása",
+    "description": "Számolja meg a napokat, heteket és hétköznapokat két dátum között, vagy vegyen össze és vonjon ki napokat bármelyik dátumból. Ingyenes, azonnali és közvetlenül a böngészőben működik – regisztráció nélkül.",
+    "h1": "Napok a dátumok és a dátumszámítás között, közvetlenül a böngészőben",
+    "intro": "Válasszon ki egy kezdő és záró dátumot, hogy megtekinthesse a közöttük lévő napok, hetek és hétköznapok pontos számát, vagy adjon hozzá és vonjon ki napokat bármely dátumból. A számítások egyszerű naptári dátumokat használnak – nincs időzóna, nincs regisztráció, semmi sem hagyja el az eszközt.",
+    "steps": [
+      "Válasszon ki egy kezdési és egy befejezési dátumot.",
+      "Olvassa el a köztük lévő napok, hetek és hétköznapok teljes számát.",
+      "Használja a második mezőt a napok hozzáadásához vagy kivonásához bármely dátumból."
+    ],
+    "faq": [
+      {
+        "q": "Hogyan számolják a napokat?",
+        "a": "A különbség a kezdő dátum és a záró dátum közötti naptári napok száma (a záró dátum mínusz a kezdő dátum). Például március 1-től március 2-ig 1 nap."
+      },
+      {
+        "q": "Beszámítják a hétvégéket?",
+        "a": "Az összes nap minden napot tartalmaz. A hétköznapok sora csak hétfőtől péntekig számít a tartományon belül (mindkét dátumot beleértve), és nem ismeri a munkaszüneti napokat."
+      },
+      {
+        "q": "Kibírja a szökőéveket?",
+        "a": "Igen. A dátumokat a valós naptárban számolják, így február 29-ét a szökőévekben megfelelően számolják."
+      },
+      {
+        "q": "Elküldik valahova az adataimat?",
+        "a": "Nem. Minden számítás az Ön böngészőjében történik JavaScript használatával; nincs feltöltve semmi."
+      }
+    ]
+  },
+  "trivia-quiz": {
+    "name": "World Trivia Quiz",
+    "title": "World Trivia Quiz — Ingyenes általános tudású játék, 6 nyelven",
+    "description": "Tesztelje általános ismereteit a földrajz, a tudomány, a történelem, a művészetek és a sport területén. Időzített 10 kérdéskör, azonnali magyarázatok, 6 nyelv, regisztráció nélkül.",
+    "h1": "Gyorsjáték trivia: 10 kérdés, 5 téma, 6 nyelv",
+    "intro": "Válassz egy témát, és versenyezzenek az órával. Minden válaszhoz egysoros magyarázat tartozik, amelyre emlékszel. Játsszon angol, 简体中文, español, Deutsch, Français vagy 日本語 nyelven – a legjobb pontszámokat a böngésző menti.",
+    "steps": [
+      "Válasszon nyelvet, majd válasszon egy témát, vagy játsszon vegyesen.",
+      "Válaszolj 10 kérdésre, mielőtt lejár a 15 másodperces időzítő – a sebesség és a sorozatok bónuszpontokat adnak.",
+      "Tekintse meg pontszámát, nézzen át minden választ, és ossza meg az eredményt."
+    ],
+    "faq": [
+      {
+        "q": "Tényleg ingyenes?",
+        "a": "Igen – nincs fiók, és nincs mit telepíteni. A játékot hirdetések támogatják."
+      },
+      {
+        "q": "Milyen nyelvek érhetők el?",
+        "a": "Angol, egyszerűsített kínai, spanyol, német, francia és japán. A fordítások mesterséges intelligencia segítségével készültek, és még mindig tartalmazhatnak olyan megfogalmazásokat, amelyeket egy anyanyelvi beszélő csiszolna."
+      },
+      {
+        "q": "Hogyan számítják ki a pontszámomat?",
+        "a": "Minden helyes válasz 100 pontot és legfeljebb 50 pontot kap a gyorsaságért, a három vagy több sorozat pedig bónuszt ad. A témakörönként elért legjobb pontszámot csak a böngészője tárolja."
+      },
+      {
+        "q": "Játszhatok offline?",
+        "a": "Az oldal betöltése után igen – az egész kérdésbank az oldal része."
+      }
+    ]
+  }
+}

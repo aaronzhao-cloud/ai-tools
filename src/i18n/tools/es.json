@@ -1,0 +1,200 @@
+{
+  "merge-pdf": {
+    "name": "Fusionar PDF",
+    "title": "Fusionar PDF sin cargar archivos: gratis, sin necesidad de registrarse",
+    "description": "Combine archivos PDF directamente en su navegador: no se carga nada, no hay registro, no hay límites de recuento de archivos y funciona sin conexión en Mac, Windows y dispositivos móviles.",
+    "h1": "Fusionar archivos PDF sin cargarlos",
+    "intro": "Suelte sus archivos PDF, establezca el orden y presione fusionar. Todo sucede dentro de esta página, por lo que sus documentos nunca viajan a un servidor, que es el objetivo cuando el archivo es un contrato, una factura o un historial médico.",
+    "steps": [
+      "Suelte dos o más archivos PDF (o haga clic para seleccionarlos).",
+      "Reordene con las flechas: el orden de la lista es el orden de las páginas.",
+      "Haga clic en Combinar y luego en Descargar. El archivo está construido en su máquina."
+    ],
+    "faq": [
+      {
+        "q": "¿Mis archivos se cargan en algún lugar?",
+        "a": "No. Los archivos PDF son leídos por su navegador y fusionados en la memoria. No hay ningún servidor haciendo el trabajo, por lo que no se transmite nada."
+      },
+      {
+        "q": "¿Existe un tamaño de archivo o un límite de recuento?",
+        "a": "Sin límite artificial. El límite práctico es la memoria de su dispositivo: unos cientos de MB de archivos PDF suelen estar bien en una computadora portátil moderna."
+      },
+      {
+        "q": "¿Funciona sin conexión?",
+        "a": "Sí, una vez cargada la página. Apague el Wi-Fi y todavía se fusiona."
+      }
+    ]
+  },
+  "split-pdf": {
+    "name": "Dividir PDF",
+    "title": "Divida PDF en su navegador: gratis, sin carga",
+    "description": "Divida un PDF en páginas individuales o extraiga solo las páginas que necesita, sin cargar nada. Se ejecuta localmente en su navegador, gratis, sin necesidad de registrarse.",
+    "h1": "Dividir un PDF sin subirlo",
+    "intro": "Dos formas de cortar: un PDF por página (descargado como zip) o extraer un rango de páginas como 1-3, 7, 12-15 en un único archivo nuevo. El documento permanece en su dispositivo.",
+    "steps": [
+      "Suelta un PDF.",
+      "Elija \"un archivo por página\" o escriba un rango de páginas.",
+      "Haga clic en Dividir, luego descargue el zip o el PDF único."
+    ],
+    "faq": [
+      {
+        "q": "¿Qué formato de rango de páginas puedo escribir?",
+        "a": "Separados por comas, con guiones para los rangos: 1-3, 7, 12-15. Los espacios se ignoran."
+      },
+      {
+        "q": "¿Se cambiará el archivo original?",
+        "a": "Nunca. La herramienta solo lo lee y escribe archivos nuevos."
+      },
+      {
+        "q": "¿Hay un límite de páginas?",
+        "a": "Sin límite estricto. Los documentos muy grandes (más de 500 páginas) pueden ocupar unos segundos y más memoria."
+      }
+    ]
+  },
+  "jpg-to-pdf": {
+    "name": "JPG a PDF",
+    "title": "Convertidor de JPG a PDF: sin carga, gratis, sin registro",
+    "description": "Convierta imágenes JPG y PNG en un PDF sin cargar sus archivos. Se ejecuta completamente en su navegador: gratis, sin marca de agua, sin registro, sin límite de páginas.",
+    "h1": "Convierta JPG y PNG a PDF localmente",
+    "intro": "Capturas de pantalla, recibos, páginas escaneadas: colóquelas, elija A4 o mantenga el tamaño original y obtenga un PDF limpio. Sin marca de agua, sin carga.",
+    "steps": [
+      "Suelta tus imágenes JPG o PNG.",
+      "Elija un tamaño de página (A4 con márgenes o que coincida con la imagen).",
+      "Haga clic en Convertir y luego descargue el PDF."
+    ],
+    "faq": [
+      {
+        "q": "¿Agrega una marca de agua?",
+        "a": "No. El PDF contiene sólo sus imágenes."
+      },
+      {
+        "q": "¿Puedo mezclar JPG y PNG?",
+        "a": "Sí, y mantienen su orden en la lista, que se convierte en el orden de las páginas."
+      },
+      {
+        "q": "¿Qué pasa con la calidad de la imagen?",
+        "a": "Las imágenes se incrustan tal cual, no las vuelve a comprimir un servidor."
+      }
+    ]
+  },
+  "speak-to-english": {
+    "name": "hablar ingles",
+    "title": "Habla tu idioma y recibe correos electrónicos en inglés natural: gratis",
+    "description": "Hable chino, bahasa indonesio, vietnamita o español y reciba un correo electrónico o mensaje en inglés natural y refinado en segundos. Usos diarios gratuitos, sin registro.",
+    "h1": "Dígalo en su idioma. Envíalo en inglés natural.",
+    "intro": "Hable (o escriba) en su propio idioma (dígale a quién le está escribiendo y qué necesita) y reciba un mensaje de chat o correo electrónico limpio y idiomático en inglés. Diseñado para ventas, soporte y trabajo diario transfronterizos.",
+    "steps": [
+      "Elige el idioma que hablas, el tipo de mensaje que necesitas y un tono.",
+      "Toca el micrófono y habla (o escribe). Corrija cualquier palabra que el reconocimiento de voz haya escuchado mal.",
+      "Presione \"Hacerlo en inglés nativo\", luego copie el resultado o modifique el tono y regenere."
+    ],
+    "faq": [
+      {
+        "q": "¿Está cargada mi voz?",
+        "a": "No se envía ningún audio a este sitio. La voz se convierte en texto mediante el reconocimiento de voz de su navegador (en Chrome, que utiliza el servicio de voz de Google, en Safari, el de Apple), y solo el texto reconocido se envía a nuestro servicio de inteligencia artificial para que lo reescriba. Chrome, Edge y Safari admiten entrada de voz; en otros navegadores simplemente escriba. Nunca incluyas contraseñas ni datos de tarjetas."
+      },
+      {
+        "q": "¿Qué idiomas puedo hablar?",
+        "a": "Chino (mandarín), bahasa indonesio, vietnamita, español, inglés, japonés, coreano y tailandés."
+      },
+      {
+        "q": "¿Qué tan buenos son los ingleses?",
+        "a": "El mensaje le pide al modelo que hable inglés de negocios natural e idiomático mientras mantiene intactos sus datos y solicitudes, sin inventar detalles. Léelo una vez antes de enviarlo; usted es responsable del mensaje final."
+      },
+      {
+        "q": "¿Es gratis?",
+        "a": "Obtienes 5 reescrituras gratuitas todos los días sin una cuenta; el recuento se mantiene en su navegador. Si tiene su propia clave API compatible con OpenAI, puede conectarla en Configuración avanzada."
+      }
+    ]
+  },
+  "srt-to-vtt": {
+    "name": "Convertidor SRT a VTT",
+    "title": "Convertidor de SRT a VTT: gratuito, sin carga, funciona sin conexión",
+    "description": "Convierta subtítulos SRT a VTT (WebVTT) o VTT nuevamente a SRT directamente en su navegador. Los archivos permanecen en su dispositivo: gratis, sin registro, sin marca de agua, sin límites.",
+    "h1": "Convierta SRT a VTT (y VTT a SRT) en su navegador",
+    "intro": "Pegue un archivo de subtítulos o suelte un archivo .srt/.vtt, elija una dirección y descargue el resultado. Las marcas de tiempo, los saltos de línea y las etiquetas de estilo se manejan automáticamente y no se carga nada: la conversión se ejecuta en su dispositivo.",
+    "steps": [
+      "Suelta un archivo .srt o .vtt (o pega el texto).",
+      "Elija la dirección: SRT → VTT o VTT → SRT.",
+      "Haga clic en Convertir, luego copie el resultado o descargue el archivo."
+    ],
+    "faq": [
+      {
+        "q": "¿Cuál es la diferencia entre SRT y VTT?",
+        "a": "SRT es el formato más antiguo y sencillo utilizado por la mayoría de los reproductores de vídeo; VTT (WebVTT) es el estándar web utilizado por los reproductores de vídeo HTML5 y las plataformas de streaming. La principal diferencia visual es el encabezado WEBVTT y un punto en lugar de una coma antes de los milisegundos."
+      },
+      {
+        "q": "¿Se cargan mis archivos?",
+        "a": "No. La conversión se ejecuta completamente en la pestaña de su navegador con JavaScript. Su archivo de subtítulos nunca sale de su dispositivo."
+      },
+      {
+        "q": "¿Mantiene el tiempo y los saltos de línea?",
+        "a": "Sí. Los tiempos de inicio y finalización de las señales se mantienen en milisegundos y los subtítulos de varias líneas permanecen en líneas separadas. Las etiquetas de posición SRT como {\\an8} se eliminan porque VTT no las usa."
+      },
+      {
+        "q": "¿Existe un límite de tamaño de archivo?",
+        "a": "No hay límite fijo: depende de la memoria de tu navegador. Un subtítulo de película típico de 2 horas (alrededor de 100 KB) se convierte instantáneamente."
+      }
+    ]
+  },
+  "date-calculator": {
+    "name": "Calculadora de fecha",
+    "title": "Calculadora de fechas: días entre fechas y sumar o restar días",
+    "description": "Cuente los días, semanas y días laborables entre dos fechas, o sume y reste días de cualquier fecha. Gratis, instantáneo y funciona directamente en tu navegador, sin necesidad de registrarte.",
+    "h1": "Días entre fechas y aritmética de fechas, directamente en tu navegador",
+    "intro": "Elija una fecha de inicio y finalización para ver el número exacto de días, semanas y días laborables entre ellas, o sume y reste días de cualquier fecha. Los cálculos utilizan fechas simples del calendario: sin zonas horarias, sin registro, nada sale de su dispositivo.",
+    "steps": [
+      "Elija una fecha de inicio y una fecha de finalización.",
+      "Lea el total de días, semanas y días laborables entre ellos.",
+      "Utilice el segundo cuadro para sumar o restar días de cualquier fecha."
+    ],
+    "faq": [
+      {
+        "q": "¿Cómo se cuentan los días?",
+        "a": "La diferencia es el número de días calendario desde la fecha de inicio hasta la fecha de finalización (la fecha de finalización menos la fecha de inicio). Por ejemplo, del 1 al 2 de marzo es 1 día."
+      },
+      {
+        "q": "¿Se cuentan los fines de semana?",
+        "a": "El total de días incluye todos los días. La línea de días laborables cuenta sólo de lunes a viernes dentro del rango (ambas fechas incluidas) y no conoce los días festivos."
+      },
+      {
+        "q": "¿Maneja años bisiestos?",
+        "a": "Sí. Las fechas se calculan según el calendario real, por lo que el 29 de febrero se cuenta correctamente en los años bisiestos."
+      },
+      {
+        "q": "¿Se envían mis datos a algún lugar?",
+        "a": "No. Todos los cálculos se realizan en su navegador con JavaScript; no se sube nada."
+      }
+    ]
+  },
+  "trivia-quiz": {
+    "name": "Prueba de trivia mundial",
+    "title": "World Trivia Quiz: juego gratuito de conocimientos generales, 6 idiomas",
+    "description": "Pon a prueba tus conocimientos generales sobre geografía, ciencias, historia, artes y deportes. Rondas cronometradas de 10 preguntas, explicaciones instantáneas, 6 idiomas, sin registro.",
+    "h1": "Trivia rápida: 10 preguntas, 5 temas, 6 idiomas",
+    "intro": "Elige un tema y corre contra el reloj. Cada respuesta viene con una explicación de una línea que puedas recordar. Juega en inglés, 简体中文, español, alemán, francés o 日本語: las mejores puntuaciones se guardan en tu navegador.",
+    "steps": [
+      "Elige un idioma, luego elige un tema o juega de forma mixta.",
+      "Responda 10 preguntas antes de que se acabe el cronómetro de 15 segundos: la velocidad y las rachas añaden puntos de bonificación.",
+      "Vea su puntuación, revise cada respuesta y comparta el resultado."
+    ],
+    "faq": [
+      {
+        "q": "¿Es realmente gratis?",
+        "a": "Sí, sin cuenta y sin nada que instalar. El juego está respaldado por anuncios."
+      },
+      {
+        "q": "¿Qué idiomas están disponibles?",
+        "a": "Inglés, chino simplificado, español, alemán, francés y japonés. Las traducciones se produjeron con la ayuda de IA y es posible que aún contengan palabras que un hablante nativo podría pulir."
+      },
+      {
+        "q": "¿Cómo se calcula mi puntuación?",
+        "a": "Cada respuesta correcta otorga 100 puntos más hasta 50 por velocidad, y una racha de tres o más suma una bonificación. Su mejor puntuación por tema se guarda únicamente en su navegador."
+      },
+      {
+        "q": "¿Puedo jugar sin conexión?",
+        "a": "Una vez cargada la página, sí: todo el banco de preguntas forma parte de la página."
+      }
+    ]
+  }
+}

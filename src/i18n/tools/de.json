@@ -1,0 +1,200 @@
+{
+  "merge-pdf": {
+    "name": "PDF zusammenführen",
+    "title": "PDF zusammenführen, ohne Dateien hochzuladen – kostenlos, keine Anmeldung",
+    "description": "Führen Sie PDF-Dateien direkt in Ihrem Browser zusammen – es wird nichts hochgeladen, keine Anmeldung, keine Begrenzung der Dateianzahl und es funktioniert offline auf Mac, Windows und Mobilgeräten.",
+    "h1": "PDF-Dateien zusammenführen, ohne sie hochzuladen",
+    "intro": "Legen Sie Ihre PDFs ab, legen Sie die Reihenfolge fest und klicken Sie auf „Zusammenführen“. Alles geschieht innerhalb dieser Seite, sodass Ihre Dokumente niemals an einen Server wandern – und das ist der springende Punkt, wenn es sich bei der Datei um einen Vertrag, eine Rechnung oder eine Krankenakte handelt.",
+    "steps": [
+      "Legen Sie zwei oder mehr PDF-Dateien ab (oder klicken Sie, um sie auszuwählen).",
+      "Mit den Pfeilen neu anordnen – die Listenreihenfolge entspricht der Seitenreihenfolge.",
+      "Klicken Sie auf Zusammenführen und dann auf Herunterladen. Die Datei wird auf Ihrem Computer erstellt."
+    ],
+    "faq": [
+      {
+        "q": "Werden meine Dateien irgendwo hochgeladen?",
+        "a": "Nein. Die PDFs werden von Ihrem Browser gelesen und im Speicher zusammengeführt. Es gibt keinen Server, der die Arbeit erledigt, daher wird nichts übertragen."
+      },
+      {
+        "q": "Gibt es eine Begrenzung der Dateigröße oder -anzahl?",
+        "a": "Keine künstliche Grenze. Die praktische Obergrenze ist der Speicher Ihres Geräts – ein paar hundert MB PDFs reichen auf einem modernen Laptop normalerweise aus."
+      },
+      {
+        "q": "Funktioniert es offline?",
+        "a": "Ja, sobald die Seite geladen ist. Schalten Sie WLAN aus und es wird trotzdem zusammengeführt."
+      }
+    ]
+  },
+  "split-pdf": {
+    "name": "PDF teilen",
+    "title": "Teilen Sie PDFs in Ihrem Browser – kostenlos, kein Upload",
+    "description": "Teilen Sie ein PDF in einzelne Seiten auf oder extrahieren Sie nur die Seiten, die Sie benötigen, ohne etwas hochzuladen. Läuft lokal in Ihrem Browser, kostenlos, keine Anmeldung erforderlich.",
+    "h1": "Teilen Sie ein PDF, ohne es hochzuladen",
+    "intro": "Zwei Möglichkeiten zum Ausschneiden: ein PDF pro Seite (als ZIP-Datei heruntergeladen) oder ein Seitenbereich wie 1-3, 7, 12-15 in eine einzige neue Datei ziehen. Das Dokument verbleibt auf Ihrem Gerät.",
+    "steps": [
+      "Legen Sie ein PDF ab.",
+      "Wählen Sie „eine Datei pro Seite“ oder geben Sie einen Seitenbereich ein.",
+      "Klicken Sie auf „Teilen“ und laden Sie dann die ZIP-Datei oder die einzelne PDF-Datei herunter."
+    ],
+    "faq": [
+      {
+        "q": "Welches Seitenbereichsformat kann ich eingeben?",
+        "a": "Durch Kommas getrennt, mit Bindestrichen für die Bereiche: 1–3, 7, 12–15. Leerzeichen werden ignoriert."
+      },
+      {
+        "q": "Wird die Originaldatei geändert?",
+        "a": "Niemals. Das Tool liest sie nur und schreibt neue Dateien."
+      },
+      {
+        "q": "Gibt es eine Seitenbegrenzung?",
+        "a": "Keine feste Grenze. Sehr große Dokumente (mehr als 500 Seiten) benötigen möglicherweise einige Sekunden und mehr Speicher."
+      }
+    ]
+  },
+  "jpg-to-pdf": {
+    "name": "JPG zu PDF",
+    "title": "JPG-zu-PDF-Konverter – kein Upload, kostenlos, keine Anmeldung",
+    "description": "Wandeln Sie JPG- und PNG-Bilder in ein PDF um, ohne Ihre Dateien hochzuladen. Läuft vollständig in Ihrem Browser – kostenlos, kein Wasserzeichen, keine Anmeldung, keine Seitenbeschränkung.",
+    "h1": "Konvertieren Sie JPG und PNG lokal in PDF",
+    "intro": "Screenshots, Quittungen, gescannte Seiten – geben Sie sie ein, wählen Sie A4 oder behalten Sie die Originalgröße bei und Sie erhalten ein sauberes PDF. Kein Wasserzeichen, kein Upload.",
+    "steps": [
+      "Legen Sie Ihre JPG- oder PNG-Bilder ab.",
+      "Wählen Sie eine Seitengröße (A4 mit Rändern oder passend zum Bild).",
+      "Klicken Sie auf „Konvertieren“ und dann auf „PDF herunterladen“."
+    ],
+    "faq": [
+      {
+        "q": "Fügt es ein Wasserzeichen hinzu?",
+        "a": "Nein. Das PDF enthält nur Ihre Bilder."
+      },
+      {
+        "q": "Kann ich JPG und PNG mischen?",
+        "a": "Ja, und sie behalten ihre Reihenfolge in der Liste bei, die zur Seitenreihenfolge wird."
+      },
+      {
+        "q": "Was passiert mit der Bildqualität?",
+        "a": "Die Bilder werden unverändert eingebettet und nicht von einem Server erneut komprimiert."
+      }
+    ]
+  },
+  "speak-to-english": {
+    "name": "Sprechen Sie Englisch",
+    "title": "Sprechen Sie Ihre Sprache und erhalten Sie E-Mails in natürlichem Englisch – kostenlos",
+    "description": "Sprechen Sie Chinesisch, Indonesisch, Vietnamesisch oder Spanisch und erhalten Sie in Sekundenschnelle eine ausgefeilte, natürliche englische E-Mail oder Nachricht. Kostenlose tägliche Nutzung, keine Anmeldung.",
+    "h1": "Sagen Sie es in Ihrer Sprache. Senden Sie es in natürlichem Englisch.",
+    "intro": "Sprechen (oder tippen) Sie in Ihrer eigenen Sprache – sagen Sie, an wen Sie schreiben und was Sie brauchen – und erhalten Sie eine klare, idiomatische englische E-Mail oder Chat-Nachricht zurück. Entwickelt für grenzüberschreitenden Vertrieb, Support und die tägliche Arbeit.",
+    "steps": [
+      "Wählen Sie die Sprache, die Sie sprechen, die Art der Nachricht, die Sie benötigen, und einen Ton.",
+      "Tippen Sie auf das Mikrofon und sprechen (oder tippen Sie). Korrigieren Sie jedes Wort, das die Spracherkennung falsch verstanden hat.",
+      "Klicken Sie auf „Muttersprache Englisch machen“, dann kopieren Sie das Ergebnis oder optimieren Sie den Ton und führen Sie die Neugenerierung durch."
+    ],
+    "faq": [
+      {
+        "q": "Ist meine Stimme hochgeladen?",
+        "a": "Es werden keine Audiodaten an diese Website gesendet. Sprache wird durch die Spracherkennung Ihres Browsers in Text umgewandelt – in Chrome, das den Sprachdienst von Google verwendet, in Safari von Apple – und nur der erkannte Text wird an unseren KI-Dienst gesendet, um neu geschrieben zu werden. Chrome, Edge und Safari unterstützen die Spracheingabe; In anderen Browsern geben Sie einfach Folgendes ein. Geben Sie niemals Passwörter oder Kartendaten an."
+      },
+      {
+        "q": "Welche Sprachen kann ich sprechen?",
+        "a": "Chinesisch (Mandarin), Indonesisch, Vietnamesisch, Spanisch, Englisch, Japanisch, Koreanisch und Thailändisch."
+      },
+      {
+        "q": "Wie gut ist das Englisch?",
+        "a": "Die Eingabeaufforderung fordert das Model zu natürlichem, idiomatischem Business-Englisch auf, wobei Ihre Fakten und Wünsche erhalten bleiben, ohne Details zu erfinden. Lesen Sie es vor dem Absenden einmal durch – Sie sind für die endgültige Nachricht verantwortlich."
+      },
+      {
+        "q": "Ist es kostenlos?",
+        "a": "Sie erhalten jeden Tag 5 kostenlose Umschreibungen ohne Konto; Die Zählung wird in Ihrem Browser gespeichert. Wenn Sie über einen eigenen OpenAI-kompatiblen API-Schlüssel verfügen, können Sie ihn unter „Erweiterte Einstellungen“ einstecken."
+      }
+    ]
+  },
+  "srt-to-vtt": {
+    "name": "SRT-zu-VTT-Konverter",
+    "title": "SRT-zu-VTT-Konverter – kostenlos, kein Upload, funktioniert offline",
+    "description": "Konvertieren Sie SRT-Untertitel direkt in Ihrem Browser in VTT (WebVTT) oder VTT zurück in SRT. Dateien bleiben auf Ihrem Gerät – kostenlos, keine Anmeldung, kein Wasserzeichen, keine Einschränkungen.",
+    "h1": "Konvertieren Sie SRT in VTT (und VTT in SRT) in Ihrem Browser",
+    "intro": "Fügen Sie eine Untertiteldatei ein oder legen Sie eine .srt-/.vtt-Datei ab, wählen Sie eine Richtung und laden Sie das Ergebnis herunter. Zeitstempel, Zeilenumbrüche und Styling-Tags werden automatisch verarbeitet und es wird nichts hochgeladen – die Konvertierung läuft auf Ihrem Gerät.",
+    "steps": [
+      "Legen Sie eine .srt- oder .vtt-Datei ab (oder fügen Sie den Text ein).",
+      "Wählen Sie die Richtung: SRT → VTT oder VTT → SRT.",
+      "Klicken Sie auf „Konvertieren“ und kopieren Sie dann das Ergebnis oder laden Sie die Datei herunter."
+    ],
+    "faq": [
+      {
+        "q": "Was ist der Unterschied zwischen SRT und VTT?",
+        "a": "SRT ist das ältere, einfache Format, das von den meisten Videoplayern verwendet wird; VTT (WebVTT) ist der Webstandard, der von HTML5-Videoplayern und Streaming-Plattformen verwendet wird. Der wesentliche visuelle Unterschied besteht im WEBVTT-Header und einem Punkt anstelle eines Kommas vor den Millisekunden."
+      },
+      {
+        "q": "Werden meine Dateien hochgeladen?",
+        "a": "Nein. Die Konvertierung erfolgt vollständig in Ihrem Browser-Tab mit JavaScript. Ihre Untertiteldatei verlässt niemals Ihr Gerät."
+      },
+      {
+        "q": "Werden das Timing und die Zeilenumbrüche beibehalten?",
+        "a": "Ja. Die Start- und Endzeiten der Cues werden auf die Millisekunde genau eingehalten und mehrzeilige Untertitel bleiben in separaten Zeilen. SRT-Positions-Tags wie {\\an8} werden entfernt, da VTT sie nicht verwendet."
+      },
+      {
+        "q": "Gibt es eine Dateigrößenbeschränkung?",
+        "a": "Kein festes Limit – es hängt vom Speicher Ihres Browsers ab. Ein typischer zweistündiger Filmuntertitel (ca. 100 KB) wird sofort konvertiert."
+      }
+    ]
+  },
+  "date-calculator": {
+    "name": "Datumsrechner",
+    "title": "Datumsrechner – Tage zwischen Datumsangaben und Tage addieren oder subtrahieren",
+    "description": "Zählen Sie die Tage, Wochen und Wochentage zwischen zwei Daten oder addieren und subtrahieren Sie Tage zu einem beliebigen Datum. Kostenlos, sofort und funktioniert direkt in Ihrem Browser – keine Anmeldung.",
+    "h1": "Tage zwischen Datumsangaben und Datumsarithmetik direkt in Ihrem Browser",
+    "intro": "Wählen Sie ein Start- und Enddatum aus, um die genaue Anzahl der Tage, Wochen und Wochentage dazwischen anzuzeigen, oder addieren und subtrahieren Sie Tage zu einem beliebigen Datum. Für die Berechnungen werden einfache Kalenderdaten verwendet – keine Zeitzonen, keine Anmeldung, nichts verlässt Ihr Gerät.",
+    "steps": [
+      "Wählen Sie ein Startdatum und ein Enddatum.",
+      "Lesen Sie die Gesamtzahl der Tage, Wochen und Wochentage dazwischen ab.",
+      "Verwenden Sie das zweite Feld, um Tage zu einem beliebigen Datum zu addieren oder davon zu subtrahieren."
+    ],
+    "faq": [
+      {
+        "q": "Wie werden die Tage gezählt?",
+        "a": "Die Differenz ist die Anzahl der Kalendertage vom Startdatum bis zum Enddatum (Enddatum minus Startdatum). Beispielsweise ist der 1. März bis 2. März ein Tag."
+      },
+      {
+        "q": "Werden Wochenenden mitgezählt?",
+        "a": "Die Gesamttage umfassen jeden Tag. Die Wochentagszeile zählt nur Montag bis Freitag innerhalb des Bereichs (beide Daten eingeschlossen) und kennt keine Feiertage."
+      },
+      {
+        "q": "Behandelt es Schaltjahre?",
+        "a": "Ja. Die Daten werden nach dem echten Kalender berechnet, sodass der 29. Februar in Schaltjahren korrekt gezählt wird."
+      },
+      {
+        "q": "Werden meine Daten irgendwohin gesendet?",
+        "a": "Nein. Alle Berechnungen erfolgen in Ihrem Browser mit JavaScript; Es wird nichts hochgeladen."
+      }
+    ]
+  },
+  "trivia-quiz": {
+    "name": "Welt-Trivia-Quiz",
+    "title": "World Trivia Quiz – kostenloses Allgemeinwissensspiel, 6 Sprachen",
+    "description": "Testen Sie Ihr Allgemeinwissen in den Bereichen Geographie, Naturwissenschaften, Geschichte, Kunst und Sport. Zeitgesteuerte Runden mit 10 Fragen, sofortige Erklärungen, 6 Sprachen, keine Anmeldung.",
+    "h1": "Quick-Fire-Trivia: 10 Fragen, 5 Themen, 6 Sprachen",
+    "intro": "Wählen Sie ein Thema und rennen Sie gegen die Zeit. Zu jeder Antwort gehört eine einzeilige Erklärung, die Sie sich merken können. Spielen Sie auf Englisch, 简体中文, Spanisch, Deutsch, Französisch oder 日本語 – die besten Ergebnisse werden in Ihrem Browser gespeichert.",
+    "steps": [
+      "Wählen Sie eine Sprache und dann ein Thema oder spielen Sie gemischt.",
+      "Beantworten Sie 10 Fragen, bevor der 15-Sekunden-Timer abgelaufen ist – Geschwindigkeit und Streaks bringen Bonuspunkte.",
+      "Sehen Sie sich Ihre Punktzahl an, überprüfen Sie jede Antwort und teilen Sie das Ergebnis."
+    ],
+    "faq": [
+      {
+        "q": "Ist es wirklich kostenlos?",
+        "a": "Ja – kein Konto und nichts zu installieren. Das Spiel wird durch Werbung unterstützt."
+      },
+      {
+        "q": "Welche Sprachen sind verfügbar?",
+        "a": "Englisch, vereinfachtes Chinesisch, Spanisch, Deutsch, Französisch und Japanisch. Übersetzungen wurden mit KI-Unterstützung erstellt und enthalten möglicherweise noch Formulierungen, die ein Muttersprachler verfeinern würde."
+      },
+      {
+        "q": "Wie wird meine Punktzahl berechnet?",
+        "a": "Für jede richtige Antwort gibt es 100 Punkte plus bis zu 50 Punkte für die Geschwindigkeit, und bei einer Serie von drei oder mehr gibt es einen Bonus. Ihre beste Punktzahl pro Thema wird nur in Ihrem Browser gespeichert."
+      },
+      {
+        "q": "Kann ich offline spielen?",
+        "a": "Nachdem die Seite geladen wurde, ja – die gesamte Fragendatenbank ist Teil der Seite."
+      }
+    ]
+  }
+}

@@ -7,10 +7,10 @@ const { locale } = Astro.props;
 const d = t(locale);
 ---
 <div id="sp-root">
-  <div class="badge">{d.badge}</div>
+  <div class="badge">{d.common.badge}</div>
 
   <div class="dropzone" id="sp-drop">
-    {d.dropHere}
+    {d.common.dropHere}
     <input id="sp-input" type="file" accept="application/pdf,.pdf" hidden />
   </div>
 
@@ -19,18 +19,18 @@ const d = t(locale);
   <div class="row" id="sp-opts" hidden>
     <label class="opt">
       <input type="radio" name="sp-mode" value="each" checked />
-      {d.oneFilePerPage}
+      {d.tools.split.onePerPage}
     </label>
     <label class="opt">
       <input type="radio" name="sp-mode" value="range" />
-      {d.extractRange}
+      {d.tools.split.extractRange}
     </label>
-    <input type="text" id="sp-range" placeholder="1-3, 7, 12-15" hidden />
+    <input type="text" id="sp-range" placeholder={d.tools.split.rangePh} hidden />
   </div>
 
   <div class="row">
-    <button class="btn" id="sp-go" disabled>Split PDF</button>
-    <button class="btn ghost" id="sp-clear" hidden>{d.clear}</button>
+    <button class="btn" id="sp-go" disabled>{d.tools.split.btn}</button>
+    <button class="btn ghost" id="sp-clear" hidden>{d.common.clear}</button>
     <span style="color:var(--muted);font-size:13px" id="sp-hint"></span>
   </div>
 
@@ -39,6 +39,8 @@ const d = t(locale);
 </div>
 
 <script>
+  import { ct, tt } from '../../i18n/client';
+
   const fmt = (b: number) => (b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
 
   const drop = document.getElementById('sp-drop')!;
@@ -106,7 +108,7 @@ const d = t(locale);
     r.addEventListener('change', () => {
       const mode = (document.querySelector('input[name="sp-mode"]:checked') as HTMLInputElement).value;
       rangeInput.hidden = mode !== 'range';
-      hint.textContent = mode === 'each' ? 'One PDF per page, packed into a zip.' : '';
+      hint.textContent = mode === 'each' ? tt('split', 'onePerPageHint') : '';
     })
   );
 
@@ -128,18 +130,32 @@ const d = t(locale);
       if (m) {
         const a = Number(m[1]);
         const b = Number(m[2]);
-        if (a < 1 || b > max || a > b) throw new Error(`Range ${p} is outside 1–${max}.`);
+        if (a < 1 || b > max || a > b) throw new Error(tt('split', 'rangeOutside', { p, max }));
         for (let i = a; i <= b; i++) out.add(i - 1);
       } else if (/^\d+$/.test(p)) {
         const n = Number(p);
-        if (n < 1 || n > max) throw new Error(`Page ${n} is outside 1–${max}.`);
+        if (n < 1 || n > max) throw new Error(tt('split', 'pageOutside', { n, max }));
         out.add(n - 1);
       } else {
-        throw new Error(`Cannot read "${p}". Use 1-3, 7, 12-15.`);
+        throw new Error(tt('split', 'badToken', { p }));
       }
     }
-    if (out.size === 0) throw new Error('Type at least one page.');
+    if (out.size === 0) throw new Error(tt('split', 'needPage'));
     return [...out].sort((a, b) => a - b);
+  }
+
+  function showResult(summary: string, buttonLabel: string, filename: string, blob: Blob) {
+    result.textContent = '';
+    const strong = document.createElement('strong');
+    strong.textContent = summary;
+    result.appendChild(strong);
+    result.appendChild(document.createTextNode(' '));
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.textContent = buttonLabel;
+    btn.addEventListener('click', () => save(blob, filename));
+    result.appendChild(btn);
+    result.hidden = false;
   }
 
   goBtn.addEventListener('click', async () => {
@@ -148,7 +164,7 @@ const d = t(locale);
     errBox.hidden = true;
     result.hidden = true;
     const label = goBtn.textContent;
-    goBtn.textContent = 'Working…';
+    goBtn.textContent = ct('working');
     try {
       const { PDFDocument } = await import('pdf-lib');
       const srcBytes = await file.arrayBuffer();
@@ -167,12 +183,12 @@ const d = t(locale);
         }
         const zip = zipSync(entries, { level: 0 });
         const blob = new Blob([zip as unknown as BlobPart], { type: 'application/zip' });
-        result.innerHTML = `<strong>${total} PDFs in one zip (${fmt(blob.size)}).</strong> `;
-        const btn = document.createElement('button');
-        btn.className = 'btn';
-        btn.textContent = 'Download zip';
-        btn.addEventListener('click', () => save(blob, `${file!.name.replace(/\.pdf$/i, '')}-pages.zip`));
-        result.appendChild(btn);
+        showResult(
+          tt('split', 'doneZip', { n: total, size: fmt(blob.size) }),
+          tt('split', 'downloadZip'),
+          `${file!.name.replace(/\.pdf$/i, '')}-pages.zip`,
+          blob
+        );
       } else {
         const idx = parseRange(rangeInput.value, total);
         const doc = await PDFDocument.create();
@@ -180,14 +196,13 @@ const d = t(locale);
         pages.forEach((p) => doc.addPage(p));
         const bytes = await doc.save();
         const blob = new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' });
-        result.innerHTML = `<strong>${idx.length} pages extracted (${fmt(blob.size)}).</strong> `;
-        const btn = document.createElement('button');
-        btn.className = 'btn';
-        btn.textContent = 'Download PDF';
-        btn.addEventListener('click', () => save(blob, 'extracted.pdf'));
-        result.appendChild(btn);
+        showResult(
+          tt('split', 'doneRange', { n: idx.length, size: fmt(blob.size) }),
+          tt('split', 'downloadPdf'),
+          'extracted.pdf',
+          blob
+        );
       }
-      result.hidden = false;
     } catch (e: any) {
       errBox.textContent = e?.message ?? String(e);
       errBox.hidden = false;

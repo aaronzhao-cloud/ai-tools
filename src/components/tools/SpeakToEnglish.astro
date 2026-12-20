@@ -1,122 +1,121 @@
 ---
 import { revenue } from '../../config/revenue';
 import { LANGUAGES } from '../../lib/rewrite';
+import { t } from '../../i18n/dict';
 
+interface Props {
+  locale: string;
+}
+const { locale } = Astro.props;
+const tv = t(locale).tools.speak;
 const proUrl = revenue.englishProUrl;
 const kinds = [
-  { id: 'email', en: 'Email', zh: '邮件' },
-  { id: 'reply', en: 'Reply to a message', zh: '回复消息' },
-  { id: 'follow_up', en: 'Follow-up', zh: '跟进催促' },
-  { id: 'chat', en: 'Chat message', zh: '聊天消息' },
-  { id: 'sales', en: 'Sales outreach', zh: '销售开发信' },
+  { id: 'email', label: tv.kindEmail },
+  { id: 'reply', label: tv.kindReply },
+  { id: 'follow_up', label: tv.kindFollowUp },
+  { id: 'chat', label: tv.kindChat },
+  { id: 'sales', label: tv.kindSales },
 ];
 const tones = [
-  { id: 'professional', en: 'Professional', zh: '专业正式' },
-  { id: 'friendly', en: 'Friendly', zh: '亲切友好' },
-  { id: 'concise', en: 'Concise', zh: '简洁' },
-  { id: 'confident', en: 'Confident', zh: '自信果断' },
+  { id: 'professional', label: tv.toneProfessional },
+  { id: 'friendly', label: tv.toneFriendly },
+  { id: 'concise', label: tv.toneConcise },
+  { id: 'confident', label: tv.toneConfident },
 ];
 ---
-<div id="ste" class="ste" data-pro-url={proUrl}>
+<div id="ste" class="ste" data-pro-url={proUrl} data-locale={locale}>
   <div class="ste-row">
-    <label class="opt" for="ste-lang">I speak · 我说
+    <label class="opt" for="ste-lang">{tv.iSpeak}
       <select id="ste-lang">
         {LANGUAGES.map((l) => <option value={l.code}>{l.label}</option>)}
       </select>
     </label>
-    <label class="opt" for="ste-kind">Message type · 写什么
+    <label class="opt" for="ste-kind">{tv.msgType}
       <select id="ste-kind">
-        {kinds.map((k) => <option value={k.id} data-en={k.en} data-zh={k.zh}>{k.en}</option>)}
+        {kinds.map((k) => <option value={k.id}>{k.label}</option>)}
       </select>
     </label>
-    <label class="opt" for="ste-tone">Tone · 语气
+    <label class="opt" for="ste-tone">{tv.tone}
       <select id="ste-tone">
-        {tones.map((k) => <option value={k.id} data-en={k.en} data-zh={k.zh}>{k.en}</option>)}
+        {tones.map((k) => <option value={k.id}>{k.label}</option>)}
       </select>
     </label>
   </div>
 
   <div class="ste-box">
-    <textarea id="ste-text" rows="6" maxlength="4000" aria-label="Your message in your language"
-      placeholder="Tap the mic and say what you want to say — or type it here in your language."></textarea>
+    <textarea id="ste-text" rows="6" maxlength="4000" aria-label={tv.placeholder}
+      placeholder={tv.placeholder}></textarea>
     <div class="ste-bar">
       <button id="ste-mic" class="ste-mic" type="button" aria-pressed="false">
         <span class="ste-dot" aria-hidden="true"></span>
-        <span id="ste-mic-label">Tap to speak</span>
+        <span id="ste-mic-label">{tv.tapToSpeak}</span>
       </button>
       <span id="ste-count" class="ste-count">0 / 4000</span>
-      <button id="ste-clear" class="iconbtn" type="button">Clear</button>
+      <button id="ste-clear" class="iconbtn" type="button">{tv.clear}</button>
     </div>
     <p id="ste-mic-hint" class="ste-hint" hidden></p>
     <details class="ste-more">
-      <summary>More (optional) · 补充（可选）</summary>
+      <summary>{tv.more}</summary>
       <div class="ste-ctx">
-        <label class="opt" for="ste-context">Who are you writing to? · 写给谁 / 背景</label>
-        <input id="ste-context" type="text" maxlength="300" placeholder="e.g. a customer in Jakarta asking for a quote — or my manager" />
+        <label class="opt" for="ste-context">{tv.contextLabel}</label>
+        <input id="ste-context" type="text" maxlength="300" placeholder={tv.contextPh} />
       </div>
     </details>
   </div>
 
   <div class="ste-row ste-actions">
-    <button id="ste-go" class="btn" type="button">Make it native English ✨</button>
+    <button id="ste-go" class="btn" type="button">{tv.go}</button>
     <span id="ste-quota" class="ste-quota"></span>
   </div>
   <p id="ste-err" class="error" role="alert" hidden></p>
 
-  <p class="ste-note">
-    Your voice is handled by your browser's speech recognition and is never sent to this site. The text
-    above is sent to an AI service to be rewritten — don't include passwords or card details.
-  </p>
+  <p class="ste-note">{tv.note}</p>
 
   <div id="ste-out-wrap" class="ste-out" hidden>
     <div class="ste-out-head">
-      <h3 id="ste-out-title">Your English</h3>
-      <span id="ste-busy" class="ste-busy" hidden>Writing…</span>
+      <h3 id="ste-out-title">{tv.resultTitle}</h3>
+      <span id="ste-busy" class="ste-busy" hidden>{tv.busy}</span>
     </div>
-    <textarea id="ste-out" rows="8" spellcheck="false" aria-label="English result"></textarea>
+    <textarea id="ste-out" rows="8" spellcheck="false" aria-label={tv.resultAria}></textarea>
     <div class="ste-row">
-      <button id="ste-copy" class="btn" type="button">Copy</button>
-      <button id="ste-again" class="btn ghost" type="button">Rewrite again</button>
+      <button id="ste-copy" class="btn" type="button">{tv.copy}</button>
+      <button id="ste-again" class="btn ghost" type="button">{tv.again}</button>
     </div>
   </div>
 
   <div id="ste-quota-out" class="ste-pro" hidden>
     <p id="ste-quota-out-text"></p>
     <p id="ste-pro-line" hidden>
-      <a id="ste-pro-link" class="btn" target="_blank" rel="noopener">Go Pro — unlimited rewrites</a>
+      <a id="ste-pro-link" class="btn" target="_blank" rel="noopener">{tv.proCta}</a>
     </p>
   </div>
 
   <details class="ste-settings" id="ste-settings">
-    <summary>Advanced: use your own API key · 用自己的 API Key（不限次数）</summary>
+    <summary>{tv.settingsSummary}</summary>
     <div class="ste-settings-body">
       <div class="ste-field">
-        <label class="opt" for="ste-base">API Base URL</label>
+        <label class="opt" for="ste-base">{tv.baseUrl}</label>
         <input id="ste-base" type="text" placeholder="https://api.openai.com/v1" autocomplete="off" spellcheck="false" />
       </div>
       <div class="ste-field">
-        <label class="opt" for="ste-model">Model</label>
+        <label class="opt" for="ste-model">{tv.model}</label>
         <input id="ste-model" type="text" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false" />
       </div>
       <div class="ste-field">
-        <label class="opt" for="ste-key">API Key</label>
+        <label class="opt" for="ste-key">{tv.apiKey}</label>
         <input id="ste-key" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false" />
       </div>
       <div class="ste-row">
-        <button id="ste-save-key" class="btn ghost" type="button">Save key</button>
-        <button id="ste-del-key" class="iconbtn" type="button">Remove key</button>
+        <button id="ste-save-key" class="btn ghost" type="button">{tv.save}</button>
+        <button id="ste-del-key" class="iconbtn" type="button">{tv.removeKey}</button>
         <span id="ste-key-status" class="ste-key-status"></span>
       </div>
-      <p class="ste-hint">
-        Your key is stored only in this browser and sent only to the endpoint above — it never touches our
-        server. With your own key, free daily limits don't apply. Needs an OpenAI-compatible provider that
-        allows browser (CORS) requests, e.g. OpenAI, OpenRouter, DeepSeek, DashScope compatible mode.
-      </p>
+      <p class="ste-hint">{tv.settingsHint}</p>
     </div>
   </details>
 
   <div id="ste-history-wrap" class="ste-history-wrap" hidden>
-    <h3>Recent · 最近</h3>
+    <h3>{tv.historyTitle}</h3>
     <ul id="ste-history" class="ste-history"></ul>
   </div>
 </div>
@@ -193,6 +192,7 @@ const tones = [
     pushHistory,
   } from '../../lib/rewrite';
   import type { HistoryItem, RewriteRequest, MessageKind, Tone } from '../../lib/rewrite';
+  import { tt } from '../../i18n/client';
 
   const $ = (id: string) => document.getElementById(id) as any;
   const root = $('ste');
@@ -232,92 +232,18 @@ const tones = [
   const K_QUOTA = 'ste.quota.v1';
   const K_BYOK = 'ste.byok.v1';
   const K_HISTORY = 'ste.history.v1';
-  const isZh = (navigator.language || '').toLowerCase().startsWith('zh');
   const proUrl = (root.dataset.proUrl || '').trim();
 
-  const D: Record<string, [string, string]> = {
-    tapToSpeak: ['Tap to speak', '点我说话'],
-    listening: ['Listening… tap to stop', '正在听… 点一下停止'],
-    noSpeech: [
-      "Voice input is not supported in this browser. Chrome, Edge and Safari work — or just type your message.",
-      '当前浏览器不支持语音输入（Chrome、Edge、Safari 支持），可以直接打字。',
-    ],
-    micDenied: [
-      'Microphone permission was blocked. Allow it in the address bar, or type instead.',
-      '麦克风权限被拒绝，请在地址栏允许麦克风，或直接打字。',
-    ],
-    micNetwork: [
-      "Speech recognition could not reach your browser's speech service. Check your connection or type instead.",
-      '语音识别连不上浏览器的语音服务，检查网络或直接打字。',
-    ],
-    placeholder: [
-      'Tap the mic and say what you want to say — or type it here in your language.',
-      '点麦克风直接说，或者用你的母语打字。',
-    ],
-    clear: ['Clear', '清空'],
-    more: ['More (optional) · 补充（可选）', '补充背景（可选）'],
-    contextLabel: ['Who are you writing to? · 写给谁 / 背景', '写给谁 / 什么背景（可选）'],
-    contextPh: ['e.g. a customer in Jakarta asking for a quote — or my manager', '例如：印尼客户问报价；或写给我领导'],
-    go: ['Make it native English ✨', '生成地道英文 ✨'],
-    busy: ['Writing…', '正在写…'],
-    resultTitle: ['Your English', '你的英文'],
-    copy: ['Copy', '复制'],
-    copied: ['Copied ✓', '已复制 ✓'],
-    again: ['Rewrite again', '重新生成'],
-    empty: ['Say or type something first.', '先说一句或打一段文字。'],
-    tooLong: ['That message is too long — keep it under 4000 characters.', '内容太长了，控制在 4000 字以内。'],
-    notConfigured: [
-      'AI rewriting is not set up on this site yet. Open "Advanced" below and add your own API key to use it now.',
-      '本站还没配置 AI 接口。打开下方「用自己的 API Key」，填上就能用。',
-    ],
-    rateLimited: ['Too many requests right now — wait a few seconds and try again.', '请求太频繁，等几秒再试。'],
-    timeout: ['The AI took too long to answer. Try again.', 'AI 响应超时，再试一次。'],
-    netErr: ['Network error — check your connection and try again.', '网络出错，检查网络后重试。'],
-    aiBusy: ['The AI service is busy or its key was rejected. Try again in a moment.', 'AI 服务繁忙或密钥无效，稍后再试。'],
-    aiBad: ['The AI service rejected the request. Try again.', 'AI 服务拒绝了请求，再试一次。'],
-    emptyOut: ['The AI returned an empty answer. Press "Rewrite again".', 'AI 返回了空内容，点「重新生成」。'],
-    unknown: ['Something went wrong. Please try again.', '出了点问题，请重试。'],
-    quota: ['Free today: {n}/{total} left', '今日免费还剩 {n}/{total} 次'],
-    byokOn: ['Using your own API key', '正在用你自己的 API Key'],
-    quotaOut: [
-      "You've used today's {total} free rewrites. Come back tomorrow — or add your own API key under \"Advanced\" to keep going now.",
-      '今天的 {total} 次免费额度用完了，明天再来；或者展开下面「用自己的 API Key」马上继续。',
-    ],
-    proCta: ['Go Pro — unlimited rewrites', '升级 Pro — 不限次数'],
-    save: ['Save key', '保存 Key'],
-    saved: ['Saved ✓', '已保存 ✓'],
-    removeKey: ['Remove key', '删除 Key'],
-    removed: ['Key removed', '已删除'],
-    keySaved: ['Your own key is active', '已启用自己的 Key'],
-    badUrl: ['API Base URL must start with https://', 'API 地址必须以 https:// 开头'],
-    needKey: ['Enter a base URL, model and API key first.', '请先填地址、模型和 Key。'],
-    byokKey: ['Your API key was rejected — check it in Advanced settings.', '你的 API Key 被拒绝了，请在高级设置里检查。'],
-    byokNet: [
-      'Could not reach that API endpoint from the browser (wrong URL or the provider blocks browser requests).',
-      '浏览器连不上这个 API 地址（地址不对，或服务商不允许浏览器直连）。',
-    ],
-    historyTitle: ['Recent · 最近', '最近生成'],
-  };
   const t = (key: string, vars?: Record<string, string | number>) => {
-    const pair = D[key] || ['', ''];
-    let s = isZh ? pair[1] : pair[0];
+    let s = tt('speak', key);
     if (vars) for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(String(vars[k]));
     return s;
   };
 
-  // ---- static bilingual text ----
+  // ---- static text that has to be refreshed by script ----
   textEl.placeholder = t('placeholder');
   clearBtn.textContent = t('clear');
   micLabel.textContent = t('tapToSpeak');
-  document.querySelectorAll<HTMLOptionElement>('#ste-kind option').forEach((o) => {
-    o.textContent = isZh ? o.dataset.zh || o.textContent : o.dataset.en || o.textContent;
-  });
-  document.querySelectorAll<HTMLOptionElement>('#ste-tone option').forEach((o) => {
-    o.textContent = isZh ? o.dataset.zh || o.textContent : o.dataset.en || o.textContent;
-  });
-  (document.querySelector('#ste .ste-more summary') as HTMLElement).textContent = t('more');
-  (document.querySelector('label[for="ste-context"]') as HTMLElement).textContent = t('contextLabel');
-  ctxEl.placeholder = t('contextPh');
   goBtn.textContent = t('go');
   outTitle.textContent = t('resultTitle');
   busyEl.textContent = t('busy');
@@ -325,21 +251,8 @@ const tones = [
   againBtn.textContent = t('again');
   saveKeyBtn.textContent = t('save');
   delKeyBtn.textContent = t('removeKey');
-  (document.querySelector('#ste-history-wrap h3') as HTMLElement).textContent = t('historyTitle');
   quotaOutText.textContent = t('quotaOut', { total: DAILY_FREE_LIMIT });
   proLink.textContent = t('proCta');
-  (document.querySelector('#ste .ste-note') as HTMLElement).textContent = isZh
-    ? '语音由浏览器自带的语音识别处理，不会发到本站；上面的文字会发给 AI 服务改写成英文——不要包含密码或银行卡信息。'
-    : "Your voice is handled by your browser's speech recognition and is never sent to this site. The text above is sent to an AI service to be rewritten — don't include passwords or card details.";
-  (document.querySelector('#ste-settings > summary') as HTMLElement).textContent = isZh
-    ? '用自己的 API Key（不限次数）'
-    : 'Advanced: use your own API key (no daily limit)';
-  document.querySelectorAll('#ste .ste-field label').forEach((el, i) => {
-    el.textContent = i === 0 ? 'API Base URL' : i === 1 ? (isZh ? '模型 Model' : 'Model') : 'API Key';
-  });
-  (document.querySelector('#ste .ste-settings-body .ste-hint') as HTMLElement).textContent = isZh
-    ? 'Key 只存在这个浏览器里，只会发到上面填的地址，不经过本站服务器。用自己的 Key 不受每日免费次数限制。需要支持浏览器直连（CORS）的 OpenAI 兼容服务，例如 OpenAI、OpenRouter、DeepSeek、阿里云百炼兼容模式。'
-    : "Your key is stored only in this browser and sent only to the endpoint above — it never touches our server. With your own key, free daily limits don't apply. Needs an OpenAI-compatible provider that allows browser (CORS) requests, e.g. OpenAI, OpenRouter, DeepSeek, DashScope compatible mode.";
   proLink.href = proUrl || '#';
   proLine.hidden = !proUrl;
 
@@ -592,10 +505,11 @@ const tones = [
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ste-hist-item';
-      btn.textContent = item.output.split('\n')[0].slice(0, 70) || '(empty)';
+      btn.textContent = item.output.split('\n')[0].slice(0, 70) || t('emptyItem');
       const meta = document.createElement('small');
       const kindOpt = Array.from(kindSel.options).find((o) => o.value === item.kind);
-      meta.textContent = (kindOpt ? kindOpt.textContent : item.kind) + ' · ' + item.tone;
+      const toneOpt = Array.from(toneSel.options).find((o) => o.value === item.tone);
+      meta.textContent = (kindOpt ? kindOpt.textContent : item.kind) + ' · ' + (toneOpt ? toneOpt.textContent : item.tone);
       btn.appendChild(meta);
       btn.addEventListener('click', () => {
         textEl.value = item.source;

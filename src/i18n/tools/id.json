@@ -1,0 +1,200 @@
+{
+  "merge-pdf": {
+    "name": "Gabungkan PDF",
+    "title": "Gabungkan PDF Tanpa Mengunggah File — Gratis, Tanpa Pendaftaran",
+    "description": "Gabungkan file PDF langsung di browser Anda — tidak ada yang diunggah, tidak ada pendaftaran, tidak ada batasan jumlah file, dan berfungsi offline di Mac, Windows, dan seluler.",
+    "h1": "Gabungkan file PDF tanpa mengunggahnya",
+    "intro": "Jatuhkan PDF Anda, atur urutannya, tekan gabung. Semuanya terjadi di dalam halaman ini, sehingga dokumen Anda tidak pernah dikirim ke server — itulah inti dari file tersebut yang berupa kontrak, faktur, atau rekam medis.",
+    "steps": [
+      "Letakkan dua atau lebih file PDF (atau klik untuk mengambilnya).",
+      "Susun ulang dengan panah — urutan daftar adalah urutan halaman.",
+      "Klik Gabung, lalu Unduh. File ini dibuat di mesin Anda."
+    ],
+    "faq": [
+      {
+        "q": "Apakah file saya diunggah di mana saja?",
+        "a": "Tidak. PDF dibaca oleh browser Anda dan digabungkan dalam memori. Tidak ada server yang melakukan pekerjaan itu, jadi tidak ada yang dikirimkan."
+      },
+      {
+        "q": "Apakah ada batasan ukuran atau jumlah file?",
+        "a": "Tidak ada batasan buatan. Batasan praktisnya adalah memori perangkat Anda — beberapa ratus MB PDF biasanya cukup untuk laptop modern."
+      },
+      {
+        "q": "Apakah ini berfungsi secara offline?",
+        "a": "Ya, setelah halaman dimuat. Matikan Wi-Fi dan masih menyatu."
+      }
+    ]
+  },
+  "split-pdf": {
+    "name": "Pisahkan PDF",
+    "title": "Pisahkan PDF di Browser Anda — Gratis, Tanpa Unggah",
+    "description": "Pisahkan PDF menjadi satu halaman atau ekstrak hanya halaman yang Anda perlukan, tanpa mengunggah apa pun. Berjalan secara lokal di browser Anda, gratis, tanpa pendaftaran.",
+    "h1": "Pisahkan PDF tanpa mengunggahnya",
+    "intro": "Dua cara untuk memotong: satu PDF per halaman (diunduh sebagai zip), atau mengeluarkan rentang halaman seperti 1-3, 7, 12-15 menjadi satu file baru. Dokumen tetap ada di perangkat Anda.",
+    "steps": [
+      "Jatuhkan satu PDF.",
+      "Pilih \"satu file per halaman\" atau ketik rentang halaman.",
+      "Klik Split, lalu unduh zip atau PDF tunggalnya."
+    ],
+    "faq": [
+      {
+        "q": "Format rentang halaman apa yang dapat saya ketik?",
+        "a": "Dipisahkan koma, dengan tanda hubung untuk rentang: 1-3, 7, 12-15. Spasi diabaikan."
+      },
+      {
+        "q": "Apakah file aslinya akan diubah?",
+        "a": "Tidak pernah. Alat ini hanya membacanya dan menulis file baru."
+      },
+      {
+        "q": "Apakah ada batasan halaman?",
+        "a": "Tidak ada batasan keras. Dokumen yang sangat besar (500+ halaman) mungkin memerlukan waktu beberapa detik dan lebih banyak memori."
+      }
+    ]
+  },
+  "jpg-to-pdf": {
+    "name": "JPG ke PDF",
+    "title": "Konverter JPG ke PDF — Tanpa Unggah, Gratis, Tanpa Pendaftaran",
+    "description": "Ubah gambar JPG dan PNG menjadi satu PDF tanpa mengunggah file Anda. Berjalan sepenuhnya di browser Anda — gratis, tanpa tanda air, tanpa pendaftaran, tanpa batasan halaman.",
+    "h1": "Konversi JPG dan PNG ke PDF secara lokal",
+    "intro": "Tangkapan layar, kuitansi, halaman yang dipindai — masukkan, pilih A4 atau pertahankan ukuran aslinya, dan dapatkan satu PDF bersih. Tanpa tanda air, tanpa unggahan.",
+    "steps": [
+      "Jatuhkan gambar JPG atau PNG Anda.",
+      "Pilih ukuran halaman (A4 dengan margin, atau sesuaikan dengan gambar).",
+      "Klik Konversi, lalu Unduh PDF."
+    ],
+    "faq": [
+      {
+        "q": "Apakah itu menambahkan tanda air?",
+        "a": "Tidak. PDF hanya berisi gambar Anda."
+      },
+      {
+        "q": "Bisakah saya menggabungkan JPG dan PNG?",
+        "a": "Ya, dan mereka menyimpan urutannya dalam daftar, yang menjadi urutan halaman."
+      },
+      {
+        "q": "Apa yang terjadi dengan kualitas gambar?",
+        "a": "Gambar tertanam sebagaimana adanya, tidak dikompres ulang oleh server."
+      }
+    ]
+  },
+  "speak-to-english": {
+    "name": "Bicaralah dengan bahasa Inggris",
+    "title": "Bicaralah dalam Bahasa Anda, Dapatkan Email Bahasa Inggris Alami — Gratis",
+    "description": "Berbahasa Mandarin, Indonesia, Vietnam, atau Spanyol dan dapatkan email atau pesan berbahasa Inggris yang natural dan lancar dalam hitungan detik. Penggunaan harian gratis, tidak perlu mendaftar.",
+    "h1": "Ucapkan dalam bahasa Anda. Kirimkan dalam bahasa Inggris alami.",
+    "intro": "Bicaralah (atau ketik) dalam bahasa Anda sendiri — sebutkan kepada siapa Anda menulis surat dan apa yang Anda perlukan — dan dapatkan kembali email atau pesan obrolan dalam bahasa Inggris yang bersih dan idiomatis. Dibangun untuk penjualan lintas batas, dukungan, dan pekerjaan sehari-hari.",
+    "steps": [
+      "Pilih bahasa yang Anda gunakan, jenis pesan yang Anda butuhkan, dan nadanya.",
+      "Ketuk mikrofon dan bicara (atau ketik). Perbaiki kata apa pun yang salah didengar oleh pengenalan ucapan.",
+      "Tekan \"Jadikan bahasa Inggris asli\", lalu salin hasilnya atau sesuaikan nadanya dan buat ulang."
+    ],
+    "faq": [
+      {
+        "q": "Apakah suara saya diunggah?",
+        "a": "Tidak ada audio yang dikirim ke situs ini. Ucapan diubah menjadi teks melalui pengenalan ucapan browser Anda — di Chrome yang menggunakan layanan ucapan Google, di Safari Apple — dan hanya teks yang dikenali yang dikirim ke layanan AI kami untuk ditulis ulang. Chrome, Edge dan Safari mendukung input suara; di browser lain ketik saja. Jangan pernah menyertakan kata sandi atau detail kartu."
+      },
+      {
+        "q": "Bahasa apa saja yang bisa saya kuasai?",
+        "a": "Cina (Mandarin), Bahasa Indonesia, Vietnam, Spanyol, Inggris, Jepang, Korea dan Thailand."
+      },
+      {
+        "q": "Seberapa bagus bahasa Inggrisnya?",
+        "a": "Prompt menanyakan model bahasa Inggris bisnis yang natural dan idiomatis sambil menjaga fakta dan permintaan Anda tetap utuh, tanpa memberikan detail. Bacalah sekali sebelum mengirim — Anda bertanggung jawab atas pesan terakhir."
+      },
+      {
+        "q": "Apakah ini gratis?",
+        "a": "Anda mendapatkan 5 penulisan ulang gratis setiap hari tanpa akun; hitungannya disimpan di browser Anda. Jika Anda memiliki kunci API yang kompatibel dengan OpenAI, Anda dapat menyambungkannya di bawah Pengaturan lanjutan."
+      }
+    ]
+  },
+  "srt-to-vtt": {
+    "name": "Konverter SRT ke VTT",
+    "title": "Konverter SRT ke VTT — Gratis, Tanpa Unggah, Bekerja Offline",
+    "description": "Konversikan subtitle SRT ke VTT (WebVTT) atau VTT kembali ke SRT langsung di browser Anda. File tetap ada di perangkat Anda — gratis, tanpa pendaftaran, tanpa tanda air, tanpa batas.",
+    "h1": "Konversikan SRT ke VTT (dan VTT ke SRT) di browser Anda",
+    "intro": "Tempel file subtitle atau letakkan file .srt / .vtt, pilih arah dan unduh hasilnya. Stempel waktu, jeda baris, dan tag gaya ditangani secara otomatis, dan tidak ada yang diunggah — konversi berjalan di perangkat Anda.",
+    "steps": [
+      "Letakkan file .srt atau .vtt (atau tempel teksnya).",
+      "Pilih arah: SRT → VTT atau VTT → SRT.",
+      "Klik Convert, lalu copy hasilnya atau download filenya."
+    ],
+    "faq": [
+      {
+        "q": "Apa perbedaan antara SRT dan VTT?",
+        "a": "SRT adalah format lama dan sederhana yang digunakan oleh sebagian besar pemutar video; VTT (WebVTT) adalah standar web yang digunakan oleh pemutar video HTML5 dan platform streaming. Perbedaan visual utama adalah header WEBVTT dan titik, bukan koma sebelum milidetik."
+      },
+      {
+        "q": "Apakah file saya sudah diunggah?",
+        "a": "Tidak. Konversi sepenuhnya berjalan di tab browser Anda dengan JavaScript. File subtitle Anda tidak pernah meninggalkan perangkat Anda."
+      },
+      {
+        "q": "Apakah itu menjaga waktu dan jeda baris?",
+        "a": "Ya. Isyarat waktu mulai dan berakhir dipertahankan dalam milidetik, dan subtitel multi-baris tetap berada pada baris terpisah. Tag posisi SRT seperti {\\an8} dihapus karena VTT tidak menggunakannya."
+      },
+      {
+        "q": "Apakah ada batasan ukuran file?",
+        "a": "Tidak ada batasan tetap — itu tergantung pada memori browser Anda. Subtitle film berdurasi 2 jam (sekitar 100 KB) langsung dikonversi."
+      }
+    ]
+  },
+  "date-calculator": {
+    "name": "Kalkulator Tanggal",
+    "title": "Kalkulator Tanggal — Hari Antara Tanggal & Tambah atau Kurangi Hari",
+    "description": "Hitung hari, minggu, dan hari kerja di antara dua tanggal, atau tambahkan dan kurangi hari dari tanggal mana pun. Gratis, instan, dan berfungsi langsung di browser Anda — tanpa perlu mendaftar.",
+    "h1": "Hari antara tanggal dan aritmatika tanggal, langsung di browser Anda",
+    "intro": "Pilih tanggal mulai dan akhir untuk melihat jumlah hari, minggu, dan hari kerja yang tepat di antara keduanya, atau tambahkan dan kurangi hari dari tanggal mana pun. Penghitungan menggunakan tanggal kalender biasa — tanpa zona waktu, tanpa pendaftaran, tidak ada apa pun yang keluar dari perangkat Anda.",
+    "steps": [
+      "Pilih tanggal mulai dan tanggal akhir.",
+      "Baca total hari, minggu, dan hari kerja di antara hari-hari tersebut.",
+      "Gunakan kotak kedua untuk menambah atau mengurangi hari dari tanggal mana pun."
+    ],
+    "faq": [
+      {
+        "q": "Bagaimana cara menghitung hari?",
+        "a": "Selisihnya adalah jumlah hari kalender dari tanggal mulai sampai dengan tanggal akhir (tanggal akhir dikurangi tanggal mulai). Misal tanggal 1 Maret sampai dengan 2 Maret adalah 1 hari."
+      },
+      {
+        "q": "Apakah akhir pekan dihitung?",
+        "a": "Total hari termasuk setiap hari. Garis hari kerja hanya dihitung dari Senin hingga Jumat dalam rentang tersebut (termasuk kedua tanggal tersebut) dan tidak mengetahui hari libur nasional."
+      },
+      {
+        "q": "Apakah ini menangani tahun kabisat?",
+        "a": "Ya. Tanggal dihitung berdasarkan kalender sebenarnya, jadi 29 Februari dihitung dengan benar sebagai tahun kabisat."
+      },
+      {
+        "q": "Apakah data saya dikirim ke mana saja?",
+        "a": "Tidak. Semua penghitungan dilakukan di browser Anda dengan JavaScript; tidak ada yang diunggah."
+      }
+    ]
+  },
+  "trivia-quiz": {
+    "name": "Kuis Trivia Dunia",
+    "title": "Kuis Trivia Dunia — Game Pengetahuan Umum Gratis, 6 Bahasa",
+    "description": "Uji pengetahuan umum Anda di bidang geografi, sains, sejarah, seni, dan olahraga. Putaran 10 pertanyaan dengan jangka waktu, penjelasan instan, 6 bahasa, tanpa pendaftaran.",
+    "h1": "Trivia cepat: 10 pertanyaan, 5 topik, 6 bahasa",
+    "intro": "Pilih topik dan berpacu dengan waktu. Setiap jawaban dilengkapi dengan penjelasan satu baris yang dapat Anda ingat. Mainkan dalam bahasa Inggris, 简体中文, Español, Deutsch, Français atau 日本語 — skor terbaik disimpan di browser Anda.",
+    "steps": [
+      "Pilih bahasa, lalu pilih topik atau mainkan campuran.",
+      "Jawab 10 pertanyaan sebelum penghitung waktu 15 detik habis — kecepatan dan pukulan menambah poin bonus.",
+      "Lihat skor Anda, tinjau setiap jawaban, dan bagikan hasilnya."
+    ],
+    "faq": [
+      {
+        "q": "Apakah ini benar-benar gratis?",
+        "a": "Ya — tidak ada akun dan tidak ada yang perlu dipasang. Permainan ini didukung oleh iklan."
+      },
+      {
+        "q": "Bahasa apa saja yang tersedia?",
+        "a": "Inggris, Cina Sederhana, Spanyol, Jerman, Prancis, dan Jepang. Terjemahan dibuat dengan bantuan AI dan mungkin masih berisi kata-kata yang dapat disempurnakan oleh penutur asli."
+      },
+      {
+        "q": "Bagaimana skor saya dihitung?",
+        "a": "Setiap jawaban yang benar menghasilkan 100 poin ditambah hingga 50 untuk kecepatan, dan tiga kali berturut-turut atau lebih menambah bonus. Skor terbaik Anda per topik hanya disimpan di browser Anda."
+      },
+      {
+        "q": "Bisakah saya bermain offline?",
+        "a": "Setelah halaman dimuat, ya — seluruh bank soal adalah bagian dari halaman tersebut."
+      }
+    ]
+  }
+}

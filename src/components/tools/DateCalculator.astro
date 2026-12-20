@@ -1,0 +1,146 @@
+---
+import { t } from '../../i18n/dict';
+interface Props {
+  locale: string;
+}
+const { locale } = Astro.props;
+const d = t(locale);
+const td = d.tools.date;
+---
+<div id="dc-root">
+  <div class="badge">{d.common.badge}</div>
+
+  <section>
+    <div class="row">
+      <label class="opt" for="dc-start">
+        {td.startLabel}
+        <input type="date" id="dc-start" />
+      </label>
+      <label class="opt" for="dc-end">
+        {td.endLabel}
+        <input type="date" id="dc-end" />
+      </label>
+    </div>
+    <div class="result" id="dc-result" hidden>
+      <strong id="dc-days"></strong>
+      <ul class="dc-list">
+        <li id="dc-weeks"></li>
+        <li id="dc-cal"></li>
+        <li id="dc-biz"></li>
+      </ul>
+    </div>
+    <div class="error" id="dc-error" hidden></div>
+  </section>
+
+  <section id="dc-adj">
+    <h2>{td.adjTitle}</h2>
+    <div class="row">
+      <label class="opt" for="dc-base">
+        {td.adjDate}
+        <input type="date" id="dc-base" />
+      </label>
+      <label class="opt" for="dc-count">
+        {td.adjCount}
+        <input type="number" id="dc-count" value="30" step="1" style="width:90px" />
+      </label>
+      <button class="btn" id="dc-add" type="button">{td.add}</button>
+      <button class="btn ghost" id="dc-sub" type="button">{td.subtract}</button>
+    </div>
+    <div class="result" id="dc-adj-result" hidden>
+      <span>{td.adjResult}: </span><strong id="dc-adj-out"></strong>
+    </div>
+    <div class="error" id="dc-adj-error" hidden></div>
+  </section>
+</div>
+
+<style>
+  #dc-root .dc-list { margin: 8px 0 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
+  #dc-root .dc-list:empty { display: none; }
+  #dc-root input[type="date"] {
+    font: inherit; font-size: 14px; padding: 7px 10px;
+    border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--fg);
+  }
+  #dc-root #dc-adj { border-top: 1px solid var(--line); margin-top: 28px; }
+</style>
+
+<script>
+  import { parseYmd, formatYmd, diffDays, weeksAndDays, businessDays, calendarDiff, addDays } from '../../lib/datecalc';
+  import { tt } from '../../i18n/client';
+
+  const startEl = document.getElementById('dc-start') as HTMLInputElement;
+  const endEl = document.getElementById('dc-end') as HTMLInputElement;
+  const result = document.getElementById('dc-result')!;
+  const daysEl = document.getElementById('dc-days')!;
+  const weeksEl = document.getElementById('dc-weeks')!;
+  const calEl = document.getElementById('dc-cal')!;
+  const bizEl = document.getElementById('dc-biz')!;
+  const errBox = document.getElementById('dc-error')!;
+
+  const baseEl = document.getElementById('dc-base') as HTMLInputElement;
+  const countEl = document.getElementById('dc-count') as HTMLInputElement;
+  const addBtn = document.getElementById('dc-add') as HTMLButtonElement;
+  const subBtn = document.getElementById('dc-sub') as HTMLButtonElement;
+  const adjResult = document.getElementById('dc-adj-result')!;
+  const adjOut = document.getElementById('dc-adj-out')!;
+  const adjErr = document.getElementById('dc-adj-error')!;
+
+  function todayYmd(): string {
+    const now = new Date();
+    return formatYmd(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
+  }
+
+  function updateDiff() {
+    errBox.hidden = true;
+    result.hidden = true;
+    const a = parseYmd(startEl.value);
+    const b = parseYmd(endEl.value);
+    if (!a || !b) {
+      if (startEl.value || endEl.value) {
+        errBox.textContent = tt('date', 'invalid');
+        errBox.hidden = false;
+      }
+      return;
+    }
+    if (b.getTime() < a.getTime()) {
+      errBox.textContent = tt('date', 'errorOrder');
+      errBox.hidden = false;
+      return;
+    }
+    const days = diffDays(a, b);
+    const wd = weeksAndDays(days);
+    const cal = calendarDiff(a, b);
+    const biz = businessDays(a, b);
+    daysEl.textContent = tt('date', 'resultDays', { n: days });
+    weeksEl.textContent = tt('date', 'weeksDays', { w: wd.weeks, d: wd.days });
+    calEl.textContent = tt('date', 'calendarSpan', { y: cal.years, m: cal.months, d: cal.days });
+    bizEl.textContent = tt('date', 'businessDays', { n: biz });
+    result.hidden = false;
+  }
+
+  startEl.addEventListener('change', updateDiff);
+  endEl.addEventListener('change', updateDiff);
+
+  function adjust(sign: 1 | -1) {
+    adjErr.hidden = true;
+    adjResult.hidden = true;
+    const base = parseYmd(baseEl.value);
+    const n = Number(countEl.value);
+    if (!base || !Number.isFinite(n)) {
+      adjErr.textContent = tt('date', 'invalid');
+      adjErr.hidden = false;
+      return;
+    }
+    const out = addDays(base, sign * n);
+    adjOut.textContent = formatYmd(out);
+    adjResult.hidden = false;
+  }
+  addBtn.addEventListener('click', () => adjust(1));
+  subBtn.addEventListener('click', () => adjust(-1));
+
+  // 默认：结束日期 = 今天，开始日期 = 30 天前
+  const now = parseYmd(todayYmd())!;
+  if (!startEl.value) startEl.value = formatYmd(addDays(now, -30));
+  if (!endEl.value) endEl.value = formatYmd(now);
+  if (!baseEl.value) baseEl.value = formatYmd(now);
+  updateDiff();
+</script>

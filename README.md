@@ -9,6 +9,13 @@
 | `/merge-pdf/` | 合并 PDF | pdf-lib |
 | `/split-pdf/` | 拆分 PDF（每页一个 zip / 提取页码范围） | pdf-lib + fflate |
 | `/jpg-to-pdf/` | 图片转 PDF（A4 或原图尺寸） | pdf-lib |
+| `/speak-to-english/` | 说母语出英文邮件（需 /api/rewrite 或自带 API Key） | 浏览器语音识别 + AI API |
+| `/srt-to-vtt/` | SRT ↔ VTT 字幕互转（粘贴/拖文件，复制/下载） | 纯前端 `src/lib/subtitle.ts` |
+| `/date-calculator/` | 日期间隔 + 加减天数 | 纯前端 `src/lib/datecalc.ts` |
+| `/trivia-quiz/` | 世界通识问答（6 语种） | 纯前端 |
+| `/zh/bazi-ziwei/` | 八字紫微排盘（只在中文目录，`locales: ['zh']`） | lunar-javascript + iztro |
+
+每个工具还各自生成 23 个非英语语种目录（`/de/merge-pdf/` …），英文在根路径。
 
 ## 加一个新工具（3 步）
 
@@ -44,4 +51,5 @@ Node 22.23.2，Astro 5。Cloudflare Pages 环境变量 `NODE_VERSION` 必须写�
 - 新工具默认只加载自身脚本，重依赖（pdf-lib 等）用 `await import()` 动态加载，别进首屏。
 - SEO 每页一个关键词，title 55–60、description 140–160。
 - 不写"AI 味"开头，不吹牛，不能做的功能要在页面上明说（首页 "What it cannot do"）。
-- 多语言：`src/i18n/dict.ts` 的 `locales` 加语言、补一套文案，`/ja/` `/de/` 目录路由自动生成。
+- 多语言（按目录）：语种表 `src/i18n/config.ts` 的 `LOCALE_DEFS`（en 在根路径，其余在 `/<code>/`，含 `zh`）；界面文案源 `src/i18n/messages/en.json`，工具文案源 `src/data/tools.ts`；其它语种由 `python3 scripts/translate_i18n.py` 生成到 `messages/<code>.json` 和 `tools/<code>.json`（需要本机 7890 代理）。hreflang、语言切换菜单、sitemap 互指全部从配置自动生成。
+- 测试：`npm test`（`node --test test/*.test.ts`，含字幕转换、日期计算、i18n 文案完整性、工具注册表、埋点等）。

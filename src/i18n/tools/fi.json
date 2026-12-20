@@ -1,0 +1,200 @@
+{
+  "merge-pdf": {
+    "name": "Yhdistä PDF",
+    "title": "Yhdistä PDF lataamatta tiedostoja – ilmainen, ei kirjautumista",
+    "description": "Yhdistä PDF-tiedostoja suoraan selaimessasi – mitään ei ladata, ei rekisteröitymistä, ei tiedostomäärärajoituksia, ja se toimii offline-tilassa Macissa, Windowsissa ja mobiilissa.",
+    "h1": "Yhdistä PDF-tiedostoja lataamatta niitä",
+    "intro": "Pudota PDF-tiedostot, aseta järjestys ja paina yhdistä. Kaikki tapahtuu tällä sivulla, joten asiakirjasi eivät koskaan kulje palvelimelle – mikä on koko asia, kun tiedosto on sopimus, lasku tai sairauskertomus.",
+    "steps": [
+      "Pudota kaksi tai useampi PDF-tiedosto (tai valitse ne napsauttamalla).",
+      "Järjestä uudelleen nuolilla — luettelojärjestys on sivujärjestys.",
+      "Napsauta Yhdistä ja sitten Lataa. Tiedosto on rakennettu koneellesi."
+    ],
+    "faq": [
+      {
+        "q": "Onko tiedostoni ladattu mihinkään?",
+        "a": "Ei. Selaimesi lukee PDF-tiedostot ja yhdistää ne muistiin. Mikään palvelin ei tee työtä, joten mitään ei välitetä."
+      },
+      {
+        "q": "Onko tiedostokokoa tai lukumäärää rajoitettu?",
+        "a": "Ei keinotekoista rajaa. Käytännön katto on laitteesi muisti – muutama sata megatavua PDF-tiedostoja riittää tavallisesti nykyaikaiseen kannettavaan tietokoneeseen."
+      },
+      {
+        "q": "Toimiiko se offline-tilassa?",
+        "a": "Kyllä, kun sivu on latautunut. Sammuta Wi-Fi ja se sulautuu edelleen."
+      }
+    ]
+  },
+  "split-pdf": {
+    "name": "Jaa PDF",
+    "title": "Jaa PDF selaimessasi – ilmainen, ei latausta",
+    "description": "Jaa PDF yksittäisiksi sivuiksi tai pura juuri tarvitsemasi sivut lataamatta mitään. Toimii paikallisesti selaimessasi, ilmainen, ei kirjautumista.",
+    "h1": "Jaa PDF lataamatta sitä",
+    "intro": "Kaksi tapaa leikata: yksi PDF per sivu (ladattuna zip-tiedostona) tai vedä sivualue, kuten 1-3, 7, 12-15, yhdeksi uudeksi tiedostoksi. Asiakirja pysyy laitteessasi.",
+    "steps": [
+      "Pudota yksi PDF.",
+      "Valitse \"yksi tiedosto sivulla\" tai kirjoita sivualue.",
+      "Napsauta Split ja lataa sitten zip-tiedosto tai yksittäinen PDF-tiedosto."
+    ],
+    "faq": [
+      {
+        "q": "Mitä sivualueen muotoa voin kirjoittaa?",
+        "a": "Pilkuilla erotettu, väliviivoja alueille: 1-3, 7, 12-15. Välilyöntejä ei oteta huomioon."
+      },
+      {
+        "q": "Muutetaanko alkuperäinen tiedosto?",
+        "a": "Ei koskaan. Työkalu vain lukee sen ja kirjoittaa uusia tiedostoja."
+      },
+      {
+        "q": "Onko sivurajoitusta?",
+        "a": "Ei kovaa rajaa. Erittäin suuret asiakirjat (500+ sivua) voivat viedä muutaman sekunnin ja enemmän muistia."
+      }
+    ]
+  },
+  "jpg-to-pdf": {
+    "name": "JPG PDF:ksi",
+    "title": "JPG-pdf-muunnin – ei latausta, ilmainen, ei kirjautumista",
+    "description": "Muuta JPG- ja PNG-kuvat yhdeksi PDF-tiedostoksi lataamatta tiedostoja. Toimii kokonaan selaimessasi – ilmainen, ei vesileimaa, ei rekisteröitymistä, ei sivurajoituksia.",
+    "h1": "Muunna JPG ja PNG PDF-muotoon paikallisesti",
+    "intro": "Kuvakaappaukset, kuitit, skannatut sivut – pudota ne, valitse A4 tai säilytä alkuperäinen koko ja saat yhden puhtaan PDF-tiedoston. Ei vesileimaa, ei latausta.",
+    "steps": [
+      "Pudota JPG- tai PNG-kuvasi.",
+      "Valitse sivun koko (A4 marginaaleineen tai vastaa kuvaan).",
+      "Napsauta Muunna ja sitten Lataa PDF."
+    ],
+    "faq": [
+      {
+        "q": "Lisääkö se vesileiman?",
+        "a": "Ei. PDF sisältää vain kuviasi."
+      },
+      {
+        "q": "Voinko sekoittaa JPG:tä ja PNG:tä?",
+        "a": "Kyllä, ja he säilyttävät järjestyksensä luettelossa, josta tulee sivujärjestys."
+      },
+      {
+        "q": "Mitä kuvanlaadulle tapahtuu?",
+        "a": "Kuvat upotetaan sellaisinaan, palvelin ei pakkaa niitä uudelleen."
+      }
+    ]
+  },
+  "speak-to-english": {
+    "name": "Puhu englanniksi",
+    "title": "Puhu kieltäsi, hanki luonnollisia englanninkielisiä sähköposteja – ilmaiseksi",
+    "description": "Puhu kiinaa, indonesia indonesiaa, vietnamia tai espanjaa ja saat hiottu, luonnollisen englanninkielisen sähköpostin tai viestin muutamassa sekunnissa. Ilmainen päivittäinen käyttö, ei rekisteröitymistä.",
+    "h1": "Sano se omalla kielelläsi. Lähetä se luonnollisella englanniksi.",
+    "intro": "Puhu (tai kirjoita) omalla kielelläsi – sano kenelle kirjoitat ja mitä tarvitset – ja saat takaisin puhtaan, idiomaattisen englanninkielisen sähköpostin tai chat-viestin. Rakennettu rajat ylittävään myyntiin, tukeen ja jokapäiväiseen työhön.",
+    "steps": [
+      "Valitse puhumasi kieli, tarvitsemasi viestin tyyppi ja sävy.",
+      "Napauta mikrofonia ja puhu (tai kirjoita). Korjaa mikä tahansa sana, jonka puheentunnistus on kuullut väärin.",
+      "Paina \"Make it native English\", kopioi tulos tai säädä sävyä ja luo uudelleen."
+    ],
+    "faq": [
+      {
+        "q": "Onko ääneni ladattu?",
+        "a": "Tälle sivustolle ei lähetetä ääntä. Puheen muunnetaan tekstiksi selaimesi puheentunnistuksen avulla – Googlen puhepalvelua käyttävässä Chromessa, Applen Safarissa – ja vain tunnistettu teksti lähetetään tekoälypalveluumme kirjoitettavaksi uudelleen. Chrome, Edge ja Safari tukevat äänisyöttöä; muissa selaimissa kirjoita vain. Älä koskaan kirjoita salasanoja tai korttitietoja."
+      },
+      {
+        "q": "Mitä kieliä voin puhua?",
+        "a": "kiina (mandariini), Bahasa Indonesia, vietnami, espanja, englanti, japani, korea ja thai."
+      },
+      {
+        "q": "Kuinka hyvä englanti on?",
+        "a": "Kehotetta kysytään mallilta luonnollista, idiomaattista bisnesenglannin kieltä, mutta faktat ja pyyntösi pysyvät ennallaan, yksityiskohtia keksimättä. Lue se kerran ennen lähettämistä – olet vastuussa viimeisestä viestistä."
+      },
+      {
+        "q": "Onko se ilmainen?",
+        "a": "Saat 5 ilmaista uudelleenkirjoitusta joka päivä ilman tiliä; määrä säilyy selaimessasi. Jos sinulla on oma OpenAI-yhteensopiva API-avain, voit liittää sen Lisäasetuksissa."
+      }
+    ]
+  },
+  "srt-to-vtt": {
+    "name": "SRT to VTT Converter",
+    "title": "SRT to VTT Converter — ilmainen, ei latausta, toimii offline-tilassa",
+    "description": "Muunna SRT-tekstitykset VTT:ksi (WebVTT) tai VTT takaisin SRT:ksi suoraan selaimessasi. Tiedostot pysyvät laitteellasi – ilmaiseksi, ei rekisteröitymistä, ei vesileimaa, ei rajoituksia.",
+    "h1": "Muunna SRT VTT:ksi (ja VTT SRT:ksi) selaimessasi",
+    "intro": "Liitä tekstitystiedosto tai pudota .srt/.vtt-tiedosto, valitse suunta ja lataa tulos. Aikaleimat, rivinvaihdot ja tyylitunnisteet käsitellään automaattisesti, eikä mitään ladata – muunnos suoritetaan laitteellasi.",
+    "steps": [
+      "Pudota .srt- tai .vtt-tiedosto (tai liitä teksti).",
+      "Valitse suunta: SRT → VTT tai VTT → SRT.",
+      "Napsauta Muunna ja kopioi tulos tai lataa tiedosto."
+    ],
+    "faq": [
+      {
+        "q": "Mitä eroa on SRT:llä ja VTT:llä?",
+        "a": "SRT on vanhempi, yksinkertainen muoto, jota useimmat videosoittimet käyttävät; VTT (WebVTT) on HTML5-videosoittimien ja suoratoistoalustojen käyttämä verkkostandardi. Suurin visuaalinen ero on WEBVTT-otsikko ja piste pilkun sijaan ennen millisekuntia."
+      },
+      {
+        "q": "Onko tiedostoni ladattu?",
+        "a": "Ei. Muunnos suoritetaan kokonaan selaimesi välilehdellä JavaScriptin avulla. Tekstitystiedostosi ei koskaan poistu laitteestasi."
+      },
+      {
+        "q": "Pitääkö se ajoituksen ja rivinvaihdot?",
+        "a": "Kyllä. Vihjeen alkamis- ja lopetusajat pidetään millisekunnin tarkkuudella, ja moniriviset tekstitykset pysyvät eri riveillä. SRT-paikkatunnisteet, kuten {\\an8}, poistetaan, koska VTT ei käytä niitä."
+      },
+      {
+        "q": "Onko tiedostokokorajoitusta?",
+        "a": "Ei kiinteää rajaa – se riippuu selaimesi muistista. Tyypillinen 2 tunnin elokuvan tekstitys (noin 100 kt) muuntuu välittömästi."
+      }
+    ]
+  },
+  "date-calculator": {
+    "name": "Päivämäärälaskin",
+    "title": "Päivämäärälaskin — päivät päivämäärien välillä ja päivien lisääminen tai vähentäminen",
+    "description": "Laske päivät, viikot ja viikonpäivät kahden päivämäärän välillä tai lisää ja vähennä päivät mistä tahansa päivämäärästä. Ilmainen, välitön ja toimii suoraan selaimessasi – ei kirjautumista.",
+    "h1": "Päivämäärät päivämäärien välillä ja päivämääräaritmetiikka suoraan selaimessasi",
+    "intro": "Valitse aloitus- ja lopetuspäivä nähdäksesi tarkan päivien, viikkojen ja viikonpäivien lukumäärän niiden välillä, tai lisää ja vähennä päivät mistä tahansa päivämäärästä. Laskennassa käytetään tavallisia kalenteripäiviä – ei aikavyöhykkeitä, ei rekisteröitymistä, mitään ei poistu laitteestasi.",
+    "steps": [
+      "Valitse aloituspäivä ja lopetuspäivä.",
+      "Lue päivien, viikkojen ja arkipäivien kokonaismäärä niiden välillä.",
+      "Käytä toista ruutua lisätäksesi tai vähentääksesi päiviä mistä tahansa päivämäärästä."
+    ],
+    "faq": [
+      {
+        "q": "Miten päivät lasketaan?",
+        "a": "Ero on kalenteripäivien lukumäärä aloituspäivästä lopetuspäivään (lopetuspäivä miinus alkamispäivä). Esimerkiksi 1. maaliskuuta 2. maaliskuuta on 1 päivä."
+      },
+      {
+        "q": "Lasketaanko viikonloput?",
+        "a": "Päivien kokonaismäärä sisältää jokaisen päivän. Arkipäivärivi laskee vain maanantaista perjantaihin vaihteluvälin sisällä (molemmat päivämäärät mukaan lukien), eikä se tiedä yleisistä vapaapäivistä."
+      },
+      {
+        "q": "Kestääkö se karkausvuosia?",
+        "a": "Kyllä. Päivämäärät lasketaan oikean kalenterin mukaan, joten helmikuun 29. päivä lasketaan oikein karkausvuosina."
+      },
+      {
+        "q": "Lähetetäänkö tietojani jonnekin?",
+        "a": "Ei. Kaikki laskelmat tapahtuvat selaimessasi JavaScriptin avulla. mitään ei ole ladattu."
+      }
+    ]
+  },
+  "trivia-quiz": {
+    "name": "World Trivia Quiz",
+    "title": "World Trivia Quiz — ilmainen yleinen tietopeli, 6 kieltä",
+    "description": "Testaa yleistietosi maantiedosta, tieteestä, historiasta, taiteista ja urheilusta. Ajastettu 10 kysymyskierrosta, välittömät selitykset, 6 kieltä, ei ilmoittautumista.",
+    "h1": "Quick-fire-trivia: 10 kysymystä, 5 aihetta, 6 kieltä",
+    "intro": "Valitse aihe ja aja kelloa. Jokaisen vastauksen mukana tulee yksirivinen selitys, jonka voit muistaa. Pelaa englanniksi, 简体中文, español, Deutsch, Français tai 日本語 - parhaat tulokset tallennetaan selaimeesi.",
+    "steps": [
+      "Valitse kieli ja valitse sitten aihe tai soita sekoitettuna.",
+      "Vastaa 10 kysymykseen ennen kuin 15 sekunnin ajastin loppuu – nopeus ja sarjat lisäävät bonuspisteitä.",
+      "Katso pisteytesi, tarkista jokainen vastaus ja jaa tulos."
+    ],
+    "faq": [
+      {
+        "q": "Onko se todella ilmainen?",
+        "a": "Kyllä – ei tiliä eikä mitään asennettavaa. Peliä tuetaan mainoksilla."
+      },
+      {
+        "q": "Mitkä kielet ovat saatavilla?",
+        "a": "Englanti, yksinkertaistettu kiina, espanja, saksa, ranska ja japani. Käännökset on tuotettu tekoälyn avulla, ja ne voivat silti sisältää sanamuotoa, jota äidinkielenään puhuja kiillottaisi."
+      },
+      {
+        "q": "Miten pistemääräni lasketaan?",
+        "a": "Jokainen oikea vastaus ansaitsee 100 pistettä ja jopa 50 pistettä nopeudesta, ja kolmen tai useamman pisteen sarja lisää bonusta. Aihekohtaiset parhaat pisteesi säilyvät vain selaimessasi."
+      },
+      {
+        "q": "Voinko pelata offline-tilassa?",
+        "a": "Kun sivu on latautunut, kyllä ​​— koko kysymyspankki on osa sivua."
+      }
+    ]
+  }
+}

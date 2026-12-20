@@ -1,8 +1,12 @@
 ---
 import { revenue } from '../../config/revenue';
 const proUrl = revenue.quizProUrl;
+interface Props {
+  locale: string;
+}
+const { locale } = Astro.props;
 ---
-<div id="tq" class="tq" data-pro-url={proUrl}>
+<div id="tq" class="tq" data-pro-url={proUrl} data-locale={locale}>
   <div class="tq-top">
     <label class="opt" for="tq-lang">Language / 语言</label>
     <select id="tq-lang" aria-label="Language">
@@ -295,14 +299,17 @@ const proUrl = revenue.quizProUrl;
   (function initLang() {
     const nav = (navigator.language || 'en').toLowerCase();
     const prefix = nav.split('-')[0];
+    const pageLang = (root.dataset.locale || '').toLowerCase();
     try {
       const saved = localStorage.getItem(K_LANG);
       if (isValidLang(saved)) lang = saved;
+      else if (isValidLang(pageLang)) lang = pageLang;
       else if (isValidLang(prefix)) lang = prefix;
     } catch {
-      /* ignore */
+      if (isValidLang(pageLang)) lang = pageLang;
+      else if (isValidLang(prefix)) lang = prefix;
     }
-    if (isValidLang(prefix)) langSel.value = lang;
+    if (isValidLang(lang)) langSel.value = lang;
   })();
 
   function t(key: string, vars?: Record<string, string | number>): string {

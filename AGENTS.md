@@ -6,9 +6,21 @@
 
 ## 加工具的正确姿势
 
-1. `src/data/tools.ts` 加一条（唯一数据源）。
+1. `src/data/tools.ts` 加一条（唯一数据源，英文文案在这里）。
 2. `src/components/tools/Xxx.astro` 写 UI + `<script>`，逻辑必须在浏览器端完成。
 3. `src/components/ToolPage.astro` 的 `registry` 加映射。
+4. 界面文案 key 加到 `src/i18n/messages/en.json`（服务端用 `t(locale)`，脚本里用 `ct` / `tt`），跑 `python3 scripts/translate_i18n.py` 生成其它语种。
+5. `npm test && npm run build`。
+
+## 多语言（按目录）
+
+- 英文在根路径，其它语种各占一个目录：`/de/`、`/de/merge-pdf/`、`/zh/bazi-ziwei/`。语种表在 `src/i18n/config.ts` 的 `LOCALE_DEFS`（唯一源，路由/hreflang/语言切换/sitemap 都读它）。
+- `src/i18n/messages/en.json` 是界面文案唯一源；`<code>.json` 由 `scripts/translate_i18n.py`（Google Translate + 本机 7890 代理，缓存在 `/tmp/ai_tools_i18n_cache`）生成，别手改。
+- 工具文案：英文在 `src/data/tools.ts`，其它语种在 `src/i18n/tools/<code>.json`（同脚本生成，源是 tools.ts）。
+- 只挂单一语种的工具在 `tools.ts` 写 `locales: ['zh']`（如 `bazi-ziwei`，中文原文手写在 `src/i18n/tools/zh.json`，脚本不覆盖）。
+- 组件里服务端渲染用 `t(locale)`（`src/i18n/dict.ts`）；`<script>` 里的动态文案用 `src/i18n/client.ts` 的 `ct('key')` / `tt('toolKey','key',{vars})`（读 BaseLayout 注入的 `#app-i18n` JSON），不要写死英文。
+- 加一门语言：`LOCALE_DEFS` 加一行 → `python3 scripts/translate_i18n.py <code>` → 提交生成文件。
+- TriviaQuiz 题库/界面自带 6 语种（en/zh/es/de/fr/ja），页面语种在这 6 个里时自动默认选中；BaziZiwei 只挂 zh。
 
 别在 `src/pages/` 里为单个工具建文件——`[...slug].astro` 会生成所有路由、sitemap、canonical、结构化数据。
 

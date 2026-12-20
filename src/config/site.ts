@@ -8,7 +8,7 @@ const hub = {
   name: 'Aivista',
   brandHtml: 'Ai<span>Vista</span>',
   domain: 'https://aivista.app',
-  tagline: 'Free, fast tools for documents, writing, culture and trivia — no signup, no clutter.',
+  tagline: 'Free, fast tools for documents, text, writing, culture and trivia — no signup, no clutter.',
 };
 
 const rawSlug = (process.env.SITE ?? '').trim();

@@ -1,0 +1,200 @@
+{
+  "merge-pdf": {
+    "name": "Flet PDF",
+    "title": "Flet PDF uden at uploade filer - Gratis, ingen tilmelding",
+    "description": "Flet PDF-filer direkte i din browser - intet bliver uploadet, ingen tilmelding, ingen grænser for filantal, og det fungerer offline på Mac, Windows og mobil.",
+    "h1": "Flet PDF-filer uden at uploade dem",
+    "intro": "Slip dine PDF'er, indstil rækkefølgen, tryk på flet. Alt sker inde på denne side, så dine dokumenter rejser aldrig til en server - hvilket er hele pointen, når filen er en kontrakt, en faktura eller en journal.",
+    "steps": [
+      "Slip to eller flere PDF-filer (eller klik for at vælge dem).",
+      "Omarranger med pilene - listerækkefølgen er siderækkefølgen.",
+      "Klik på Flet og derefter på Download. Filen er bygget på din maskine."
+    ],
+    "faq": [
+      {
+        "q": "Er mine filer uploadet nogen steder?",
+        "a": "Nej. PDF'erne læses af din browser og flettes i hukommelsen. Der er ingen server, der udfører arbejdet, så intet transmitteres."
+      },
+      {
+        "q": "Er der en grænse for filstørrelse eller antal?",
+        "a": "Ingen kunstig grænse. Det praktiske loft er din enheds hukommelse - et par hundrede MB PDF-filer er normalt fint på en moderne bærbar computer."
+      },
+      {
+        "q": "Virker det offline?",
+        "a": "Ja, når siden er indlæst. Slå Wi-Fi fra, og det smelter stadig sammen."
+      }
+    ]
+  },
+  "split-pdf": {
+    "name": "Opdel PDF",
+    "title": "Opdel PDF i din browser - Gratis, ingen upload",
+    "description": "Opdel en PDF i enkelte sider, eller udtræk lige de sider, du har brug for, uden at uploade noget. Kører lokalt i din browser, gratis, ingen tilmelding.",
+    "h1": "Opdel en PDF uden at uploade den",
+    "intro": "To måder at klippe: én PDF pr. side (downloadet som en zip), eller træk et sideområde som 1-3, 7, 12-15 ud i en enkelt ny fil. Dokumentet forbliver på din enhed.",
+    "steps": [
+      "Slip én PDF.",
+      "Vælg \"én fil pr. side\", eller skriv et sideområde.",
+      "Klik på Opdel, og download derefter zip-filen eller den enkelte PDF."
+    ],
+    "faq": [
+      {
+        "q": "Hvilket sideområdeformat kan jeg skrive?",
+        "a": "Kommasepareret med bindestreger for intervaller: 1-3, 7, 12-15. Mellemrum ignoreres."
+      },
+      {
+        "q": "Vil den originale fil blive ændret?",
+        "a": "Aldrig. Værktøjet læser det kun og skriver nye filer."
+      },
+      {
+        "q": "Er der en sidegrænse?",
+        "a": "Ingen hård grænse. Meget store dokumenter (500+ sider) kan tage et par sekunder og mere hukommelse."
+      }
+    ]
+  },
+  "jpg-to-pdf": {
+    "name": "JPG til PDF",
+    "title": "JPG til PDF Converter - Ingen upload, gratis, ingen tilmelding",
+    "description": "Gør JPG- og PNG-billeder til én PDF uden at uploade dine filer. Kører udelukkende i din browser - gratis, intet vandmærke, ingen tilmelding, ingen begrænsning på sider.",
+    "h1": "Konverter JPG og PNG til PDF lokalt",
+    "intro": "Skærmbilleder, kvitteringer, scannede sider – smid dem ind, vælg A4 eller behold den originale størrelse, og få en ren PDF. Intet vandmærke, ingen upload.",
+    "steps": [
+      "Slip dine JPG- eller PNG-billeder.",
+      "Vælg en sidestørrelse (A4 med marginer, eller match billedet).",
+      "Klik på Konverter og derefter Download PDF'en."
+    ],
+    "faq": [
+      {
+        "q": "Tilføjer det et vandmærke?",
+        "a": "Nej. PDF'en indeholder kun dine billeder."
+      },
+      {
+        "q": "Kan jeg blande JPG og PNG?",
+        "a": "Ja, og de beholder deres rækkefølge på listen, som bliver siderækkefølgen."
+      },
+      {
+        "q": "Hvad sker der med billedkvaliteten?",
+        "a": "Billederne er indlejret som de er, ikke re-komprimeret af en server."
+      }
+    ]
+  },
+  "speak-to-english": {
+    "name": "Tal til engelsk",
+    "title": "Tal dit sprog, få naturlige engelske e-mails – gratis",
+    "description": "Tal kinesisk, Bahasa Indonesia, vietnamesisk eller spansk og få en poleret, naturlig engelsk e-mail eller besked på få sekunder. Gratis daglig brug, ingen tilmelding.",
+    "h1": "Sig det på dit sprog. Send det på naturligt engelsk.",
+    "intro": "Tal (eller skriv) på dit eget sprog – sig, hvem du skriver til, og hvad du har brug for – og få en ren, idiomatisk engelsk e-mail eller chatbesked tilbage. Bygget til grænseoverskridende salg, support og hverdagsarbejde.",
+    "steps": [
+      "Vælg det sprog, du taler, den slags besked, du har brug for, og en tone.",
+      "Tryk på mikrofonen og tal (eller skriv). Ret ethvert ord, som talegenkendelsen har hørt forkert.",
+      "Tryk på \"Gør det til engelsk som modersmål\", kopier derefter resultatet eller juster tonen og regenerér."
+    ],
+    "faq": [
+      {
+        "q": "Er min stemme uploadet?",
+        "a": "Der sendes ingen lyd til dette websted. Tale omdannes til tekst af din browsers talegenkendelse – i Chrome, der bruger Googles taletjeneste, i Safari Apples – og kun den genkendte tekst sendes til vores AI-tjeneste for at blive omskrevet. Chrome, Edge og Safari understøtter stemmeinput; i andre browsere skal du bare skrive. Inkluder aldrig adgangskoder eller kortoplysninger."
+      },
+      {
+        "q": "Hvilke sprog kan jeg tale?",
+        "a": "kinesisk (mandarin), Bahasa Indonesia, vietnamesisk, spansk, engelsk, japansk, koreansk og thai."
+      },
+      {
+        "q": "Hvor godt er det engelske?",
+        "a": "Prompten beder modellen om naturligt, idiomatisk forretningsengelsk, mens du holder dine fakta og anmodninger intakte, uden at opfinde detaljer. Læs den én gang før afsendelse - du er ansvarlig for den endelige besked."
+      },
+      {
+        "q": "Er det gratis?",
+        "a": "Du får 5 gratis omskrivninger hver dag uden en konto; optællingen opbevares i din browser. Hvis du har din egen OpenAI-kompatible API-nøgle, kan du tilslutte den under Avancerede indstillinger."
+      }
+    ]
+  },
+  "srt-to-vtt": {
+    "name": "SRT til VTT konverter",
+    "title": "SRT til VTT Converter - Gratis, ingen upload, fungerer offline",
+    "description": "Konverter SRT-undertekster til VTT (WebVTT) eller VTT tilbage til SRT direkte i din browser. Filer forbliver på din enhed - gratis, ingen tilmelding, ingen vandmærke, ingen begrænsninger.",
+    "h1": "Konverter SRT til VTT (og VTT til SRT) i din browser",
+    "intro": "Indsæt en undertekstfil, eller slip en .srt/.vtt-fil, vælg en retning og download resultatet. Tidsstempler, linjeskift og stylingtags håndteres automatisk, og intet uploades - konverteringen kører på din enhed.",
+    "steps": [
+      "Slip en .srt- eller .vtt-fil (eller indsæt teksten).",
+      "Vælg retningen: SRT → VTT eller VTT → SRT.",
+      "Klik på Konverter, og kopier derefter resultatet eller download filen."
+    ],
+    "faq": [
+      {
+        "q": "Hvad er forskellen mellem SRT og VTT?",
+        "a": "SRT er det ældre, simple format, der bruges af de fleste videoafspillere; VTT (WebVTT) er webstandarden, der bruges af HTML5-videoafspillere og streamingplatforme. Den største visuelle forskel er WEBVTT-headeren og en prik i stedet for et komma før millisekunderne."
+      },
+      {
+        "q": "Er mine filer uploadet?",
+        "a": "Nej. Konverteringen kører udelukkende i din browserfane med JavaScript. Din undertekstfil forlader aldrig din enhed."
+      },
+      {
+        "q": "Holder den timingen og linjeskiftene?",
+        "a": "Ja. Cue-start- og sluttidspunkter holdes på millisekundet, og undertekster med flere linjer forbliver på separate linjer. SRT-positionsmærker som {\\an8} fjernes, fordi VTT ikke bruger dem."
+      },
+      {
+        "q": "Er der en filstørrelsesgrænse?",
+        "a": "Ingen fast grænse - det afhænger af din browserhukommelse. En typisk 2-timers filmundertekst (omkring 100 KB) konverteres øjeblikkeligt."
+      }
+    ]
+  },
+  "date-calculator": {
+    "name": "Dato Lommeregner",
+    "title": "Datoberegner — dage mellem datoer og tilføj eller fratræk dage",
+    "description": "Tæl dage, uger og ugedage mellem to datoer, eller tilføj og træk dage fra en hvilken som helst dato. Gratis, øjeblikkelig og virker direkte i din browser – ingen tilmelding.",
+    "h1": "Dage mellem datoer og datoregning, lige i din browser",
+    "intro": "Vælg en start- og slutdato for at se det nøjagtige antal dage, uger og ugedage mellem dem, eller tilføj og træk dage fra en hvilken som helst dato. Beregninger bruger almindelige kalenderdatoer - ingen tidszoner, ingen tilmelding, intet forlader din enhed.",
+    "steps": [
+      "Vælg en startdato og en slutdato.",
+      "Læs det samlede antal dage, uger og hverdage mellem dem.",
+      "Brug den anden boks til at tilføje eller trække dage fra en hvilken som helst dato."
+    ],
+    "faq": [
+      {
+        "q": "Hvordan tælles dagene?",
+        "a": "Forskellen er antallet af kalenderdage fra startdatoen til slutdatoen (slutdatoen minus startdatoen). For eksempel er 1. marts til 2. marts 1 dag."
+      },
+      {
+        "q": "Tælles weekender med?",
+        "a": "Det samlede antal dage inkluderer hver dag. Ugedage-linjen tæller kun mandag til fredag ​​inden for intervallet (begge datoer inkluderet) og kender ikke til helligdage."
+      },
+      {
+        "q": "Klarer den skudår?",
+        "a": "Ja. Datoer er beregnet på den rigtige kalender, så 29. februar tælles korrekt i skudår."
+      },
+      {
+        "q": "Sendes mine data nogen steder?",
+        "a": "Nej. Alle beregninger sker i din browser med JavaScript; intet er uploadet."
+      }
+    ]
+  },
+  "trivia-quiz": {
+    "name": "Verdens trivia-quiz",
+    "title": "World Trivia Quiz — Gratis generel vidensspil, 6 sprog",
+    "description": "Test din generelle viden på tværs af geografi, videnskab, historie, kunst og sport. Tidsbestemt 10-spørgsmålsrunder, øjeblikkelige forklaringer, 6 sprog, ingen tilmelding.",
+    "h1": "Quick-fire trivia: 10 spørgsmål, 5 emner, 6 sprog",
+    "intro": "Vælg et emne og kør uret. Hvert svar kommer med en forklaring på én linje, du kan huske. Spil på engelsk, 简体中文, Español, Deutsch, Français eller 日本語 - de bedste resultater gemmes i din browser.",
+    "steps": [
+      "Vælg et sprog, vælg derefter et emne, eller spil blandet.",
+      "Besvar 10 spørgsmål, før 15-sekunders timeren løber ud - hastighed og streger tilføjer bonuspoint.",
+      "Se din score, gennemgå hvert svar, og del resultatet."
+    ],
+    "faq": [
+      {
+        "q": "Er det virkelig gratis?",
+        "a": "Ja - ingen konto og intet at installere. Spillet understøttes af annoncer."
+      },
+      {
+        "q": "Hvilke sprog er tilgængelige?",
+        "a": "Engelsk, forenklet kinesisk, spansk, tysk, fransk og japansk. Oversættelser blev produceret med AI-assistance og kan stadig indeholde ordlyd, som en native speaker ville polere."
+      },
+      {
+        "q": "Hvordan udregnes min score?",
+        "a": "Hvert korrekt svar giver 100 point plus op til 50 for hastighed, og en streak på tre eller flere tilføjer en bonus. Din bedste score pr. emne opbevares kun i din browser."
+      },
+      {
+        "q": "Kan jeg spille offline?",
+        "a": "Når siden er indlæst, ja - hele spørgsmålsbanken er en del af siden."
+      }
+    ]
+  }
+}

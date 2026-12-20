@@ -7,18 +7,18 @@ const { locale } = Astro.props;
 const d = t(locale);
 ---
 <div id="mp-root">
-  <div class="badge">{d.badge}</div>
+  <div class="badge">{d.common.badge}</div>
 
   <div class="dropzone" id="mp-drop">
-    {d.dropHere}
+    {d.common.dropHere}
     <input id="mp-input" type="file" accept="application/pdf,.pdf" multiple hidden />
   </div>
 
   <ul class="filelist" id="mp-list"></ul>
 
   <div class="row">
-    <button class="btn" id="mp-merge" disabled>{d.pickFiles === '' ? '' : 'Merge PDF'}</button>
-    <button class="btn ghost" id="mp-clear" hidden>{d.clear}</button>
+    <button class="btn" id="mp-merge" disabled>{d.tools.merge.btn}</button>
+    <button class="btn ghost" id="mp-clear" hidden>{d.common.clear}</button>
     <span style="color:var(--muted);font-size:13px" id="mp-hint"></span>
   </div>
 
@@ -27,10 +27,11 @@ const d = t(locale);
 </div>
 
 <script>
+  import { ct, tt } from '../../i18n/client';
+
   const KB = 1024;
   const fmt = (b: number) => (b > KB * KB ? (b / KB / KB).toFixed(1) + ' MB' : Math.max(1, Math.round(b / KB)) + ' KB');
 
-  const root = document.getElementById('mp-root')!;
   const drop = document.getElementById('mp-drop')!;
   const input = document.getElementById('mp-input') as HTMLInputElement;
   const list = document.getElementById('mp-list')!;
@@ -69,7 +70,7 @@ const d = t(locale);
     });
     mergeBtn.disabled = files.length < 2;
     clearBtn.hidden = files.length === 0;
-    hint.textContent = files.length === 0 ? '' : files.length < 2 ? 'Add one more PDF.' : '';
+    hint.textContent = files.length === 0 ? '' : files.length < 2 ? tt('merge', 'addOneMore') : '';
     if (files.length === 0) result.hidden = true;
   }
 
@@ -119,7 +120,7 @@ const d = t(locale);
     errBox.hidden = true;
     result.hidden = true;
     const label = mergeBtn.textContent;
-    mergeBtn.textContent = 'Working…';
+    mergeBtn.textContent = ct('working');
     try {
       const { PDFDocument } = await import('pdf-lib');
       const out = await PDFDocument.create();
@@ -130,16 +131,19 @@ const d = t(locale);
       }
       const bytes = await out.save();
       const blob = new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' });
-      result.innerHTML = `<strong>Merged — ${out.getPageCount()} pages, ${fmt(blob.size)}.</strong> `;
+      result.textContent = '';
+      const strong = document.createElement('strong');
+      strong.textContent = tt('merge', 'merged', { pages: out.getPageCount(), size: fmt(blob.size) });
+      result.appendChild(strong);
+      result.appendChild(document.createTextNode(' '));
       const btn = document.createElement('button');
       btn.className = 'btn';
-      btn.textContent = 'Download PDF';
+      btn.textContent = ct('downloadPdf');
       btn.addEventListener('click', () => save(blob, 'merged.pdf'));
       result.appendChild(btn);
       result.hidden = false;
     } catch (e: any) {
-      errBox.textContent =
-        'Could not read one of these PDFs. Password-protected or damaged files are the usual cause. (' + (e?.message ?? e) + ')';
+      errBox.textContent = tt('merge', 'error', { msg: e?.message ?? e });
       errBox.hidden = false;
     } finally {
       mergeBtn.textContent = label;

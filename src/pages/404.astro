@@ -1,9 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../config/site';
+import { t, ALL_LANGS } from '../i18n/dict';
+const d = t('en');
 ---
-<BaseLayout title="Page not found — Aivista" description="This page does not exist." canonical={`${site.domain}/404`}>
-  <h1>404 — no such page</h1>
-  <p class="lead">The link is broken or the tool has moved.</p>
-  <p><a href="/">Back to all tools</a></p>
+<BaseLayout
+  title={d.meta.notFoundTitle}
+  description={d.meta.notFoundDescription}
+  locale="en"
+  canonical={`${site.domain}/404`}
+  pathNoLocale="/"
+  availableLocales={ALL_LANGS}
+>
+  <h1>{d.notFound.h1}</h1>
+  <p class="lead">{d.notFound.lead}</p>
+  <p><a href="/">{d.notFound.back}</a></p>
 </BaseLayout>

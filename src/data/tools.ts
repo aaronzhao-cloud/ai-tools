@@ -1,5 +1,5 @@
 // 工具注册表 —— 加新工具只在这里加一条，路由/首页/sitemap 自动生成
-export type ToolCategory = 'pdf' | 'image' | 'text' | 'writing' | 'culture' | 'quiz';
+export type ToolCategory = 'pdf' | 'image' | 'text' | 'writing' | 'culture' | 'quiz' | 'calc';
 
 export type Tool = {
   slug: string;
@@ -15,6 +15,8 @@ export type Tool = {
   steps: string[];
   faq: { q: string; a: string }[];
   updated: string;
+  /** 只在这些语种目录下出现（不填 = 所有语种）。例如中文工具 bazi-ziwei 只挂 /zh/。 */
+  locales?: string[];
 };
 
 export const tools: Tool[] = [
@@ -159,42 +161,119 @@ export const tools: Tool[] = [
     updated: '2026-12-20',
   },
   {
-    slug: 'bazi-ziwei',
-    category: 'culture',
-    emoji: '☯️',
-    name: '八字紫微排盘',
-    brand: '命盘',
-    brandHtml: '命<span>盘</span>',
-    title: '八字排盘 × 紫微斗数在线命盘 — 免费四柱五行与大运解读',
+    slug: 'srt-to-vtt',
+    category: 'text',
+    emoji: '💬',
+    name: 'SRT to VTT Converter',
+    brand: 'SubtitleConvert',
+    brandHtml: 'Subtitle<span>Convert</span>',
+    title: 'SRT to VTT Converter — Free, No Upload, Works Offline',
     description:
-      '输入公历或农历生日，在线免费排八字四柱、五行强弱、大运与紫微斗数十二宫命盘，并给出性格、事业、财运、感情的中文解读。',
-    h1: '八字四柱 + 紫微斗数，一次排清楚',
+      'Convert SRT subtitles to VTT (WebVTT) or VTT back to SRT right in your browser. Files stay on your device — free, no signup, no watermark, no limits.',
+    h1: 'Convert SRT to VTT (and VTT to SRT) in your browser',
     intro:
-      '填生日、时辰和性别，马上得到四柱干支、五行分布、十步大运和紫微十二宫命盘，并配一份看得懂的中文解读。全部在浏览器里计算，生日资料不上传。',
+      'Paste a subtitle file or drop an .srt / .vtt file, pick a direction and download the result. Timestamps, line breaks and styling tags are handled automatically, and nothing is uploaded — the conversion runs on your device.',
     steps: [
-      '选公历或农历，填出生日期、时辰和性别。',
-      '点「开始排盘」，查看四柱、五行、大运和紫微十二宫。',
-      '继续往下看性格、事业、财运、感情解读；所有计算只在本页完成。',
+      'Drop an .srt or .vtt file (or paste the text).',
+      'Pick the direction: SRT → VTT or VTT → SRT.',
+      'Click Convert, then copy the result or download the file.',
     ],
     faq: [
       {
-        q: '排盘用的是真太阳时吗？',
-        a: '默认按北京时间（UTC+8）标准时间排盘，没有做真太阳时校正。出生地在新疆、西藏等偏西地区，或恰好生在时辰交界前后，建议先自行换算真太阳时再输入。',
+        q: 'What is the difference between SRT and VTT?',
+        a: 'SRT is the older, simple format used by most video players; VTT (WebVTT) is the web standard used by HTML5 video players and streaming platforms. The main visual difference is the WEBVTT header and a dot instead of a comma before the milliseconds.',
       },
       {
-        q: '农历生日可以排吗？',
-        a: '可以。切到「农历」，如果那一年有闰月且你生在闰月，勾选「闰月」即可，系统会先换算成公历再排盘。',
+        q: 'Are my files uploaded?',
+        a: 'No. The conversion runs entirely in your browser tab with JavaScript. Your subtitle file never leaves your device.',
       },
       {
-        q: '结果准不准？',
-        a: '四柱、大运、十二宫和主星由开源历法库 lunar-javascript 和 iztro 计算，结果是确定性的。解读部分是简化的规则文案，属于传统文化与娱乐参考，不构成医疗、投资、法律或人生决策建议。',
+        q: 'Does it keep the timing and line breaks?',
+        a: 'Yes. Cue start and end times are kept to the millisecond, and multi-line subtitles stay on separate lines. SRT position tags like {\\an8} are removed because VTT does not use them.',
       },
       {
-        q: '我的生日会被保存吗？',
-        a: '不会。排盘在你的浏览器里完成，出生信息不会上传服务器，也不需要账号。',
+        q: 'Is there a file size limit?',
+        a: 'No fixed limit — it depends on your browser memory. A typical 2-hour film subtitle (around 100 KB) converts instantly.',
       },
     ],
     updated: '2026-12-20',
+  },
+  {
+    slug: 'date-calculator',
+    category: 'calc',
+    emoji: '📅',
+    name: 'Date Calculator',
+    brand: 'DateCalc',
+    brandHtml: 'Date<span>Calc</span>',
+    title: 'Date Calculator — Days Between Dates & Add or Subtract Days',
+    description:
+      'Count the days, weeks and weekdays between two dates, or add and subtract days from any date. Free, instant and works right in your browser — no signup.',
+    h1: 'Days between dates and date arithmetic, right in your browser',
+    intro:
+      'Pick a start and end date to see the exact number of days, weeks and weekdays between them, or add and subtract days from any date. Calculations use plain calendar dates — no time zones, no signup, nothing leaves your device.',
+    steps: [
+      'Pick a start date and an end date.',
+      'Read the total days, weeks and weekdays between them.',
+      'Use the second box to add or subtract days from any date.',
+    ],
+    faq: [
+      {
+        q: 'How are the days counted?',
+        a: 'The difference is the number of calendar days from the start date to the end date (the end date minus the start date). For example, March 1 to March 2 is 1 day.',
+      },
+      {
+        q: 'Are weekends counted?',
+        a: 'The total days include every day. The weekdays line counts only Monday to Friday inside the range (both dates included) and does not know about public holidays.',
+      },
+      {
+        q: 'Does it handle leap years?',
+        a: 'Yes. Dates are calculated on the real calendar, so February 29 is counted correctly in leap years.',
+      },
+      {
+        q: 'Is my data sent anywhere?',
+        a: 'No. All calculations happen in your browser with JavaScript; nothing is uploaded.',
+      },
+    ],
+    updated: '2026-12-20',
+  },
+  {
+    slug: 'bazi-ziwei',
+    category: 'culture',
+    emoji: '☯️',
+    name: 'BaZi & Zi Wei Chart',
+    brand: 'BaZi Chart',
+    brandHtml: 'BaZi<span>Chart</span>',
+    title: 'BaZi & Zi Wei Dou Shu Chart — Chinese-Language Reading',
+    description:
+      'Enter your solar or lunar birth date to calculate Four Pillars (BaZi), Five Elements, luck cycles and a Zi Wei Dou Shu chart in your browser. Chinese-language reading.',
+    h1: 'BaZi Four Pillars + Zi Wei Dou Shu chart in one place',
+    intro:
+      'Enter your birth date, time and gender to get the Four Pillars, Five Elements balance, ten luck cycles and the twelve palaces of Zi Wei Dou Shu, with a plain-Chinese reading. Everything is calculated in your browser — your birth details are never uploaded. This tool is available in Simplified Chinese only.',
+    steps: [
+      'Choose the solar or lunar calendar and enter the birth date, time and gender.',
+      'Click Start to see the Four Pillars, Five Elements, luck cycles and the Zi Wei twelve palaces.',
+      'Scroll down for the personality, career, wealth and relationship reading; everything is calculated on this page.',
+    ],
+    faq: [
+      {
+        q: 'Does the chart use true solar time?',
+        a: 'By default the chart uses Beijing time (UTC+8) without true-solar-time correction. If you were born far west of Beijing (e.g. Xinjiang, Tibet) or right at the edge of an hour period, convert to true solar time first.',
+      },
+      {
+        q: 'Can I enter a lunar birthday?',
+        a: 'Yes. Switch to Lunar, and if that year had a leap month and you were born in it, tick Leap month — the date is converted to the solar calendar first.',
+      },
+      {
+        q: 'How accurate is the result?',
+        a: 'The Four Pillars, luck cycles, palaces and main stars are calculated by the open-source lunar-javascript and iztro libraries, so the output is deterministic. The reading is simplified rule-based text for traditional culture and entertainment only — not medical, investment, legal or life advice.',
+      },
+      {
+        q: 'Is my birthday stored?',
+        a: 'No. The chart is calculated in your browser; birth details are never uploaded to a server and no account is needed.',
+      },
+    ],
+    updated: '2026-12-20',
+    locales: ['zh'],
   },
   {
     slug: 'trivia-quiz',

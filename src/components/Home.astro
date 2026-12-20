@@ -1,31 +1,25 @@
 ---
 import { t } from '../i18n/dict';
-import { tools } from '../data/tools';
 import { site, toolHref } from '../config/site';
+import { toolsForLocale, localizeTool } from '../i18n/tools/index';
 
 interface Props {
   locale: string;
 }
 const { locale } = Astro.props;
 const d = t(locale);
-const catLabel: Record<string, string> = {
-  pdf: 'PDF',
-  image: 'Image',
-  text: 'Text',
-  writing: 'Writing · AI',
-  culture: 'Culture',
-  quiz: 'Quiz',
-};
+const listed = toolsForLocale(locale).map((tool) => localizeTool(tool, locale));
+const tagline = locale === 'en' ? site.tagline : d.home.tagline;
 ---
-<h1>Free, fast tools that keep your data on your device</h1>
-<p class="lead">{site.tagline}</p>
-<div class="badge">{d.badge}</div>
+<h1>{d.home.h1}</h1>
+<p class="lead">{tagline}</p>
+<div class="badge">{d.common.badge}</div>
 
 <section id="tools" data-track-section="tool_list">
   <div class="cards">
-    {tools.map((tool) => (
+    {listed.map((tool) => (
       <a class="card" href={toolHref(tool.slug, locale)}>
-        <span class="cat">{catLabel[tool.category] ?? tool.category}</span>
+        <span class="cat">{d.cats[tool.category] ?? tool.category}</span>
         <b>{tool.emoji} {tool.name}</b>
         <small>{tool.description.slice(0, 100)}…</small>
       </a>
@@ -34,30 +28,16 @@ const catLabel: Record<string, string> = {
 </section>
 
 <section id="how" data-track-section="how">
-  <h2>What runs where (no fine print)</h2>
-  <p>
-    Most tools on this site are plain JavaScript that runs in your browser tab: PDF tools, the
-    BaZi / Zi Wei chart and the trivia quiz. Files you open are read from your disk, changed in
-    memory, and written back — there is no upload endpoint to send them to.
-  </p>
-  <p>
-    One tool is different: <strong>Speak to English</strong> uses an AI service to rewrite your text
-    into natural English. Speech recognition is handled by your browser (in Chrome, audio goes to
-    Google's speech service; in Safari, to Apple's) — your audio never reaches our server. Only the
-    recognised text is sent to the AI provider to be rewritten. The page says so before you press
-    the button — never paste passwords or card details.
-  </p>
-  <h3>What you get</h3>
+  <h2>{d.home.howTitle}</h2>
+  <p>{d.home.howP1}</p>
+  <p>{d.home.howP2}</p>
+  <h3>{d.home.youGet}</h3>
   <ul>
-    <li><strong>No signup, no account, no watermark.</strong> Open a tool and use it.</li>
-    <li><strong>Local tools work offline</strong> once the page has loaded, and do not slow down at peak hours.</li>
-    <li><strong>Big files are faster</strong>, because there is no round trip.</li>
-    <li><strong>Clear pricing if a paid extra exists</strong> (full chart reading, Pro rewrites) — free features stay free.</li>
+    <li>{d.home.youGet1}</li>
+    <li>{d.home.youGet2}</li>
+    <li>{d.home.youGet3}</li>
+    <li>{d.home.youGet4}</li>
   </ul>
-  <h3>What it cannot do</h3>
-  <p>
-    Honest limits: OCR, PDF→Word with layout fidelity, and heavy compression need real server
-    compute, so they are not here. The BaZi / Zi Wei reading is simplified rule-based text for
-    cultural interest and entertainment, not advice.
-  </p>
+  <h3>{d.home.cannot}</h3>
+  <p>{d.home.cannotP}</p>
 </section>

@@ -1,0 +1,200 @@
+{
+  "merge-pdf": {
+    "name": "Slå sammen PDF",
+    "title": "Slå sammen PDF uten å laste opp filer – gratis, ingen registrering",
+    "description": "Slå sammen PDF-filer rett i nettleseren din – ingenting blir lastet opp, ingen registrering, ingen filantallsgrenser, og det fungerer offline på Mac, Windows og mobil.",
+    "h1": "Slå sammen PDF-filer uten å laste dem opp",
+    "intro": "Slipp PDF-ene dine, angi rekkefølgen, trykk på slå sammen. Alt skjer inne på denne siden, så dokumentene dine går aldri til en server - som er hele poenget når filen er en kontrakt, en faktura eller en journal.",
+    "steps": [
+      "Slipp to eller flere PDF-filer (eller klikk for å velge dem).",
+      "Omorganiser med pilene – listerekkefølgen er siderekkefølgen.",
+      "Klikk på Slå sammen og deretter på Last ned. Filen er bygget på maskinen din."
+    ],
+    "faq": [
+      {
+        "q": "Er filene mine lastet opp noe sted?",
+        "a": "Nei. PDF-filene leses av nettleseren din og slås sammen i minnet. Det er ingen server som gjør jobben, så ingenting blir overført."
+      },
+      {
+        "q": "Er det en filstørrelse eller grense for antall?",
+        "a": "Ingen kunstig grense. Det praktiske taket er enhetens minne – noen hundre MB med PDF-filer er vanligvis greit på en moderne bærbar PC."
+      },
+      {
+        "q": "Fungerer det offline?",
+        "a": "Ja, når siden er lastet inn. Slå av Wi-Fi og det smelter fortsatt sammen."
+      }
+    ]
+  },
+  "split-pdf": {
+    "name": "Del opp PDF",
+    "title": "Del PDF i nettleseren din - Gratis, ingen opplasting",
+    "description": "Del opp en PDF i enkeltsider eller trekk ut akkurat de sidene du trenger, uten å laste opp noe. Kjører lokalt i nettleseren din, gratis, ingen registrering.",
+    "h1": "Del en PDF uten å laste den opp",
+    "intro": "To måter å klippe ut: én PDF per side (lastet ned som en zip), eller trekk ut et sideområde som 1-3, 7, 12-15 til en enkelt ny fil. Dokumentet blir værende på enheten din.",
+    "steps": [
+      "Slipp én PDF.",
+      "Velg «én fil per side» eller skriv inn et sideområde.",
+      "Klikk Del, og last ned zip-filen eller enkelt PDF-fil."
+    ],
+    "faq": [
+      {
+        "q": "Hvilket sideområdeformat kan jeg skrive?",
+        "a": "Kommaseparert, med bindestreker for områder: 1–3, 7, 12–15. Mellomrom ignoreres."
+      },
+      {
+        "q": "Vil den opprinnelige filen bli endret?",
+        "a": "Aldri. Verktøyet leser det bare og skriver nye filer."
+      },
+      {
+        "q": "Er det en sidegrense?",
+        "a": "Ingen hard grense. Svært store dokumenter (500+ sider) kan ta noen sekunder og mer minne."
+      }
+    ]
+  },
+  "jpg-to-pdf": {
+    "name": "JPG til PDF",
+    "title": "JPG til PDF-konvertering - Ingen opplasting, gratis, ingen registrering",
+    "description": "Gjør JPG- og PNG-bilder til én PDF uten å laste opp filene dine. Kjører helt i nettleseren din - gratis, uten vannmerke, ingen registrering, ingen begrensning på sider.",
+    "h1": "Konverter JPG og PNG til PDF lokalt",
+    "intro": "Skjermbilder, kvitteringer, skannede sider – legg dem inn, velg A4 eller behold originalstørrelsen, og få en ren PDF. Ingen vannmerke, ingen opplasting.",
+    "steps": [
+      "Slipp JPG- eller PNG-bildene dine.",
+      "Velg en sidestørrelse (A4 med marger, eller match bildet).",
+      "Klikk Konverter og deretter Last ned PDF-en."
+    ],
+    "faq": [
+      {
+        "q": "Legger det til et vannmerke?",
+        "a": "Nei. PDF-en inneholder kun bildene dine."
+      },
+      {
+        "q": "Kan jeg blande JPG og PNG?",
+        "a": "Ja, og de beholder rekkefølgen i listen, som blir siderekkefølgen."
+      },
+      {
+        "q": "Hva skjer med bildekvaliteten?",
+        "a": "Bildene er innebygd som de er, ikke re-komprimert av en server."
+      }
+    ]
+  },
+  "speak-to-english": {
+    "name": "Snakk til engelsk",
+    "title": "Snakk språket ditt, få naturlig engelsk e-post – gratis",
+    "description": "Snakk kinesisk, Bahasa Indonesia, vietnamesisk eller spansk og få en polert, naturlig engelsk e-post eller melding i løpet av sekunder. Gratis daglig bruk, ingen registrering.",
+    "h1": "Si det på ditt språk. Send den på naturlig engelsk.",
+    "intro": "Snakk (eller skriv) på ditt eget språk – si hvem du skriver til og hva du trenger – og få tilbake en ren, idiomatisk engelsk e-post eller chat-melding. Bygget for grenseoverskridende salg, support og hverdagsarbeid.",
+    "steps": [
+      "Velg språket du snakker, hva slags melding du trenger og en tone.",
+      "Trykk på mikrofonen og snakk (eller skriv). Korriger et hvilket som helst ord talegjenkjenningen har hørt feil.",
+      "Trykk \"Make it native English\", kopier deretter resultatet eller juster tonen og regenerer."
+    ],
+    "faq": [
+      {
+        "q": "Er stemmen min lastet opp?",
+        "a": "Ingen lyd sendes til denne siden. Tale gjøres om til tekst av nettleserens talegjenkjenning – i Chrome som bruker Googles taletjeneste, i Safari Apples – og bare den gjenkjente teksten sendes til vår AI-tjeneste for å skrives om. Chrome, Edge og Safari støtter taleinndata; i andre nettlesere bare skriv. Inkluder aldri passord eller kortdetaljer."
+      },
+      {
+        "q": "Hvilke språk kan jeg snakke?",
+        "a": "kinesisk (mandarin), Bahasa Indonesia, vietnamesisk, spansk, engelsk, japansk, koreansk og thai."
+      },
+      {
+        "q": "Hvor god er engelsken?",
+        "a": "Spørsmålet ber modellen om naturlig, idiomatisk forretningsengelsk mens du holder fakta og forespørsler intakte, uten å finne på detaljer. Les den én gang før du sender – du er ansvarlig for den endelige meldingen."
+      },
+      {
+        "q": "Er det gratis?",
+        "a": "Du får 5 gratis omskrivinger hver dag uten konto; tellingen holdes i nettleseren din. Hvis du har din egen OpenAI-kompatible API-nøkkel, kan du plugge den inn under Avanserte innstillinger."
+      }
+    ]
+  },
+  "srt-to-vtt": {
+    "name": "SRT til VTT Converter",
+    "title": "SRT til VTT Converter - Gratis, ingen opplasting, fungerer frakoblet",
+    "description": "Konverter SRT-undertekster til VTT (WebVTT) eller VTT tilbake til SRT rett i nettleseren din. Filer forblir på enheten din – gratis, ingen registrering, ingen vannmerke, ingen begrensninger.",
+    "h1": "Konverter SRT til VTT (og VTT til SRT) i nettleseren din",
+    "intro": "Lim inn en undertekstfil eller slipp en .srt / .vtt-fil, velg en retning og last ned resultatet. Tidsstempler, linjeskift og styling-tags håndteres automatisk, og ingenting lastes opp – konverteringen kjører på enheten din.",
+    "steps": [
+      "Slipp en .srt- eller .vtt-fil (eller lim inn teksten).",
+      "Velg retningen: SRT → VTT eller VTT → SRT.",
+      "Klikk Konverter, kopier deretter resultatet eller last ned filen."
+    ],
+    "faq": [
+      {
+        "q": "Hva er forskjellen mellom SRT og VTT?",
+        "a": "SRT er det eldre, enkle formatet som brukes av de fleste videospillere; VTT (WebVTT) er nettstandarden som brukes av HTML5-videospillere og strømmeplattformer. Den største visuelle forskjellen er WEBVTT-overskriften og en prikk i stedet for et komma før millisekunder."
+      },
+      {
+        "q": "Er filene mine lastet opp?",
+        "a": "Nei. Konverteringen kjører utelukkende i nettleserfanen din med JavaScript. Undertekstfilen din forlater aldri enheten."
+      },
+      {
+        "q": "Holder den timingen og linjeskiftene?",
+        "a": "Ja. Start- og sluttid for signaler holdes på millisekund, og undertekster med flere linjer forblir på separate linjer. SRT-posisjonstagger som {\\an8} fjernes fordi VTT ikke bruker dem."
+      },
+      {
+        "q": "Er det en filstørrelsesgrense?",
+        "a": "Ingen fast grense – det avhenger av nettleserens minne. En typisk 2-timers filmtekst (rundt 100 KB) konverteres umiddelbart."
+      }
+    ]
+  },
+  "date-calculator": {
+    "name": "Datokalkulator",
+    "title": "Datokalkulator — dager mellom datoer og legg til eller trekk fra dager",
+    "description": "Tell dagene, ukene og ukedagene mellom to datoer, eller legg til og trekk fra dager fra en hvilken som helst dato. Gratis, øyeblikkelig og fungerer rett i nettleseren din – ingen registrering.",
+    "h1": "Dager mellom datoer og datoaritmetikk, rett i nettleseren din",
+    "intro": "Velg en start- og sluttdato for å se nøyaktig antall dager, uker og ukedager mellom dem, eller legg til og trekk fra dager fra en hvilken som helst dato. Beregninger bruker vanlige kalenderdatoer – ingen tidssoner, ingen registrering, ingenting forlater enheten.",
+    "steps": [
+      "Velg en startdato og en sluttdato.",
+      "Les totalt antall dager, uker og ukedager mellom dem.",
+      "Bruk den andre boksen for å legge til eller trekke fra dager fra en hvilken som helst dato."
+    ],
+    "faq": [
+      {
+        "q": "Hvordan telles dagene?",
+        "a": "Forskjellen er antall kalenderdager fra startdatoen til sluttdatoen (sluttdatoen minus startdatoen). For eksempel er 1. mars til 2. mars 1 dag."
+      },
+      {
+        "q": "Er helger regnet med?",
+        "a": "Totalt antall dager inkluderer hver dag. Ukedager-linjen teller bare mandag til fredag ​​innenfor området (begge datoer inkludert) og kjenner ikke til helligdager."
+      },
+      {
+        "q": "Klarer den skuddår?",
+        "a": "Ja. Datoer er beregnet på den virkelige kalenderen, så 29. februar regnes riktig i skuddår."
+      },
+      {
+        "q": "Sendes dataene mine noe sted?",
+        "a": "Nei. Alle beregninger skjer i nettleseren din med JavaScript; ingenting er lastet opp."
+      }
+    ]
+  },
+  "trivia-quiz": {
+    "name": "World Trivia Quiz",
+    "title": "World Trivia Quiz - Gratis generell kunnskapsspill, 6 språk",
+    "description": "Test generelle kunnskaper på tvers av geografi, vitenskap, historie, kunst og sport. Tidsbestemt 10-spørsmålsrunder, umiddelbare forklaringer, 6 språk, ingen registrering.",
+    "h1": "Quick-fire trivia: 10 spørsmål, 5 emner, 6 språk",
+    "intro": "Velg et emne og løp klokken. Hvert svar kommer med en forklaring på én linje du kan huske. Spill på engelsk, 简体中文, Español, Deutsch, Français eller 日本語 – beste poengsum lagres i nettleseren din.",
+    "steps": [
+      "Velg et språk, velg deretter et emne eller spill blandet.",
+      "Svar på 10 spørsmål før 15-sekunders tidtakeren går ut - hastighet og streker legger til bonuspoeng.",
+      "Se poengsummen din, se gjennom hvert svar og del resultatet."
+    ],
+    "faq": [
+      {
+        "q": "Er det virkelig gratis?",
+        "a": "Ja — ingen konto og ingenting å installere. Spillet støttes av annonser."
+      },
+      {
+        "q": "Hvilke språk er tilgjengelige?",
+        "a": "Engelsk, forenklet kinesisk, spansk, tysk, fransk og japansk. Oversettelser ble produsert med AI-hjelp og kan fortsatt inneholde ordlyd som en morsmålstaler ville polere."
+      },
+      {
+        "q": "Hvordan beregnes poengsummen min?",
+        "a": "Hvert riktig svar gir 100 poeng pluss opptil 50 for hastighet, og en rekke på tre eller flere legger til en bonus. Din beste poengsum per emne lagres kun i nettleseren din."
+      },
+      {
+        "q": "Kan jeg spille offline?",
+        "a": "Etter at siden er lastet inn, ja — hele spørsmålsbanken er en del av siden."
+      }
+    ]
+  }
+}
