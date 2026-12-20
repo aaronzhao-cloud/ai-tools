@@ -21,7 +21,7 @@ const catLabel: Record<string, string> = {
 <p class="lead">{site.tagline}</p>
 <div class="badge">{d.badge}</div>
 
-<section id="tools">
+<section id="tools" data-track-section="tool_list">
   <div class="cards">
     {tools.map((tool) => (
       <a class="card" href={toolHref(tool.slug, locale)}>
@@ -33,7 +33,7 @@ const catLabel: Record<string, string> = {
   </div>
 </section>
 
-<section id="how">
+<section id="how" data-track-section="how">
   <h2>What runs where (no fine print)</h2>
   <p>
     Most tools on this site are plain JavaScript that runs in your browser tab: PDF tools, the

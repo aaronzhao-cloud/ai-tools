@@ -33,9 +33,16 @@ const others = tools.filter(
 <h1>{tool.h1}</h1>
 <p class="lead">{tool.intro}</p>
 
-<ToolUi locale={locale} />
+<div
+  class="workspace"
+  data-tool={tool.slug}
+  data-tool-category={tool.category}
+  data-tool-mode={tool.category === 'writing' ? 'server' : 'client'}
+>
+  <ToolUi locale={locale} />
+</div>
 
-<section id="how">
+<section id="how" data-track-section="how">
   <h2>{d.howTitle}</h2>
   <ol class="steps">
     {tool.steps.map((s) => <li>{s}</li>)}
@@ -48,7 +55,7 @@ const others = tools.filter(
   )}
 </section>
 
-<section>
+<section data-track-section="faq">
   <h2>{d.faqTitle}</h2>
   {tool.faq.map((f) => (
     <details>
@@ -59,7 +66,7 @@ const others = tools.filter(
 </section>
 
 {others.length > 0 && (
-  <section>
+  <section data-track-section="related">
     <h2>{d.otherTools}</h2>
     <div class="cards">
       {others.map((o) => (

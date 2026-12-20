@@ -30,6 +30,7 @@ export const site = {
   hubDomain: hub.domain,
   adsEnabled: false,
   adsenseClientId: '',
+  gaId: '', // GA4 衡量 ID；Cloudflare 环境变量 PUBLIC_GA_ID 优先
 };
 
 // 某个工具拆到独立域名后，把地址填这里。填了之后：
