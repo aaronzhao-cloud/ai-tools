@@ -1,0 +1,602 @@
+---
+import { revenue } from '../../config/revenue';
+const fullUrl = revenue.baziFullUrl;
+---
+<div id="bz" class="bz" data-full-url={fullUrl}>
+  <form id="bz-form" class="bz-form" novalidate autocomplete="off">
+    <div class="bz-row">
+      <div class="bz-seg" role="radiogroup" aria-label="历法">
+        <label><input type="radio" name="bz-cal" value="solar" checked /> 公历</label>
+        <label><input type="radio" name="bz-cal" value="lunar" /> 农历</label>
+      </div>
+      <div class="bz-seg" role="radiogroup" aria-label="性别">
+        <label><input type="radio" name="bz-gender" value="male" checked /> 男</label>
+        <label><input type="radio" name="bz-gender" value="female" /> 女</label>
+      </div>
+    </div>
+
+    <div class="bz-row" id="bz-solar-row">
+      <label class="opt">出生日期（公历）
+        <input type="date" id="bz-date" min="1900-01-01" max="2100-12-31" />
+      </label>
+      <label class="opt">出生时间
+        <input type="time" id="bz-time" value="12:00" />
+      </label>
+    </div>
+
+    <div class="bz-row" id="bz-lunar-row" hidden>
+      <label class="opt">农历年
+        <select id="bz-lyear" aria-label="农历年"></select>
+      </label>
+      <label class="opt">月
+        <select id="bz-lmonth" aria-label="农历月"></select>
+      </label>
+      <label class="opt">日
+        <select id="bz-lday" aria-label="农历日"></select>
+      </label>
+      <label class="opt" id="bz-leap-wrap"><input type="checkbox" id="bz-leap" disabled /> 闰月</label>
+      <label class="opt">出生时间
+        <input type="time" id="bz-ltime" value="12:00" />
+      </label>
+    </div>
+    <p id="bz-lunar-hint" class="bz-hint" hidden></p>
+
+    <div class="bz-row">
+      <button id="bz-go" class="btn" type="submit">开始排盘</button>
+      <span class="bz-hint">不填时间按 12:00（午时）算 · 按北京时间标准时排盘，未做真太阳时校正</span>
+    </div>
+    <p id="bz-err" class="error" role="alert" hidden></p>
+  </form>
+
+  <div id="bz-loading" class="bz-loading" hidden>正在排盘…</div>
+
+  <div id="bz-result" hidden>
+    <div id="bz-summary" class="bz-summary"></div>
+
+    <section class="bz-sec">
+      <h2>四柱八字</h2>
+      <div class="bz-table-wrap"><table id="bz-pillars" class="bz-table"></table></div>
+      <div id="bz-wuxing" class="bz-wuxing"></div>
+    </section>
+
+    <section class="bz-sec">
+      <h2>大运</h2>
+      <p id="bz-dayun-meta" class="bz-hint"></p>
+      <div id="bz-dayun" class="bz-dayun"></div>
+    </section>
+
+    <section class="bz-sec">
+      <h2>紫微斗数十二宫</h2>
+      <div id="bz-ziwei" class="bz-ziwei"></div>
+    </section>
+
+    <section class="bz-sec">
+      <h2>命理解读</h2>
+      <div id="bz-interp" class="bz-interp"></div>
+    </section>
+
+    <div class="bz-row bz-actions">
+      <button id="bz-copy" class="btn ghost" type="button">复制排盘结果</button>
+      <button id="bz-reset" class="btn ghost" type="button">清空重填</button>
+    </div>
+    <p class="bz-disclaimer">
+      排盘（四柱、大运、十二宫）由开源历法库 lunar-javascript 与 iztro 在你的浏览器本地计算，生日不会上传。
+      解读是简化的规则文案，属于传统文化与娱乐参考，不构成医疗、投资、法律或人生决策建议。
+    </p>
+  </div>
+</div>
+
+<style is:global>
+  #bz [hidden] { display: none !important; }
+  #bz .bz-row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 12px 0; }
+  #bz .bz-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  #bz .bz-seg label { display: inline-flex; align-items: center; gap: 5px; padding: 7px 14px; font-size: 14px; cursor: pointer; }
+  #bz .bz-seg label + label { border-left: 1px solid var(--line); }
+  #bz .bz-seg label:has(input:checked) { background: var(--accent); color: #fff; }
+  #bz .bz-seg input { accent-color: var(--accent); }
+  #bz .bz-hint { font-size: 13px; color: var(--muted); }
+  #bz .bz-loading { padding: 18px 0; color: var(--muted); font-size: 14px; }
+  #bz .bz-summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px; }
+  #bz .bz-chip { background: var(--accent-soft); color: var(--fg); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+  #bz .bz-chip b { color: var(--accent); }
+  #bz .bz-sec { margin-top: 22px; }
+  #bz .bz-sec h2 { margin: 22px 0 10px; }
+  #bz .bz-table-wrap { overflow-x: auto; }
+  #bz table.bz-table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 14px; }
+  #bz table.bz-table th, #bz table.bz-table td { border: 1px solid var(--line); padding: 7px 8px; text-align: center; vertical-align: middle; }
+  #bz table.bz-table th { background: #f6f8fa; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  #bz table.bz-table td:first-child { background: #f6f8fa; color: var(--muted); white-space: nowrap; font-size: 13px; }
+  #bz .bz-ganzhi { font-size: 22px; font-weight: 700; line-height: 1.2; }
+  #bz .bz-wx-木 { color: #2e7d32; }
+  #bz .bz-wx-火 { color: #c62828; }
+  #bz .bz-wx-土 { color: #8d6e63; }
+  #bz .bz-wx-金 { color: #b08400; }
+  #bz .bz-wx-水 { color: #1e5fa8; }
+  #bz .bz-wuxing { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+  #bz .bz-wxrow { display: grid; grid-template-columns: 26px 1fr 30px; align-items: center; gap: 8px; font-size: 13px; }
+  #bz .bz-wxbar { height: 10px; background: #f0f3f6; border-radius: 999px; overflow: hidden; }
+  #bz .bz-wxbar i { display: block; height: 100%; border-radius: 999px; }
+  #bz .bz-dayun { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; }
+  #bz .bz-dy {
+    flex: 0 0 auto; min-width: 92px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+    text-align: center; background: #fff; font-size: 12px; color: var(--muted); line-height: 1.45;
+  }
+  #bz .bz-dy b { display: block; font-size: 19px; color: var(--fg); letter-spacing: 1px; }
+  #bz .bz-dy.now { border-color: var(--accent); background: var(--accent-soft); color: var(--fg); }
+  #bz .bz-dy.now b { color: var(--accent); }
+  #bz .bz-ziwei {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, auto);
+    border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: 12px;
+  }
+  #bz .bz-pal { padding: 7px 8px; border: 1px solid var(--line); min-height: 104px; display: flex; flex-direction: column; gap: 2px; margin: -1px 0 0 -1px; }
+  #bz .bz-pal.soul { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+  #bz .bz-pal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
+  #bz .bz-pal-head b { font-size: 14px; color: var(--accent); }
+  #bz .bz-pal-head span { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  #bz .bz-body-tag { display: inline-block; background: #b8860b; color: #fff; font-size: 10px; border-radius: 4px; padding: 0 4px; margin-left: 3px; vertical-align: 1px; }
+  #bz .bz-stars { font-size: 13px; font-weight: 600; color: var(--fg); line-height: 1.5; }
+  #bz .bz-stars em { font-style: normal; font-size: 11px; color: #c62828; font-weight: 700; margin-left: 1px; }
+  #bz .bz-stars small { font-size: 11px; color: var(--muted); font-weight: 400; margin-left: 1px; }
+  #bz .bz-minor { font-size: 11px; color: var(--muted); line-height: 1.45; }
+  #bz .bz-pal-foot { margin-top: auto; font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; gap: 4px; }
+  #bz .bz-center { grid-row: 2 / 4; grid-column: 2 / 4; padding: 12px; display: flex; flex-direction: column; justify-content: center; gap: 4px; font-size: 13px; background: #fafcfb; border: 1px solid var(--line); margin: -1px 0 0 -1px; }
+  #bz .bz-center b { color: var(--accent); font-size: 15px; }
+  #bz .bz-center small { color: var(--muted); font-size: 12px; }
+  #bz .bz-interp { display: flex; flex-direction: column; gap: 10px; }
+  #bz .bz-icard { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; position: relative; }
+  #bz .bz-icard h3 { margin: 0 0 4px; font-size: 15px; }
+  #bz .bz-icard p { margin: 0; font-size: 14px; line-height: 1.7; }
+  #bz .bz-icard.locked p { filter: blur(5px); user-select: none; pointer-events: none; }
+  #bz .bz-lockcta { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.55); font-size: 13px; font-weight: 600; }
+  #bz .bz-lockcta a { color: var(--accent); }
+  #bz .bz-disclaimer { font-size: 12.5px; color: var(--muted); margin-top: 14px; }
+  @media (max-width: 560px) {
+    #bz .bz-ziwei { font-size: 11px; }
+    #bz .bz-pal { padding: 5px 5px; min-height: 92px; }
+    #bz .bz-stars { font-size: 12px; }
+    #bz .bz-minor { display: none; }
+    #bz .bz-pal-foot { font-size: 10px; }
+    #bz .bz-center { padding: 8px; font-size: 12px; }
+  }
+</style>
+
+<script>
+  const el = (id: string) => document.getElementById(id) as any;
+  const root = el('bz');
+  const form = el('bz-form') as HTMLFormElement;
+  const solarRow = el('bz-solar-row');
+  const lunarRow = el('bz-lunar-row');
+  const dateEl = el('bz-date') as HTMLInputElement;
+  const timeEl = el('bz-time') as HTMLInputElement;
+  const lyear = el('bz-lyear') as HTMLSelectElement;
+  const lmonth = el('bz-lmonth') as HTMLSelectElement;
+  const lday = el('bz-lday') as HTMLSelectElement;
+  const leapEl = el('bz-leap') as HTMLInputElement;
+  const leapWrap = el('bz-leap-wrap');
+  const ltimeEl = el('bz-ltime') as HTMLInputElement;
+  const lunarHint = el('bz-lunar-hint');
+  const goBtn = el('bz-go') as HTMLButtonElement;
+  const errEl = el('bz-err');
+  const loadingEl = el('bz-loading');
+  const resultEl = el('bz-result');
+  const summaryEl = el('bz-summary');
+  const pillarsEl = el('bz-pillars');
+  const wuxingEl = el('bz-wuxing');
+  const dayunMeta = el('bz-dayun-meta');
+  const dayunEl = el('bz-dayun');
+  const ziweiEl = el('bz-ziwei');
+  const interpEl = el('bz-interp');
+  const copyBtn = el('bz-copy') as HTMLButtonElement;
+  const resetBtn = el('bz-reset') as HTMLButtonElement;
+  const fullUrl = (root.dataset.fullUrl || '').trim();
+
+  // ---- lazy load the heavy calendar / astrology libraries only when needed ----
+  let lib: any = null;
+  async function getLib(): Promise<any> {
+    if (!lib) lib = await import('../../lib/bazi');
+    return lib;
+  }
+
+  function h(tag: string, cls?: string, text?: string): HTMLElement {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  const LUNAR_MONTHS = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '腊月'];
+  function lunarDayName(d: number): string {
+    const digits = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+    if (d <= 10) return '初' + digits[d];
+    if (d < 20) return '十' + digits[d - 10];
+    if (d === 20) return '二十';
+    if (d < 30) return '廿' + digits[d - 20];
+    return '三十';
+  }
+
+  for (let y = 1900; y <= 2100; y++) {
+    const o = document.createElement('option');
+    o.value = String(y);
+    o.textContent = y + '年';
+    lyear.appendChild(o);
+  }
+  lyear.value = '1990';
+  LUNAR_MONTHS.forEach((name, i) => {
+    const o = document.createElement('option');
+    o.value = String(i + 1);
+    o.textContent = name;
+    lmonth.appendChild(o);
+  });
+  lmonth.value = '5';
+
+  function fillDays(maxDay: number) {
+    const prev = Number(lday.value) || 1;
+    lday.innerHTML = '';
+    for (let d = 1; d <= maxDay; d++) {
+      const o = document.createElement('option');
+      o.value = String(d);
+      o.textContent = lunarDayName(d);
+      lday.appendChild(o);
+    }
+    lday.value = String(Math.min(prev, maxDay));
+  }
+
+  async function refreshLunarMeta() {
+    const L = await getLib();
+    const y = Number(lyear.value);
+    const m = Number(lmonth.value);
+    const leapMonth = L.lunarLeapMonth(y);
+    if (leapMonth === m) {
+      leapEl.disabled = false;
+      leapWrap.title = '';
+      leapWrap.lastChild!.textContent = ` 闰${LUNAR_MONTHS[m - 1]}`;
+      lunarHint.textContent = `${y} 年有闰${LUNAR_MONTHS[m - 1]}，如果生日在闰月请勾选「闰月」。`;
+    } else {
+      leapEl.disabled = true;
+      leapEl.checked = false;
+      leapWrap.lastChild!.textContent = ' 闰月';
+      lunarHint.textContent = leapMonth
+        ? `${y} 年的闰月是闰${LUNAR_MONTHS[leapMonth - 1]}。`
+        : `${y} 年没有闰月。`;
+    }
+    const days = L.lunarMonthDays(y, m, leapEl.checked && !leapEl.disabled) || 30;
+    fillDays(days);
+  }
+
+  function calendarValue(): 'solar' | 'lunar' {
+    const c = form.querySelector('input[name="bz-cal"]:checked') as HTMLInputElement | null;
+    return c && c.value === 'lunar' ? 'lunar' : 'solar';
+  }
+  form.querySelectorAll('input[name="bz-cal"]').forEach((r) =>
+    r.addEventListener('change', () => {
+      const isLunar = calendarValue() === 'lunar';
+      solarRow.hidden = isLunar;
+      lunarRow.hidden = !isLunar;
+      lunarHint.hidden = !isLunar;
+      if (isLunar) refreshLunarMeta();
+    })
+  );
+  lyear.addEventListener('change', refreshLunarMeta);
+  lmonth.addEventListener('change', refreshLunarMeta);
+  leapEl.addEventListener('change', refreshLunarMeta);
+
+  const ERRORS: Record<string, string> = {
+    bad_year: '年份需在 1900–2100 之间。',
+    bad_month: '月份不对，请检查。',
+    bad_day: '这一天不存在（注意公历大小月，或农历该月只有 29 天）。',
+    bad_time: '出生时间格式不对，请重新选择。',
+    bad_gender: '请选择性别。',
+    bad_calendar: '请选择公历或农历。',
+    leap_month_not_exist: '这一年没有闰月，请取消勾选「闰月」。',
+    not_leap_month: '这一年闰的不是所选月份，请取消勾选「闰月」。',
+    invalid_date: '请先填写完整的出生日期。',
+  };
+  function showError(msg: string) {
+    errEl.textContent = msg;
+    errEl.hidden = !msg;
+  }
+  function parseTime(v: string): { hour: number; minute: number } {
+    const m = /^(\d{1,2}):(\d{2})$/.exec((v || '').trim());
+    if (!m) return { hour: 12, minute: 0 };
+    return { hour: Number(m[1]), minute: Number(m[2]) };
+  }
+
+  let last: { chart: any; sections: any[] } | null = null;
+
+  function renderSummary(chart: any) {
+    const r = chart.resolved;
+    const zw = chart.ziwei;
+    summaryEl.innerHTML = '';
+    const chips: [string, string][] = [
+      ['公历', r.solarText],
+      ['农历', r.lunarText],
+      ['时辰', `${r.hourZhi}时（${r.timeRange}）`],
+      ['日主', `${chart.dayMaster.gan}${chart.dayMaster.element}·${chart.dayMaster.yinYang}`],
+      ['强弱', chart.strength.level],
+      ['大运', `${chart.yunStart.years}年${chart.yunStart.months}个月后起运`],
+    ];
+    if (zw) {
+      chips.push(['生肖', zw.zodiac], ['命宫', zw.soulBranch + '宫'], ['身宫', zw.bodyBranch + '宫'], ['五行局', zw.fiveElementsClass]);
+    }
+    for (const [k, v] of chips) {
+      const c = h('span', 'bz-chip');
+      c.appendChild(h('b', undefined, k + ' '));
+      c.appendChild(document.createTextNode(v));
+      summaryEl.appendChild(c);
+    }
+  }
+
+  const ganColor = (wx: string) => `bz-ganzhi bz-wx-${wx}`;
+  function renderPillars(chart: any) {
+    pillarsEl.innerHTML = '';
+    const ps = chart.pillars;
+    const thead = document.createElement('thead');
+    const hr = document.createElement('tr');
+    hr.appendChild(h('th', undefined, ''));
+    for (const p of ps) hr.appendChild(h('th', undefined, p.label));
+    thead.appendChild(hr);
+    pillarsEl.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    const addRow = (label: string, cell: (p: any) => Node | string, cls?: string) => {
+      const tr = document.createElement('tr');
+      tr.appendChild(h('td', undefined, label));
+      for (const p of ps) {
+        const td = document.createElement('td');
+        if (cls) td.className = cls;
+        const v = cell(p);
+        if (typeof v === 'string') td.textContent = v;
+        else td.appendChild(v);
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    };
+    addRow('十神', (p) => (p.shiShenGan === '日主' ? '日主' : p.shiShenGan));
+    addRow(
+      '天干',
+      (p) => {
+        const s = h('span', ganColor(p.ganWuxing), p.gan);
+        return s;
+      }
+    );
+    addRow('地支', (p) => h('span', ganColor(p.zhiWuxing), p.zhi));
+    addRow('藏干', (p) => p.hideGan.join(' '));
+    addRow('副星', (p) => p.hideShiShen.join(' '));
+    addRow('纳音', (p) => p.naYin);
+    addRow('十二长生', (p) => p.diShi);
+    addRow('空亡', (p) => p.xunKong);
+    pillarsEl.appendChild(tbody);
+  }
+
+  const WX_COLORS: Record<string, string> = { 木: '#2e7d32', 火: '#c62828', 土: '#8d6e63', 金: '#b08400', 水: '#1e5fa8' };
+  function renderWuxing(chart: any) {
+    wuxingEl.innerHTML = '';
+    const counts = chart.wuxingCount;
+    const max = Math.max(1, ...Object.values(counts).map(Number));
+    for (const k of ['木', '火', '土', '金', '水']) {
+      const n = Number(counts[k] || 0);
+      const row = h('div', 'bz-wxrow');
+      row.appendChild(h('span', `bz-wx-${k}`, k));
+      const bar = h('div', 'bz-wxbar');
+      const fill = h('i');
+      fill.style.width = `${Math.round((n / max) * 100)}%`;
+      fill.style.background = WX_COLORS[k];
+      bar.appendChild(fill);
+      row.appendChild(bar);
+      row.appendChild(h('span', undefined, `${n} 个`));
+      wuxingEl.appendChild(row);
+    }
+  }
+
+  const nowYear = new Date().getFullYear();
+  function renderDayun(chart: any) {
+    const y = chart.yunStart;
+    dayunMeta.textContent = `起运：出生后约 ${y.years} 年 ${y.months} 个月 ${y.days} 天，公历 ${y.solarDate} 起运。每步大运 10 年，高亮的是当前（${nowYear} 年）所在大运。`;
+    dayunEl.innerHTML = '';
+    for (const d of chart.daYun) {
+      const isNow = nowYear >= d.startYear && nowYear <= d.endYear;
+      const card = h('div', 'bz-dy' + (isNow ? ' now' : ''));
+      card.appendChild(h('b', undefined, d.ganZhi));
+      card.appendChild(h('div', undefined, `${d.startAge}–${d.endAge} 岁`));
+      card.appendChild(h('div', undefined, `${d.startYear}–${d.endYear}`));
+      card.appendChild(h('div', undefined, d.ganShiShen || '—'));
+      dayunEl.appendChild(card);
+    }
+  }
+
+  const BRANCH_POS: Record<string, [number, number]> = {
+    巳: [1, 1], 午: [1, 2], 未: [1, 3], 申: [1, 4],
+    辰: [2, 1], 酉: [2, 4],
+    卯: [3, 1], 戌: [3, 4],
+    寅: [4, 1], 丑: [4, 2], 子: [4, 3], 亥: [4, 4],
+  };
+
+  function renderZiwei(chart: any) {
+    ziweiEl.innerHTML = '';
+    const zw = chart.ziwei;
+    if (!zw) {
+      ziweiEl.style.display = 'block';
+      ziweiEl.appendChild(h('p', 'bz-hint', `紫微盘未能排出：${chart.ziweiError || '未知原因'}。八字部分不受影响。`));
+      return;
+    }
+    ziweiEl.style.display = '';
+    for (const p of zw.palaces) {
+      const pos = BRANCH_POS[p.branch];
+      if (!pos) continue;
+      const cell = h('div', 'bz-pal' + (p.name === '命宫' ? ' soul' : ''));
+      cell.style.gridRow = String(pos[0]);
+      cell.style.gridColumn = String(pos[1]);
+
+      const head = h('div', 'bz-pal-head');
+      const name = h('b', undefined, p.name);
+      head.appendChild(name);
+      if (p.isBodyPalace) head.appendChild(h('span', 'bz-body-tag', '身'));
+      head.appendChild(h('span', undefined, p.stem + p.branch));
+      cell.appendChild(head);
+
+      const stars = h('div', 'bz-stars');
+      if (p.majorStars.length === 0) {
+        stars.textContent = '空宫';
+        stars.style.color = 'var(--muted)';
+        stars.style.fontWeight = '400';
+      } else {
+        for (const s of p.majorStars) {
+          const span = document.createElement('span');
+          span.textContent = s.name;
+          if (s.brightness) span.appendChild(h('small', undefined, s.brightness));
+          if (s.mutagen) span.appendChild(h('em', undefined, '化' + s.mutagen));
+          stars.appendChild(span);
+          stars.appendChild(document.createTextNode(' '));
+        }
+      }
+      cell.appendChild(stars);
+
+      const others = [...p.minorStars, ...p.adjectiveStars.slice(0, 3)];
+      if (others.length) cell.appendChild(h('div', 'bz-minor', others.slice(0, 6).join(' ')));
+
+      const foot = h('div', 'bz-pal-foot');
+      foot.appendChild(h('span', undefined, p.decadal ? `大限 ${p.decadal.range[0]}–${p.decadal.range[1]}岁` : ''));
+      foot.appendChild(h('span', undefined, p.changsheng12 || ''));
+      cell.appendChild(foot);
+      ziweiEl.appendChild(cell);
+    }
+    const center = h('div', 'bz-center');
+    center.appendChild(h('b', undefined, `命宫在${zw.soulBranch} · 身宫在${zw.bodyBranch}`));
+    center.appendChild(h('div', undefined, `五行局：${zw.fiveElementsClass}`));
+    center.appendChild(h('div', undefined, `命主：${zw.soulStar}　身主：${zw.bodyStar}`));
+    center.appendChild(h('div', undefined, `生肖：${zw.zodiac}　星座：${zw.sign}`));
+    center.appendChild(h('small', undefined, `${chart.resolved.solarYmd} ${chart.resolved.hourZhi}时（${chart.resolved.timeRange}）`));
+    ziweiEl.appendChild(center);
+  }
+
+  const FREE_SECTIONS = 4;
+  function renderInterp(sections: any[]) {
+    interpEl.innerHTML = '';
+    sections.forEach((s, i) => {
+      const card = h('div', 'bz-icard');
+      card.appendChild(h('h3', undefined, s.title));
+      card.appendChild(h('p', undefined, s.text));
+      if (fullUrl && i >= FREE_SECTIONS) {
+        card.classList.add('locked');
+        card.setAttribute('data-key', s.key);
+        const cta = h('div', 'bz-lockcta');
+        const a = document.createElement('a');
+        a.href = fullUrl;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = '解锁完整解读 →';
+        cta.appendChild(a);
+        card.appendChild(cta);
+      }
+      interpEl.appendChild(card);
+    });
+  }
+
+  function buildCopyText(chart: any, sections: any[]): string {
+    const lines: string[] = [];
+    lines.push('【八字四柱】');
+    lines.push(chart.pillars.map((p: any) => `${p.label} ${p.gan}${p.zhi}（${p.shiShenGan}）`).join('  '));
+    lines.push(`公历：${chart.resolved.solarText}　农历：${chart.resolved.lunarText}（${chart.resolved.hourZhi}时）`);
+    lines.push(`日主：${chart.dayMaster.gan}${chart.dayMaster.element}（${chart.dayMaster.yinYang}）　强弱：${chart.strength.level}（生扶占 ${Math.round(chart.strength.ratio * 100)}%）`);
+    lines.push(`五行：${Object.entries(chart.wuxingCount).map(([k, v]) => `${k}${v}`).join(' ')}`);
+    lines.push(`大运：${chart.daYun.slice(0, 6).map((d: any) => `${d.startAge}-${d.endAge}岁 ${d.ganZhi}`).join('；')}…（${chart.yunStart.years}年${chart.yunStart.months}个月后起运）`);
+    if (chart.ziwei) {
+      const zw = chart.ziwei;
+      lines.push('【紫微斗数】');
+      lines.push(`命宫在${zw.soulBranch}，身宫在${zw.bodyBranch}，${zw.fiveElementsClass}，命主${zw.soulStar}，身主${zw.bodyStar}`);
+      for (const p of zw.palaces) {
+        const st = p.majorStars.map((s: any) => s.name + (s.brightness ? `(${s.brightness})` : '') + (s.mutagen ? `化${s.mutagen}` : '')).join('、') || '空宫';
+        lines.push(`${p.name}（${p.stem}${p.branch}）：${st}`);
+      }
+    }
+    lines.push('【解读】');
+    sections.forEach((s, i) => {
+      if (fullUrl && i >= FREE_SECTIONS) return;
+      lines.push(`· ${s.title}：${s.text}`);
+    });
+    lines.push('—— 传统文化娱乐参考，不构成任何建议');
+    return lines.join('\n');
+  }
+
+  async function doSubmit(e: Event) {
+    e.preventDefault();
+    showError('');
+    const cal = calendarValue();
+    const g = form.querySelector('input[name="bz-gender"]:checked') as HTMLInputElement | null;
+    const gender = g && g.value === 'female' ? 'female' : 'male';
+    let raw: any;
+    if (cal === 'solar') {
+      const dv = (dateEl.value || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dv)) {
+        showError('请先选出生日期。');
+        dateEl.focus();
+        return;
+      }
+      const [year, month, day] = dv.split('-').map(Number);
+      raw = { calendar: 'solar', gender, year, month, day, ...parseTime(timeEl.value), isLeapMonth: false };
+    } else {
+      raw = {
+        calendar: 'lunar',
+        gender,
+        year: Number(lyear.value),
+        month: Number(lmonth.value),
+        day: Number(lday.value),
+        isLeapMonth: leapEl.checked && !leapEl.disabled,
+        ...parseTime(ltimeEl.value),
+      };
+    }
+    loadingEl.hidden = false;
+    goBtn.disabled = true;
+    try {
+      const L = await getLib();
+      const v = L.validateBirthInput(raw);
+      if (!v.ok) {
+        showError(ERRORS[v.code] || '请检查输入。');
+        return;
+      }
+      // 让 loading 文案先渲染出来
+      await new Promise((r) => setTimeout(r, 15));
+      const chart = L.computeChart(v.value);
+      const sections = L.interpretChart(chart, nowYear);
+      last = { chart, sections };
+      renderSummary(chart);
+      renderPillars(chart);
+      renderWuxing(chart);
+      renderDayun(chart);
+      renderZiwei(chart);
+      renderInterp(sections);
+      resultEl.hidden = false;
+    } catch (err) {
+      console.error(err);
+      showError('排盘出了点问题，请检查日期是否有效后重试。');
+    } finally {
+      loadingEl.hidden = true;
+      goBtn.disabled = false;
+    }
+  }
+  form.addEventListener('submit', doSubmit);
+
+  resetBtn.addEventListener('click', () => {
+    last = null;
+    resultEl.hidden = true;
+    showError('');
+    dateEl.value = '';
+    dateEl.focus();
+    resultEl.scrollIntoView({ block: 'nearest' });
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    if (!last) return;
+    const text = buildCopyText(last.chart, last.sections);
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      /* fallback below */
+    }
+    copyBtn.textContent = ok ? '已复制 ✓' : '复制失败，请手动选择';
+    setTimeout(() => (copyBtn.textContent = '复制排盘结果'), 1600);
+  });
+
+</script>

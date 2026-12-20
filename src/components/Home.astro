@@ -8,8 +8,16 @@ interface Props {
 }
 const { locale } = Astro.props;
 const d = t(locale);
+const catLabel: Record<string, string> = {
+  pdf: 'PDF',
+  image: 'Image',
+  text: 'Text',
+  writing: 'Writing · AI',
+  culture: 'Culture',
+  quiz: 'Quiz',
+};
 ---
-<h1>Free tools that never upload your files</h1>
+<h1>Free, fast tools that keep your data on your device</h1>
 <p class="lead">{site.tagline}</p>
 <div class="badge">{d.badge}</div>
 
@@ -17,6 +25,7 @@ const d = t(locale);
   <div class="cards">
     {tools.map((tool) => (
       <a class="card" href={toolHref(tool.slug, locale)}>
+        <span class="cat">{catLabel[tool.category] ?? tool.category}</span>
         <b>{tool.emoji} {tool.name}</b>
         <small>{tool.description.slice(0, 100)}…</small>
       </a>
@@ -25,27 +34,30 @@ const d = t(locale);
 </section>
 
 <section id="how">
-  <h2>Why "no upload" actually matters</h2>
+  <h2>What runs where (no fine print)</h2>
   <p>
-    Every mainstream PDF site works the same way: your file goes up to their server, gets processed,
-    and comes back down. For a holiday photo that is fine. For a signed contract, a payslip, an ID
-    scan or a patient record, it means a copy of that document now lives on someone else's computer.
+    Most tools on this site are plain JavaScript that runs in your browser tab: PDF tools, the
+    BaZi / Zi Wei chart and the trivia quiz. Files you open are read from your disk, changed in
+    memory, and written back — there is no upload endpoint to send them to.
   </p>
   <p>
-    These tools do the work inside the browser tab. There is no upload endpoint, no queue, no
-    account, and no retention policy to read — the file is read from your disk, changed in memory,
-    and written back to your disk.
+    One tool is different: <strong>Speak to English</strong> uses an AI service to rewrite your text
+    into natural English. Speech recognition is handled by your browser (in Chrome, audio goes to
+    Google's speech service; in Safari, to Apple's) — your audio never reaches our server. Only the
+    recognised text is sent to the AI provider to be rewritten. The page says so before you press
+    the button — never paste passwords or card details.
   </p>
   <h3>What you get</h3>
   <ul>
-    <li><strong>No uploads.</strong> Nothing leaves the device. You can watch the network tab.</li>
-    <li><strong>No signup, no watermark, no file-count cap.</strong> Nothing to upsell.</li>
-    <li><strong>Works offline</strong> once the page has loaded, and it does not slow down at peak hours.</li>
+    <li><strong>No signup, no account, no watermark.</strong> Open a tool and use it.</li>
+    <li><strong>Local tools work offline</strong> once the page has loaded, and do not slow down at peak hours.</li>
     <li><strong>Big files are faster</strong>, because there is no round trip.</li>
+    <li><strong>Clear pricing if a paid extra exists</strong> (full chart reading, Pro rewrites) — free features stay free.</li>
   </ul>
   <h3>What it cannot do</h3>
   <p>
-    Honest limits: OCR, PDF→Word with layout fidelity, and heavy compression all need real server
-    compute, so they are not here. This site sticks to what a browser can do well.
+    Honest limits: OCR, PDF→Word with layout fidelity, and heavy compression need real server
+    compute, so they are not here. The BaZi / Zi Wei reading is simplified rule-based text for
+    cultural interest and entertainment, not advice.
   </p>
 </section>

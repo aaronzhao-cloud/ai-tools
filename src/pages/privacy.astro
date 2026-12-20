@@ -1,24 +1,40 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../config/site';
-import { t } from '../i18n/dict';
-const d = t('en');
 ---
-<BaseLayout title="Privacy — NoUpload" description="What this site does and does not do with your files: nothing is uploaded, nothing is stored." canonical={`${site.domain}/privacy/`}>
+<BaseLayout title="Privacy — NoUpload" description="What this site does and does not do with your files and text: local tools never upload, AI rewriting sends only text." canonical={`${site.domain}/privacy/`}>
   <h1>Privacy</h1>
-  <p class="lead">{d.privacyBody}</p>
+  <p class="lead">Most tools here run entirely in your browser. The one AI tool only sends text — never audio — to an AI service.</p>
+
+  <h2>Local tools (PDF, images, BaZi / Zi Wei chart, trivia)</h2>
+  <p>
+    Files and form inputs you use in these tools are read and processed by JavaScript in your
+    browser tab. They are never sent over the network. There is no upload endpoint to send them to.
+    Your best trivia scores and quiz progress are stored in your browser's localStorage only.
+  </p>
+
+  <h2>Speak to English (AI rewriting)</h2>
+  <p>
+    Voice input is converted to text by your browser's speech-recognition feature (in Chrome the
+    audio goes to Google's speech service, in Safari to Apple's); the audio is never sent to us. The
+    recognised text, the optional context you type, and your selected options are sent to an AI API
+    provider solely to produce the English rewrite for you. We do not store that
+    text on our servers. If you choose to use your own API key, it is stored in your browser's
+    localStorage and sent only to the API endpoint you configure. Don't paste passwords, card
+    numbers or other secrets.
+  </p>
 
   <h2>What is collected</h2>
   <p>
-    No account, no file storage, no document metadata. Standard server logs from the host (IP,
-    user agent, requested URL) exist for abuse prevention, as on any website.
+    No account and no file storage. Standard server logs from the host (IP address, user agent,
+    requested URL) exist for abuse prevention, as on any website. If analytics is enabled, page
+    views are counted without any file or text content.
   </p>
 
-  <h2>Advertising and analytics</h2>
+  <h2>Advertising</h2>
   <p>
-    If ads are enabled on this site, the ad network may set cookies in your browser. Ad slots are
-    kept outside the tool area and never receive file contents. No analytics script reads your
-    documents — it could not, since they never leave the page.
+    If ads are enabled on this site, the ad network (Google AdSense) may set cookies in your
+    browser. Ad slots are kept outside the tool area and never receive file contents or your text.
   </p>
 
   <h2>Contact</h2>

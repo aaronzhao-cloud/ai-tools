@@ -5,7 +5,7 @@ export type Locale = (typeof locales)[number];
 export const dict = {
   en: {
     navTools: 'All tools',
-    badge: '100% in-browser · files never uploaded',
+    badge: 'No signup · no accounts · most tools run 100% in your browser',
     pickFiles: 'Choose files',
     dropHere: 'Drop files here, or click to choose',
     reorderHint: 'Use ↑ ↓ to change the order.',
@@ -36,7 +36,7 @@ export const dict = {
     termsTitle: 'Terms',
     termsBody:
       'The tools are provided as-is, free of charge, without warranty. Keep a copy of your original files — no software is bug-free.',
-    footerNote: 'Runs offline. No signup. No uploads.',
+    footerNote: 'No signup. Most tools run right in your browser.',
   },
 } satisfies Record<string, Record<string, string>>;
 

@@ -8,7 +8,7 @@ const hub = {
   name: 'NoUpload',
   brandHtml: 'No<span>Upload</span>',
   domain: 'https://noupload.pages.dev',
-  tagline: 'Free PDF and image tools that run inside your browser. Your files never get uploaded.',
+  tagline: 'Free, fast tools for documents, writing, culture and trivia — no signup, no clutter.',
 };
 
 const rawSlug = (process.env.SITE ?? '').trim();

@@ -1,0 +1,623 @@
+---
+import { revenue } from '../../config/revenue';
+const proUrl = revenue.quizProUrl;
+---
+<div id="tq" class="tq" data-pro-url={proUrl}>
+  <div class="tq-top">
+    <label class="opt" for="tq-lang">Language / 语言</label>
+    <select id="tq-lang" aria-label="Language">
+      <option value="en">English</option>
+      <option value="zh">简体中文</option>
+      <option value="es">Español</option>
+      <option value="de">Deutsch</option>
+      <option value="fr">Français</option>
+      <option value="ja">日本語</option>
+    </select>
+  </div>
+
+  <section id="tq-start" class="tq-start">
+    <h2 id="tq-pick">Pick a topic</h2>
+    <div id="tq-topics" class="tq-topics"></div>
+    <p id="tq-kbd" class="tq-hint"></p>
+  </section>
+
+  <section id="tq-play" hidden>
+    <div class="tq-status">
+      <span id="tq-progress"></span>
+      <span id="tq-streak" class="tq-streak" hidden></span>
+      <span id="tq-score" class="tq-score"></span>
+    </div>
+    <div class="tq-timeline">
+      <div class="tq-timer" aria-hidden="true"><i id="tq-timerbar"></i></div>
+      <span id="tq-seconds" class="tq-seconds" aria-label="seconds left"></span>
+    </div>
+    <h3 id="tq-q" class="tq-q"></h3>
+    <div id="tq-opts" class="tq-opts" role="group"></div>
+    <div id="tq-feedback" class="tq-feedback" hidden>
+      <p id="tq-verdict" class="tq-verdict"></p>
+      <p id="tq-exp" class="tq-exp"></p>
+      <div class="tq-row">
+        <button id="tq-next" class="btn" type="button">Next</button>
+        <span id="tq-points" class="tq-points"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="tq-result" hidden>
+    <div class="tq-result-head">
+      <div id="tq-ring" class="tq-ring"><div><b id="tq-final-score">0</b><small id="tq-max-score">/ 0</small></div></div>
+      <div class="tq-result-text">
+        <p id="tq-yours" class="tq-eyebrow"></p>
+        <h2 id="tq-grade" class="tq-grade"></h2>
+        <p id="tq-grade-desc" class="tq-grade-desc"></p>
+        <p id="tq-correct-count" class="tq-hint"></p>
+        <p id="tq-newbest" class="tq-newbest" hidden></p>
+      </div>
+    </div>
+    <div class="tq-row">
+      <button id="tq-again" class="btn" type="button">Play again</button>
+      <button id="tq-change" class="btn ghost" type="button">Change topic</button>
+      <button id="tq-copy" class="btn ghost" type="button">Copy result</button>
+    </div>
+    <p id="tq-pro-line" class="tq-pro" hidden></p>
+    <h3 id="tq-review-h" class="tq-review-h">Review answers</h3>
+    <ol id="tq-review" class="tq-review"></ol>
+  </section>
+</div>
+
+<style is:global>
+  #tq [hidden] { display: none !important; }
+  #tq .tq-top { display: flex; align-items: center; gap: 8px; margin: 6px 0 4px; font-size: 14px; }
+  #tq .tq-hint { font-size: 13px; color: var(--muted); }
+  #tq .tq-start h2 { margin-top: 12px; }
+  #tq .tq-topics { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin: 12px 0 6px; }
+  #tq .tq-topic {
+    text-align: left; font: inherit; cursor: pointer; background: #fff; color: var(--fg);
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 14px 12px;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  }
+  #tq .tq-topic:hover { border-color: var(--accent); background: var(--accent-soft); }
+  #tq .tq-topic:active { transform: scale(0.985); }
+  #tq .tq-topic b { display: block; font-size: 15px; margin: 2px 0 2px; }
+  #tq .tq-topic .tq-emoji { font-size: 22px; line-height: 1; display: block; }
+  #tq .tq-topic small { display: block; color: var(--muted); font-size: 12px; }
+  #tq .tq-topic.mixed { border-color: var(--accent); }
+  #tq .tq-status { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); margin: 10px 0 6px; }
+  #tq .tq-score { margin-left: auto; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  #tq .tq-streak { background: #fff3e0; color: #b45309; border-radius: 999px; padding: 1px 9px; font-weight: 600; font-size: 12px; }
+  #tq .tq-timeline { display: flex; align-items: center; gap: 8px; }
+  #tq .tq-timer { flex: 1; height: 8px; border-radius: 999px; background: #edf1f5; overflow: hidden; }
+  #tq .tq-timer i { display: block; height: 100%; width: 100%; background: var(--accent); border-radius: 999px; }
+  #tq .tq-timer i.low { background: #c0392b; }
+  #tq .tq-seconds { width: 26px; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #tq .tq-q { font-size: 19px; line-height: 1.45; margin: 16px 0 12px; }
+  #tq .tq-opts { display: flex; flex-direction: column; gap: 8px; }
+  #tq .tq-opt {
+    display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; font: inherit; font-size: 15px;
+    cursor: pointer; background: #fff; color: var(--fg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 11px 12px; line-height: 1.45; transition: border-color 0.12s, background 0.12s;
+  }
+  #tq .tq-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  #tq .tq-opt:disabled { cursor: default; }
+  #tq .tq-key {
+    flex: 0 0 auto; width: 22px; height: 22px; border-radius: 6px; background: #eef2f6; color: var(--muted);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; margin-top: 1px;
+  }
+  #tq .tq-opt.ok { border-color: #2e7d32; background: #e9f5ea; }
+  #tq .tq-opt.ok .tq-key { background: #2e7d32; color: #fff; }
+  #tq .tq-opt.bad { border-color: #c0392b; background: #fdeceb; }
+  #tq .tq-opt.bad .tq-key { background: #c0392b; color: #fff; }
+  #tq .tq-feedback { margin-top: 12px; border-radius: 10px; padding: 12px 14px; background: #f6f8fa; }
+  #tq .tq-verdict { margin: 0 0 4px; font-weight: 700; font-size: 15px; }
+  #tq .tq-verdict.ok { color: #2e7d32; }
+  #tq .tq-verdict.bad { color: #a3241b; }
+  #tq .tq-exp { margin: 0 0 10px; font-size: 14px; color: var(--fg); line-height: 1.6; }
+  #tq .tq-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  #tq .tq-points { font-size: 13px; font-weight: 700; color: var(--accent); }
+  #tq .tq-result-head { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin: 18px 0 14px; }
+  #tq .tq-ring {
+    width: 120px; height: 120px; border-radius: 50%; flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+    background: conic-gradient(var(--accent) 0deg, #e2e8ee 0deg);
+  }
+  #tq .tq-ring > div { width: 92px; height: 92px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #tq .tq-ring b { font-size: 26px; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
+  #tq .tq-ring small { font-size: 12px; color: var(--muted); }
+  #tq .tq-result-text { flex: 1; min-width: 200px; }
+  #tq .tq-eyebrow { margin: 0; font-size: 13px; color: var(--muted); }
+  #tq .tq-grade { margin: 2px 0 4px; font-size: 24px; }
+  #tq .tq-grade-desc { margin: 0 0 4px; font-size: 14px; color: var(--fg); }
+  #tq .tq-newbest { margin: 4px 0 0; font-size: 14px; font-weight: 700; color: #b45309; }
+  #tq .tq-pro { font-size: 13px; margin: 10px 0 0; }
+  #tq .tq-review-h { margin: 26px 0 8px; }
+  #tq .tq-review { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  #tq .tq-review li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  #tq .tq-review li.ok { border-left: 3px solid #2e7d32; }
+  #tq .tq-review li.bad { border-left: 3px solid #c0392b; }
+  #tq .tq-rq { font-weight: 600; margin-bottom: 3px; }
+  #tq .tq-ra { font-size: 13px; color: var(--muted); }
+  #tq .tq-ra b { color: var(--fg); }
+  #tq .tq-re { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  @media (max-width: 480px) {
+    #tq .tq-q { font-size: 17px; }
+    #tq .tq-ring { width: 100px; height: 100px; }
+    #tq .tq-ring > div { width: 78px; height: 78px; }
+    #tq .tq-ring b { font-size: 22px; }
+  }
+</style>
+
+<script>
+  import {
+    buildRound, buildReview, buildShareText, scoreAnswer, gradeFor, maxScoreFor,
+    normalizeBest, updateBest, formatSeconds, isValidLang, clamp,
+    TIME_PER_QUESTION, ROUND_SIZE_TOPIC, TOPICS,
+    type Lang, type Topic, type RoundQuestion, type BestScores,
+  } from '../../lib/trivia';
+  import { QUESTIONS } from '../../data/trivia-questions';
+
+  const $ = (id: string) => document.getElementById(id) as any;
+  const root = $('tq');
+  const langSel: HTMLSelectElement = $('tq-lang');
+  const startSec: HTMLElement = $('tq-start');
+  const pickTitle: HTMLElement = $('tq-pick');
+  const topicsEl: HTMLElement = $('tq-topics');
+  const kbdEl: HTMLElement = $('tq-kbd');
+  const playSec: HTMLElement = $('tq-play');
+  const progressEl: HTMLElement = $('tq-progress');
+  const streakEl: HTMLElement = $('tq-streak');
+  const scoreEl: HTMLElement = $('tq-score');
+  const timerBar: HTMLElement = $('tq-timerbar');
+  const secondsEl: HTMLElement = $('tq-seconds');
+  const qEl: HTMLElement = $('tq-q');
+  const optsEl: HTMLElement = $('tq-opts');
+  const feedbackEl: HTMLElement = $('tq-feedback');
+  const verdictEl: HTMLElement = $('tq-verdict');
+  const expEl: HTMLElement = $('tq-exp');
+  const pointsEl: HTMLElement = $('tq-points');
+  const nextBtn: HTMLButtonElement = $('tq-next');
+  const resultSec: HTMLElement = $('tq-result');
+  const ringEl: HTMLElement = $('tq-ring');
+  const finalScoreEl: HTMLElement = $('tq-final-score');
+  const maxScoreEl: HTMLElement = $('tq-max-score');
+  const yoursEl: HTMLElement = $('tq-yours');
+  const gradeEl: HTMLElement = $('tq-grade');
+  const gradeDescEl: HTMLElement = $('tq-grade-desc');
+  const correctCountEl: HTMLElement = $('tq-correct-count');
+  const newBestEl: HTMLElement = $('tq-newbest');
+  const againBtn: HTMLButtonElement = $('tq-again');
+  const changeBtn: HTMLButtonElement = $('tq-change');
+  const copyBtn: HTMLButtonElement = $('tq-copy');
+  const reviewH: HTMLElement = $('tq-review-h');
+  const reviewEl: HTMLElement = $('tq-review');
+  const proLine: HTMLElement = $('tq-pro-line');
+  const proUrl = (root.dataset.proUrl || '').trim();
+
+  const K_LANG = 'tq.lang.v1';
+  const K_BEST = 'tq.best.v1';
+
+  // ---- UI text in 6 languages ----
+  const UI: Record<Lang, Record<string, string>> = {
+    en: {
+      pick: 'Pick a topic', mixed: 'Mixed challenge', mixedSub: '10 questions · all topics', nQuestions: '{n} questions',
+      best: 'Best {n}', noBest: 'No best yet', qOf: 'Question {i} / {n}', score: 'Score {n}', streak: '🔥 {n} in a row',
+      correct: 'Correct!', wrong: 'Not quite', timeUp: 'Time’s up!', answerWas: 'Answer: {a}', points: '+{n} pts',
+      next: 'Next', seeResults: 'See results', yourScore: 'You scored', correctCount: '{c} / {n} correct',
+      newBest: 'New personal best 🎉', copy: 'Copy result', copied: 'Copied ✓', again: 'Play again', change: 'Change topic',
+      review: 'Review answers', keyboard: 'Tip: press A–D or 1–4 to answer, Enter for next',
+      reviewYour: 'Your answer: {a}', skipped: 'Skipped',
+      gLegend: 'Trivia Legend', gLegendD: 'Almost perfect — you know your stuff.',
+      gExpert: 'Quiz Expert', gExpertD: 'Strong round — keep the streak going.',
+      gGood: 'Solid Player', gGoodD: 'Good instincts — a little more trivia and you’ll be at the top.',
+      gRookie: 'Curious Rookie', gRookieD: 'Everyone starts somewhere — every answer teaches you something.',
+      tGeography: 'Geography', tScience: 'Science', tHistory: 'History', tArts: 'Arts', tSports: 'Sports',
+    },
+    zh: {
+      pick: '选个类别开始', mixed: '混合挑战', mixedSub: '10 题 · 覆盖全部类别', nQuestions: '{n} 题',
+      best: '最高分 {n}', noBest: '暂无记录', qOf: '第 {i} / {n} 题', score: '得分 {n}', streak: '🔥 连对 {n} 题',
+      correct: '答对了！', wrong: '差一点', timeUp: '时间到！', answerWas: '正确答案：{a}', points: '+{n} 分',
+      next: '下一题', seeResults: '看结果', yourScore: '你的得分', correctCount: '答对 {c} / {n} 题',
+      newBest: '刷新个人最佳 🎉', copy: '复制成绩', copied: '已复制 ✓', again: '再来一局', change: '换类别',
+      review: '答案回顾', keyboard: '小技巧：按 A–D 或 1–4 选择，回车进入下一题',
+      reviewYour: '你的选择：{a}', skipped: '未作答',
+      gLegend: '知识大神', gLegendD: '几乎全对，知识面真的顶。',
+      gExpert: '知识达人', gExpertD: '成绩不错，继续保持手感。',
+      gGood: '稳扎稳打', gGoodD: '感觉不错，多刷几局就上去了。',
+      gRookie: '好奇新手', gRookieD: '谁都是从零开始，每答一题都在涨知识。',
+      tGeography: '地理', tScience: '科学', tHistory: '历史', tArts: '艺术', tSports: '体育',
+    },
+    es: {
+      pick: 'Elige un tema', mixed: 'Reto mixto', mixedSub: '10 preguntas · todos los temas', nQuestions: '{n} preguntas',
+      best: 'Mejor: {n}', noBest: 'Sin récord aún', qOf: 'Pregunta {i} / {n}', score: 'Puntos {n}', streak: '🔥 {n} seguidas',
+      correct: '¡Correcto!', wrong: 'Casi', timeUp: '¡Se acabó el tiempo!', answerWas: 'Respuesta: {a}', points: '+{n} pts',
+      next: 'Siguiente', seeResults: 'Ver resultados', yourScore: 'Tu puntuación', correctCount: '{c} / {n} correctas',
+      newBest: '¡Nuevo récord personal! 🎉', copy: 'Copiar resultado', copied: 'Copiado ✓', again: 'Jugar otra vez', change: 'Cambiar de tema',
+      review: 'Revisar respuestas', keyboard: 'Consejo: pulsa A–D o 1–4 para responder, Enter para seguir',
+      reviewYour: 'Tu respuesta: {a}', skipped: 'Sin responder',
+      gLegend: 'Leyenda del trivial', gLegendD: 'Casi perfecto: dominas el tema.',
+      gExpert: 'Experto en trivial', gExpertD: 'Gran ronda: sigue así.',
+      gGood: 'Buen jugador', gGoodD: 'Buen instinto: un poco más y llegas arriba.',
+      gRookie: 'Novato curioso', gRookieD: 'Todos empezamos en algún sitio: cada respuesta enseña algo.',
+      tGeography: 'Geografía', tScience: 'Ciencia', tHistory: 'Historia', tArts: 'Arte', tSports: 'Deportes',
+    },
+    de: {
+      pick: 'Wähle ein Thema', mixed: 'Gemischte Runde', mixedSub: '10 Fragen · alle Themen', nQuestions: '{n} Fragen',
+      best: 'Bestwert {n}', noBest: 'Noch kein Rekord', qOf: 'Frage {i} / {n}', score: 'Punkte {n}', streak: '🔥 {n} in Folge',
+      correct: 'Richtig!', wrong: 'Leider falsch', timeUp: 'Zeit um!', answerWas: 'Antwort: {a}', points: '+{n} Pkt.',
+      next: 'Weiter', seeResults: 'Ergebnis ansehen', yourScore: 'Dein Ergebnis', correctCount: '{c} / {n} richtig',
+      newBest: 'Neuer persönlicher Rekord 🎉', copy: 'Ergebnis kopieren', copied: 'Kopiert ✓', again: 'Nochmal spielen', change: 'Thema wechseln',
+      review: 'Antworten prüfen', keyboard: 'Tipp: A–D oder 1–4 zum Antworten, Enter für weiter',
+      reviewYour: 'Deine Antwort: {a}', skipped: 'Nicht beantwortet',
+      gLegend: 'Trivia-Legende', gLegendD: 'Fast perfekt – du kennst dich aus.',
+      gExpert: 'Quiz-Profi', gExpertD: 'Starke Runde – bleib dran.',
+      gGood: 'Solider Spieler', gGoodD: 'Gutes Gespür – mit etwas Übung geht es nach oben.',
+      gRookie: 'Neugieriger Neuling', gRookieD: 'Alle fangen mal an – jede Antwort lehrt dich etwas.',
+      tGeography: 'Geografie', tScience: 'Wissenschaft', tHistory: 'Geschichte', tArts: 'Kunst', tSports: 'Sport',
+    },
+    fr: {
+      pick: 'Choisis un thème', mixed: 'Défi mixte', mixedSub: '10 questions · tous les thèmes', nQuestions: '{n} questions',
+      best: 'Record : {n}', noBest: 'Pas encore de record', qOf: 'Question {i} / {n}', score: 'Score {n}', streak: '🔥 {n} d’affilée',
+      correct: 'Bravo !', wrong: 'Presque !', timeUp: 'Temps écoulé !', answerWas: 'Réponse : {a}', points: '+{n} pts',
+      next: 'Suivant', seeResults: 'Voir le résultat', yourScore: 'Ton score', correctCount: '{c} / {n} bonnes réponses',
+      newBest: 'Nouveau record personnel 🎉', copy: 'Copier le résultat', copied: 'Copié ✓', again: 'Rejouer', change: 'Changer de thème',
+      review: 'Revoir les réponses', keyboard: 'Astuce : A–D ou 1–4 pour répondre, Entrée pour continuer',
+      reviewYour: 'Ta réponse : {a}', skipped: 'Sans réponse',
+      gLegend: 'Légende du quiz', gLegendD: 'Presque parfait : tu maîtrises ton sujet.',
+      gExpert: 'Expert du quiz', gExpertD: 'Belle manche : continue comme ça.',
+      gGood: 'Bon joueur', gGoodD: 'Bon instinct : encore un peu et tu grimpes.',
+      gRookie: 'Débutant curieux', gRookieD: 'On commence tous quelque part : chaque réponse t’apprend quelque chose.',
+      tGeography: 'Géographie', tScience: 'Sciences', tHistory: 'Histoire', tArts: 'Arts', tSports: 'Sport',
+    },
+    ja: {
+      pick: 'ジャンルを選ぼう', mixed: 'ミックス挑戦', mixedSub: '10問・全ジャンル', nQuestions: '{n}問',
+      best: 'ベスト {n}', noBest: '記録なし', qOf: '第{i}問 / {n}', score: 'スコア {n}', streak: '🔥 {n}連続正解',
+      correct: '正解！', wrong: '残念！', timeUp: '時間切れ！', answerWas: '正解：{a}', points: '+{n}点',
+      next: '次へ', seeResults: '結果を見る', yourScore: 'あなたのスコア', correctCount: '{n}問中{c}問正解',
+      newBest: '自己ベスト更新 🎉', copy: '結果をコピー', copied: 'コピーしました ✓', again: 'もう一回', change: 'ジャンル変更',
+      review: '解答を見直す', keyboard: 'ヒント：A〜Dか1〜4で回答、Enterで次へ',
+      reviewYour: 'あなたの回答：{a}', skipped: '未回答',
+      gLegend: 'クイズの達人', gLegendD: 'ほぼ完璧、知識がすごい！',
+      gExpert: 'クイズ上級者', gExpertD: '好成績、その調子！',
+      gGood: '安定した実力', gGoodD: 'センス十分、あと少しでトップへ。',
+      gRookie: '好奇心いっぱいの初心者', gRookieD: 'みんな最初は初心者。答えるたびに知識が増えます。',
+      tGeography: '地理', tScience: '科学', tHistory: '歴史', tArts: '芸術', tSports: 'スポーツ',
+    },
+  };
+
+  const TOPIC_META: Record<Topic | 'mixed', { emoji: string; key: string }> = {
+    mixed: { emoji: '🎲', key: 'mixed' },
+    geography: { emoji: '🌍', key: 'tGeography' },
+    science: { emoji: '🔬', key: 'tScience' },
+    history: { emoji: '🏛️', key: 'tHistory' },
+    arts: { emoji: '🎨', key: 'tArts' },
+    sports: { emoji: '⚽', key: 'tSports' },
+  };
+
+  let lang: Lang = 'en';
+  (function initLang() {
+    const nav = (navigator.language || 'en').toLowerCase();
+    const prefix = nav.split('-')[0];
+    try {
+      const saved = localStorage.getItem(K_LANG);
+      if (isValidLang(saved)) lang = saved;
+      else if (isValidLang(prefix)) lang = prefix;
+    } catch {
+      /* ignore */
+    }
+    if (isValidLang(prefix)) langSel.value = lang;
+  })();
+
+  function t(key: string, vars?: Record<string, string | number>): string {
+    let s = (UI[lang] && UI[lang][key]) || UI.en[key] || key;
+    if (vars) for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(String(vars[k]));
+    return s;
+  }
+  function topicTitle(topic: Topic | 'mixed'): string {
+    return t(TOPIC_META[topic].key);
+  }
+
+  function readBest(): BestScores {
+    try {
+      const raw = localStorage.getItem(K_BEST);
+      return normalizeBest(raw ? JSON.parse(raw) : null);
+    } catch {
+      return {};
+    }
+  }
+  function writeBest(best: BestScores) {
+    try {
+      localStorage.setItem(K_BEST, JSON.stringify(best));
+    } catch {
+      /* ignore */
+    }
+  }
+
+  function applyStatic() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+    pickTitle.textContent = t('pick');
+    kbdEl.textContent = t('keyboard');
+    nextBtn.textContent = t('next');
+    againBtn.textContent = t('again');
+    changeBtn.textContent = t('change');
+    copyBtn.textContent = t('copy');
+    reviewH.textContent = t('review');
+    yoursEl.textContent = t('yourScore');
+  }
+
+  function renderTopics() {
+    const best = readBest();
+    topicsEl.innerHTML = '';
+    const order: (Topic | 'mixed')[] = ['mixed', ...TOPICS];
+    for (const topic of order) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tq-topic' + (topic === 'mixed' ? ' mixed' : '');
+      btn.dataset.topic = topic;
+      const emoji = document.createElement('span');
+      emoji.className = 'tq-emoji';
+      emoji.textContent = TOPIC_META[topic].emoji;
+      const b = document.createElement('b');
+      b.textContent = topicTitle(topic);
+      const s1 = document.createElement('small');
+      s1.textContent = topic === 'mixed' ? t('mixedSub') : t('nQuestions', { n: ROUND_SIZE_TOPIC });
+      const s2 = document.createElement('small');
+      s2.textContent = best[topic] !== undefined ? t('best', { n: best[topic]! }) : t('noBest');
+      btn.append(emoji, b, s1, s2);
+      btn.addEventListener('click', () => startRound(topic));
+      topicsEl.appendChild(btn);
+    }
+    if (proUrl) {
+      proLine.hidden = false;
+      proLine.innerHTML = '';
+      const a = document.createElement('a');
+      a.href = proUrl;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = lang === 'zh' ? '升级 Pro：去广告 & 更多题库 →' : 'Go Pro: ad-free & more questions →';
+      proLine.appendChild(a);
+    }
+  }
+
+  // ---- round state ----
+  let topic: Topic | 'mixed' = 'mixed';
+  let questions: RoundQuestion[] = [];
+  let index = 0;
+  let answers: (number | null)[] = [];
+  let score = 0;
+  let streak = 0;
+  let answered = false;
+  let deadline = 0;
+  let timerId: number | null = null;
+  const KEYS = ['A', 'B', 'C', 'D'];
+
+  function stopTimer() {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+  function showSection(which: 'start' | 'play' | 'result') {
+    startSec.hidden = which !== 'start';
+    playSec.hidden = which !== 'play';
+    resultSec.hidden = which !== 'result';
+  }
+
+  function startRound(nextTopic: Topic | 'mixed') {
+    stopTimer();
+    topic = nextTopic;
+    questions = buildRound(QUESTIONS, topic, lang);
+    index = 0;
+    answers = [];
+    score = 0;
+    streak = 0;
+    showSection('play');
+    renderQuestion();
+  }
+
+  function tick() {
+    const left = (deadline - performance.now()) / 1000;
+    const pct = clamp(left / TIME_PER_QUESTION, 0, 1) * 100;
+    timerBar.style.width = pct + '%';
+    timerBar.classList.toggle('low', left <= 5);
+    secondsEl.textContent = formatSeconds(left);
+    if (left <= 0) {
+      stopTimer();
+      resolveAnswer(null);
+    }
+  }
+
+  function renderQuestion() {
+    const q = questions[index];
+    answered = false;
+    feedbackEl.hidden = true;
+    progressEl.textContent = t('qOf', { i: index + 1, n: questions.length });
+    scoreEl.textContent = t('score', { n: score });
+    if (streak >= 2) {
+      streakEl.hidden = false;
+      streakEl.textContent = t('streak', { n: streak });
+    } else {
+      streakEl.hidden = true;
+    }
+    qEl.textContent = q.q;
+    optsEl.innerHTML = '';
+    q.options.forEach((text, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tq-opt';
+      btn.dataset.index = String(i);
+      const key = document.createElement('span');
+      key.className = 'tq-key';
+      key.textContent = KEYS[i];
+      const span = document.createElement('span');
+      span.textContent = text;
+      btn.append(key, span);
+      btn.addEventListener('click', () => resolveAnswer(i));
+      optsEl.appendChild(btn);
+    });
+    deadline = performance.now() + TIME_PER_QUESTION * 1000;
+    timerBar.style.width = '100%';
+    timerBar.classList.remove('low');
+    secondsEl.textContent = String(TIME_PER_QUESTION);
+    stopTimer();
+    timerId = window.setInterval(tick, 100);
+  }
+
+  function resolveAnswer(chosen: number | null) {
+    if (answered) return;
+    answered = true;
+    stopTimer();
+    const q = questions[index];
+    const correct = chosen === q.answer;
+    const secondsLeft = Math.max(0, (deadline - performance.now()) / 1000);
+    const res = scoreAnswer({ correct, secondsLeft, streakBefore: streak });
+    score += res.total;
+    streak = res.nextStreak;
+    answers.push(chosen);
+
+    optsEl.querySelectorAll<HTMLButtonElement>('.tq-opt').forEach((btn, i) => {
+      btn.disabled = true;
+      if (i === q.answer) btn.classList.add('ok');
+      else if (i === chosen) btn.classList.add('bad');
+    });
+
+    verdictEl.className = 'tq-verdict ' + (correct ? 'ok' : 'bad');
+    verdictEl.textContent = correct ? t('correct') : chosen === null ? t('timeUp') : t('wrong');
+    expEl.textContent = (correct ? '' : t('answerWas', { a: q.options[q.answer] }) + ' ') + q.e;
+    pointsEl.textContent = correct ? t('points', { n: res.total }) : '';
+    nextBtn.textContent = index + 1 >= questions.length ? t('seeResults') : t('next');
+    scoreEl.textContent = t('score', { n: score });
+    if (streak >= 2) {
+      streakEl.hidden = false;
+      streakEl.textContent = t('streak', { n: streak });
+    }
+    feedbackEl.hidden = false;
+    timerBar.style.width = '0%';
+    secondsEl.textContent = '0';
+    nextBtn.focus();
+  }
+
+  function goNext() {
+    if (!answered) return;
+    if (index + 1 >= questions.length) {
+      finishRound();
+      return;
+    }
+    index++;
+    renderQuestion();
+  }
+
+  let lastShare = '';
+  function finishRound() {
+    stopTimer();
+    const total = questions.length;
+    const maxScore = maxScoreFor(total);
+    const correctCount = questions.reduce((n, q, i) => n + (answers[i] === q.answer ? 1 : 0), 0);
+    const grade = gradeFor(score, maxScore);
+    const titleKey: Record<string, [string, string]> = {
+      legend: ['gLegend', 'gLegendD'],
+      expert: ['gExpert', 'gExpertD'],
+      good: ['gGood', 'gGoodD'],
+      rookie: ['gRookie', 'gRookieD'],
+    };
+    const [tk, dk] = titleKey[grade];
+    finalScoreEl.textContent = String(score);
+    maxScoreEl.textContent = '/ ' + maxScore;
+    const deg = Math.round(clamp(maxScore > 0 ? score / maxScore : 0, 0, 1) * 360);
+    ringEl.style.background = `conic-gradient(var(--accent) ${deg}deg, #e2e8ee ${deg}deg)`;
+    gradeEl.textContent = t(tk);
+    gradeDescEl.textContent = t(dk);
+    correctCountEl.textContent = t('correctCount', { c: correctCount, n: total });
+
+    const best = readBest();
+    const u = updateBest(best, topic, score);
+    newBestEl.hidden = !u.isNew;
+    if (u.isNew) {
+      newBestEl.textContent = t('newBest');
+      writeBest(u.best);
+    }
+
+    reviewEl.innerHTML = '';
+    const items = buildReview(questions, answers);
+    items.forEach((it) => {
+      const li = document.createElement('li');
+      li.className = it.ok ? 'ok' : 'bad';
+      const rq = document.createElement('div');
+      rq.className = 'tq-rq';
+      rq.textContent = (it.ok ? '✅ ' : '❌ ') + it.q;
+      const ra = document.createElement('div');
+      ra.className = 'tq-ra';
+      if (it.ok) {
+        ra.textContent = it.chosen || '';
+      } else {
+        ra.textContent = (it.chosen === null ? t('skipped') : t('reviewYour', { a: it.chosen })) + ' · ' + t('answerWas', { a: it.correct });
+      }
+      const re = document.createElement('div');
+      re.className = 'tq-re';
+      re.textContent = it.e;
+      li.append(rq, ra, re);
+      reviewEl.appendChild(li);
+    });
+
+    lastShare = buildShareText(topicTitle(topic), score, maxScore, correctCount, total) + '\n' + location.href;
+    showSection('result');
+    resultSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  nextBtn.addEventListener('click', goNext);
+  againBtn.addEventListener('click', () => startRound(topic));
+  changeBtn.addEventListener('click', () => {
+    stopTimer();
+    applyStatic();
+    renderTopics();
+    showSection('start');
+    startSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(lastShare);
+      ok = true;
+    } catch {
+      /* ignore */
+    }
+    copyBtn.textContent = ok ? t('copied') : t('copy');
+    setTimeout(() => (copyBtn.textContent = t('copy')), 1600);
+  });
+
+  langSel.addEventListener('change', () => {
+    if (isValidLang(langSel.value)) lang = langSel.value;
+    try {
+      localStorage.setItem(K_LANG, lang);
+    } catch {
+      /* ignore */
+    }
+    stopTimer();
+    applyStatic();
+    renderTopics();
+    showSection('start');
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (playSec.hidden || resultSec.hidden === false) return;
+    const tag = (e.target as HTMLElement | null)?.tagName || '';
+    if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!answered) {
+      const k = e.key.toLowerCase();
+      let i = -1;
+      if (k >= 'a' && k <= 'd') i = k.charCodeAt(0) - 97;
+      else if (k >= '1' && k <= '4') i = k.charCodeAt(0) - 49;
+      if (i >= 0 && i < (questions[index]?.options.length ?? 0)) {
+        e.preventDefault();
+        resolveAnswer(i);
+      }
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      goNext();
+    }
+  });
+
+  // ---- init ----
+  applyStatic();
+  renderTopics();
+  showSection('start');
+</script>

@@ -5,6 +5,9 @@ import { isSingleSite, toolDomains, toolHref } from '../config/site';
 import MergePdf from './tools/MergePdf.astro';
 import SplitPdf from './tools/SplitPdf.astro';
 import ImagesToPdf from './tools/ImagesToPdf.astro';
+import SpeakToEnglish from './tools/SpeakToEnglish.astro';
+import BaziZiwei from './tools/BaziZiwei.astro';
+import TriviaQuiz from './tools/TriviaQuiz.astro';
 
 interface Props {
   tool: Tool;
@@ -17,6 +20,9 @@ const registry: Record<string, any> = {
   'merge-pdf': MergePdf,
   'split-pdf': SplitPdf,
   'jpg-to-pdf': ImagesToPdf,
+  'speak-to-english': SpeakToEnglish,
+  'bazi-ziwei': BaziZiwei,
+  'trivia-quiz': TriviaQuiz,
 };
 const ToolUi = registry[tool.slug];
 // 目录站：互链所有兄弟工具；单工具站：只链已经拆出去的独立域名
@@ -34,10 +40,12 @@ const others = tools.filter(
   <ol class="steps">
     {tool.steps.map((s) => <li>{s}</li>)}
   </ol>
-  <p style="color:var(--muted);font-size:14px">
-    All processing happens in your browser tab with JavaScript. Press ⌘D / Ctrl+D to keep the tool
-    available offline — once loaded it works without a network connection.
-  </p>
+  {tool.category !== 'writing' && (
+    <p style="color:var(--muted);font-size:14px">
+      All processing happens in your browser tab with JavaScript. Press ⌘D / Ctrl+D to keep the tool
+      available offline — once loaded it works without a network connection.
+    </p>
+  )}
 </section>
 
 <section>

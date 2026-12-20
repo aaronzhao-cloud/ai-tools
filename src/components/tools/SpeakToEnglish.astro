@@ -1,0 +1,755 @@
+---
+import { revenue } from '../../config/revenue';
+import { LANGUAGES } from '../../lib/rewrite';
+
+const proUrl = revenue.englishProUrl;
+const kinds = [
+  { id: 'email', en: 'Email', zh: '邮件' },
+  { id: 'reply', en: 'Reply to a message', zh: '回复消息' },
+  { id: 'follow_up', en: 'Follow-up', zh: '跟进催促' },
+  { id: 'chat', en: 'Chat message', zh: '聊天消息' },
+  { id: 'sales', en: 'Sales outreach', zh: '销售开发信' },
+];
+const tones = [
+  { id: 'professional', en: 'Professional', zh: '专业正式' },
+  { id: 'friendly', en: 'Friendly', zh: '亲切友好' },
+  { id: 'concise', en: 'Concise', zh: '简洁' },
+  { id: 'confident', en: 'Confident', zh: '自信果断' },
+];
+---
+<div id="ste" class="ste" data-pro-url={proUrl}>
+  <div class="ste-row">
+    <label class="opt" for="ste-lang">I speak · 我说
+      <select id="ste-lang">
+        {LANGUAGES.map((l) => <option value={l.code}>{l.label}</option>)}
+      </select>
+    </label>
+    <label class="opt" for="ste-kind">Message type · 写什么
+      <select id="ste-kind">
+        {kinds.map((k) => <option value={k.id} data-en={k.en} data-zh={k.zh}>{k.en}</option>)}
+      </select>
+    </label>
+    <label class="opt" for="ste-tone">Tone · 语气
+      <select id="ste-tone">
+        {tones.map((k) => <option value={k.id} data-en={k.en} data-zh={k.zh}>{k.en}</option>)}
+      </select>
+    </label>
+  </div>
+
+  <div class="ste-box">
+    <textarea id="ste-text" rows="6" maxlength="4000" aria-label="Your message in your language"
+      placeholder="Tap the mic and say what you want to say — or type it here in your language."></textarea>
+    <div class="ste-bar">
+      <button id="ste-mic" class="ste-mic" type="button" aria-pressed="false">
+        <span class="ste-dot" aria-hidden="true"></span>
+        <span id="ste-mic-label">Tap to speak</span>
+      </button>
+      <span id="ste-count" class="ste-count">0 / 4000</span>
+      <button id="ste-clear" class="iconbtn" type="button">Clear</button>
+    </div>
+    <p id="ste-mic-hint" class="ste-hint" hidden></p>
+    <details class="ste-more">
+      <summary>More (optional) · 补充（可选）</summary>
+      <div class="ste-ctx">
+        <label class="opt" for="ste-context">Who are you writing to? · 写给谁 / 背景</label>
+        <input id="ste-context" type="text" maxlength="300" placeholder="e.g. a customer in Jakarta asking for a quote — or my manager" />
+      </div>
+    </details>
+  </div>
+
+  <div class="ste-row ste-actions">
+    <button id="ste-go" class="btn" type="button">Make it native English ✨</button>
+    <span id="ste-quota" class="ste-quota"></span>
+  </div>
+  <p id="ste-err" class="error" role="alert" hidden></p>
+
+  <p class="ste-note">
+    Your voice is handled by your browser's speech recognition and is never sent to this site. The text
+    above is sent to an AI service to be rewritten — don't include passwords or card details.
+  </p>
+
+  <div id="ste-out-wrap" class="ste-out" hidden>
+    <div class="ste-out-head">
+      <h3 id="ste-out-title">Your English</h3>
+      <span id="ste-busy" class="ste-busy" hidden>Writing…</span>
+    </div>
+    <textarea id="ste-out" rows="8" spellcheck="false" aria-label="English result"></textarea>
+    <div class="ste-row">
+      <button id="ste-copy" class="btn" type="button">Copy</button>
+      <button id="ste-again" class="btn ghost" type="button">Rewrite again</button>
+    </div>
+  </div>
+
+  <div id="ste-quota-out" class="ste-pro" hidden>
+    <p id="ste-quota-out-text"></p>
+    <p id="ste-pro-line" hidden>
+      <a id="ste-pro-link" class="btn" target="_blank" rel="noopener">Go Pro — unlimited rewrites</a>
+    </p>
+  </div>
+
+  <details class="ste-settings" id="ste-settings">
+    <summary>Advanced: use your own API key · 用自己的 API Key（不限次数）</summary>
+    <div class="ste-settings-body">
+      <div class="ste-field">
+        <label class="opt" for="ste-base">API Base URL</label>
+        <input id="ste-base" type="text" placeholder="https://api.openai.com/v1" autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="ste-field">
+        <label class="opt" for="ste-model">Model</label>
+        <input id="ste-model" type="text" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="ste-field">
+        <label class="opt" for="ste-key">API Key</label>
+        <input id="ste-key" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="ste-row">
+        <button id="ste-save-key" class="btn ghost" type="button">Save key</button>
+        <button id="ste-del-key" class="iconbtn" type="button">Remove key</button>
+        <span id="ste-key-status" class="ste-key-status"></span>
+      </div>
+      <p class="ste-hint">
+        Your key is stored only in this browser and sent only to the endpoint above — it never touches our
+        server. With your own key, free daily limits don't apply. Needs an OpenAI-compatible provider that
+        allows browser (CORS) requests, e.g. OpenAI, OpenRouter, DeepSeek, DashScope compatible mode.
+      </p>
+    </div>
+  </details>
+
+  <div id="ste-history-wrap" class="ste-history-wrap" hidden>
+    <h3>Recent · 最近</h3>
+    <ul id="ste-history" class="ste-history"></ul>
+  </div>
+</div>
+
+<style is:global>
+  #ste [hidden] { display: none !important; }
+  #ste .ste-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 14px 0; }
+  #ste .ste-box { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin: 8px 0 4px; }
+  #ste textarea {
+    width: 100%; font: inherit; font-size: 15px; line-height: 1.55; border: 0; outline: none;
+    resize: vertical; background: transparent; color: var(--fg); padding: 0; display: block;
+  }
+  #ste .ste-bar { display: flex; align-items: center; gap: 10px; margin-top: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+  #ste .ste-count { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #ste .ste-mic {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600;
+    border: 1px solid var(--accent); color: var(--accent); background: #fff; border-radius: 999px; padding: 7px 14px;
+  }
+  #ste .ste-mic:disabled { opacity: 0.5; cursor: not-allowed; }
+  #ste .ste-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  #ste .ste-mic.rec { background: #fdeceb; border-color: #c0392b; color: #a3241b; }
+  #ste .ste-mic.rec .ste-dot { background: #c0392b; animation: ste-pulse 1.1s infinite; }
+  @keyframes ste-pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.5; } }
+  @media (prefers-reduced-motion: reduce) { #ste .ste-mic.rec .ste-dot { animation: none; } }
+  #ste .ste-hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+  #ste .ste-more { border: 0; padding: 8px 0 0; }
+  #ste .ste-more summary { font-size: 13px; font-weight: 500; color: var(--muted); }
+  #ste .ste-ctx { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  #ste .ste-ctx input { width: 100%; }
+  #ste .ste-actions { margin-top: 12px; }
+  #ste .ste-quota { font-size: 13px; color: var(--muted); }
+  #ste .ste-note { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
+  #ste .ste-out { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 18px 0 8px; background: var(--accent-soft); }
+  #ste .ste-out textarea { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-height: 150px; border: 1px solid var(--line); }
+  #ste .ste-out-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  #ste .ste-out-head h3 { margin: 0 0 8px; }
+  #ste .ste-busy { font-size: 13px; color: var(--accent); }
+  #ste .ste-pro { border: 1px solid #f0d58c; background: #fff9e8; border-radius: var(--radius); padding: 14px 16px; margin: 12px 0; font-size: 14px; }
+  #ste .ste-pro p { margin: 0 0 8px; }
+  #ste .ste-pro p:last-child { margin-bottom: 0; }
+  #ste .ste-settings { border-top: 1px solid var(--line); margin-top: 18px; padding: 12px 0; }
+  #ste .ste-settings summary { font-size: 14px; font-weight: 600; cursor: pointer; }
+  #ste .ste-settings-body { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  #ste .ste-field { display: flex; flex-direction: column; gap: 4px; }
+  #ste .ste-field input { width: 100%; }
+  #ste .ste-key-status { font-size: 13px; color: var(--accent); font-weight: 600; }
+  #ste .ste-history-wrap { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 4px; }
+  #ste .ste-history { list-style: none; padding: 0; margin: 0; }
+  #ste .ste-history li { margin-bottom: 8px; }
+  #ste .ste-hist-item {
+    display: block; width: 100%; text-align: left; font: inherit; font-size: 14px; cursor: pointer;
+    border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 9px 12px; color: var(--fg);
+  }
+  #ste .ste-hist-item:hover { border-color: var(--accent); }
+  #ste .ste-hist-item small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+
+<script>
+  import {
+    buildMessages,
+    chatCompletionsUrl,
+    cleanOutput,
+    describeUpstreamError,
+    extractAssistantText,
+    LANGUAGES,
+    MAX_INPUT_CHARS,
+    DAILY_FREE_LIMIT,
+    dayKey,
+    normalizeBaseUrl,
+    normalizeHistory,
+    normalizeQuota,
+    consumeFree,
+    remainingFree,
+    pushHistory,
+  } from '../../lib/rewrite';
+  import type { HistoryItem, RewriteRequest, MessageKind, Tone } from '../../lib/rewrite';
+
+  const $ = (id: string) => document.getElementById(id) as any;
+  const root = $('ste');
+  const langSel: HTMLSelectElement = $('ste-lang');
+  const kindSel: HTMLSelectElement = $('ste-kind');
+  const toneSel: HTMLSelectElement = $('ste-tone');
+  const textEl: HTMLTextAreaElement = $('ste-text');
+  const ctxEl: HTMLInputElement = $('ste-context');
+  const countEl: HTMLElement = $('ste-count');
+  const clearBtn: HTMLButtonElement = $('ste-clear');
+  const micBtn: HTMLButtonElement = $('ste-mic');
+  const micLabel: HTMLElement = $('ste-mic-label');
+  const micHint: HTMLElement = $('ste-mic-hint');
+  const goBtn: HTMLButtonElement = $('ste-go');
+  const quotaEl: HTMLElement = $('ste-quota');
+  const errEl: HTMLElement = $('ste-err');
+  const outWrap: HTMLElement = $('ste-out-wrap');
+  const outEl: HTMLTextAreaElement = $('ste-out');
+  const outTitle: HTMLElement = $('ste-out-title');
+  const busyEl: HTMLElement = $('ste-busy');
+  const copyBtn: HTMLButtonElement = $('ste-copy');
+  const againBtn: HTMLButtonElement = $('ste-again');
+  const quotaOut: HTMLElement = $('ste-quota-out');
+  const quotaOutText: HTMLElement = $('ste-quota-out-text');
+  const proLine: HTMLElement = $('ste-pro-line');
+  const proLink: HTMLAnchorElement = $('ste-pro-link');
+  const settings: HTMLDetailsElement = $('ste-settings');
+  const baseEl: HTMLInputElement = $('ste-base');
+  const modelEl: HTMLInputElement = $('ste-model');
+  const keyEl: HTMLInputElement = $('ste-key');
+  const saveKeyBtn: HTMLButtonElement = $('ste-save-key');
+  const delKeyBtn: HTMLButtonElement = $('ste-del-key');
+  const keyStatus: HTMLElement = $('ste-key-status');
+  const historyWrap: HTMLElement = $('ste-history-wrap');
+  const historyList: HTMLElement = $('ste-history');
+
+  const K_QUOTA = 'ste.quota.v1';
+  const K_BYOK = 'ste.byok.v1';
+  const K_HISTORY = 'ste.history.v1';
+  const isZh = (navigator.language || '').toLowerCase().startsWith('zh');
+  const proUrl = (root.dataset.proUrl || '').trim();
+
+  const D: Record<string, [string, string]> = {
+    tapToSpeak: ['Tap to speak', '点我说话'],
+    listening: ['Listening… tap to stop', '正在听… 点一下停止'],
+    noSpeech: [
+      "Voice input is not supported in this browser. Chrome, Edge and Safari work — or just type your message.",
+      '当前浏览器不支持语音输入（Chrome、Edge、Safari 支持），可以直接打字。',
+    ],
+    micDenied: [
+      'Microphone permission was blocked. Allow it in the address bar, or type instead.',
+      '麦克风权限被拒绝，请在地址栏允许麦克风，或直接打字。',
+    ],
+    micNetwork: [
+      "Speech recognition could not reach your browser's speech service. Check your connection or type instead.",
+      '语音识别连不上浏览器的语音服务，检查网络或直接打字。',
+    ],
+    placeholder: [
+      'Tap the mic and say what you want to say — or type it here in your language.',
+      '点麦克风直接说，或者用你的母语打字。',
+    ],
+    clear: ['Clear', '清空'],
+    more: ['More (optional) · 补充（可选）', '补充背景（可选）'],
+    contextLabel: ['Who are you writing to? · 写给谁 / 背景', '写给谁 / 什么背景（可选）'],
+    contextPh: ['e.g. a customer in Jakarta asking for a quote — or my manager', '例如：印尼客户问报价；或写给我领导'],
+    go: ['Make it native English ✨', '生成地道英文 ✨'],
+    busy: ['Writing…', '正在写…'],
+    resultTitle: ['Your English', '你的英文'],
+    copy: ['Copy', '复制'],
+    copied: ['Copied ✓', '已复制 ✓'],
+    again: ['Rewrite again', '重新生成'],
+    empty: ['Say or type something first.', '先说一句或打一段文字。'],
+    tooLong: ['That message is too long — keep it under 4000 characters.', '内容太长了，控制在 4000 字以内。'],
+    notConfigured: [
+      'AI rewriting is not set up on this site yet. Open "Advanced" below and add your own API key to use it now.',
+      '本站还没配置 AI 接口。打开下方「用自己的 API Key」，填上就能用。',
+    ],
+    rateLimited: ['Too many requests right now — wait a few seconds and try again.', '请求太频繁，等几秒再试。'],
+    timeout: ['The AI took too long to answer. Try again.', 'AI 响应超时，再试一次。'],
+    netErr: ['Network error — check your connection and try again.', '网络出错，检查网络后重试。'],
+    aiBusy: ['The AI service is busy or its key was rejected. Try again in a moment.', 'AI 服务繁忙或密钥无效，稍后再试。'],
+    aiBad: ['The AI service rejected the request. Try again.', 'AI 服务拒绝了请求，再试一次。'],
+    emptyOut: ['The AI returned an empty answer. Press "Rewrite again".', 'AI 返回了空内容，点「重新生成」。'],
+    unknown: ['Something went wrong. Please try again.', '出了点问题，请重试。'],
+    quota: ['Free today: {n}/{total} left', '今日免费还剩 {n}/{total} 次'],
+    byokOn: ['Using your own API key', '正在用你自己的 API Key'],
+    quotaOut: [
+      "You've used today's {total} free rewrites. Come back tomorrow — or add your own API key under \"Advanced\" to keep going now.",
+      '今天的 {total} 次免费额度用完了，明天再来；或者展开下面「用自己的 API Key」马上继续。',
+    ],
+    proCta: ['Go Pro — unlimited rewrites', '升级 Pro — 不限次数'],
+    save: ['Save key', '保存 Key'],
+    saved: ['Saved ✓', '已保存 ✓'],
+    removeKey: ['Remove key', '删除 Key'],
+    removed: ['Key removed', '已删除'],
+    keySaved: ['Your own key is active', '已启用自己的 Key'],
+    badUrl: ['API Base URL must start with https://', 'API 地址必须以 https:// 开头'],
+    needKey: ['Enter a base URL, model and API key first.', '请先填地址、模型和 Key。'],
+    byokKey: ['Your API key was rejected — check it in Advanced settings.', '你的 API Key 被拒绝了，请在高级设置里检查。'],
+    byokNet: [
+      'Could not reach that API endpoint from the browser (wrong URL or the provider blocks browser requests).',
+      '浏览器连不上这个 API 地址（地址不对，或服务商不允许浏览器直连）。',
+    ],
+    historyTitle: ['Recent · 最近', '最近生成'],
+  };
+  const t = (key: string, vars?: Record<string, string | number>) => {
+    const pair = D[key] || ['', ''];
+    let s = isZh ? pair[1] : pair[0];
+    if (vars) for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(String(vars[k]));
+    return s;
+  };
+
+  // ---- static bilingual text ----
+  textEl.placeholder = t('placeholder');
+  clearBtn.textContent = t('clear');
+  micLabel.textContent = t('tapToSpeak');
+  document.querySelectorAll<HTMLOptionElement>('#ste-kind option').forEach((o) => {
+    o.textContent = isZh ? o.dataset.zh || o.textContent : o.dataset.en || o.textContent;
+  });
+  document.querySelectorAll<HTMLOptionElement>('#ste-tone option').forEach((o) => {
+    o.textContent = isZh ? o.dataset.zh || o.textContent : o.dataset.en || o.textContent;
+  });
+  (document.querySelector('#ste .ste-more summary') as HTMLElement).textContent = t('more');
+  (document.querySelector('label[for="ste-context"]') as HTMLElement).textContent = t('contextLabel');
+  ctxEl.placeholder = t('contextPh');
+  goBtn.textContent = t('go');
+  outTitle.textContent = t('resultTitle');
+  busyEl.textContent = t('busy');
+  copyBtn.textContent = t('copy');
+  againBtn.textContent = t('again');
+  saveKeyBtn.textContent = t('save');
+  delKeyBtn.textContent = t('removeKey');
+  (document.querySelector('#ste-history-wrap h3') as HTMLElement).textContent = t('historyTitle');
+  quotaOutText.textContent = t('quotaOut', { total: DAILY_FREE_LIMIT });
+  proLink.textContent = t('proCta');
+  (document.querySelector('#ste .ste-note') as HTMLElement).textContent = isZh
+    ? '语音由浏览器自带的语音识别处理，不会发到本站；上面的文字会发给 AI 服务改写成英文——不要包含密码或银行卡信息。'
+    : "Your voice is handled by your browser's speech recognition and is never sent to this site. The text above is sent to an AI service to be rewritten — don't include passwords or card details.";
+  (document.querySelector('#ste-settings > summary') as HTMLElement).textContent = isZh
+    ? '用自己的 API Key（不限次数）'
+    : 'Advanced: use your own API key (no daily limit)';
+  document.querySelectorAll('#ste .ste-field label').forEach((el, i) => {
+    el.textContent = i === 0 ? 'API Base URL' : i === 1 ? (isZh ? '模型 Model' : 'Model') : 'API Key';
+  });
+  (document.querySelector('#ste .ste-settings-body .ste-hint') as HTMLElement).textContent = isZh
+    ? 'Key 只存在这个浏览器里，只会发到上面填的地址，不经过本站服务器。用自己的 Key 不受每日免费次数限制。需要支持浏览器直连（CORS）的 OpenAI 兼容服务，例如 OpenAI、OpenRouter、DeepSeek、阿里云百炼兼容模式。'
+    : "Your key is stored only in this browser and sent only to the endpoint above — it never touches our server. With your own key, free daily limits don't apply. Needs an OpenAI-compatible provider that allows browser (CORS) requests, e.g. OpenAI, OpenRouter, DeepSeek, DashScope compatible mode.";
+  proLink.href = proUrl || '#';
+  proLine.hidden = !proUrl;
+
+  // ---- storage helpers ----
+  function readJSON(key: string): any {
+    try {
+      const v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : null;
+    } catch {
+      return null;
+    }
+  }
+  function writeJSON(key: string, value: unknown) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      /* storage full or blocked — non-fatal */
+    }
+  }
+  function loadByok(): { baseUrl: string; model: string; key: string } | null {
+    const raw = readJSON(K_BYOK);
+    if (raw && typeof raw.key === 'string' && raw.key.trim() && typeof raw.baseUrl === 'string' && raw.baseUrl.trim()) {
+      return { baseUrl: raw.baseUrl, model: raw.model || '', key: raw.key };
+    }
+    return null;
+  }
+
+  // ---- UI state ----
+  let busy = false;
+  function setBusy(on: boolean) {
+    busy = on;
+    goBtn.disabled = on;
+    againBtn.disabled = on;
+    busyEl.hidden = !on;
+    goBtn.textContent = on ? t('busy') : t('go');
+  }
+  function showError(msg: string) {
+    errEl.textContent = msg;
+    errEl.hidden = !msg;
+  }
+  function updateCount() {
+    countEl.textContent = textEl.value.length + ' / ' + MAX_INPUT_CHARS;
+  }
+  function updateQuotaUi() {
+    const byok = loadByok();
+    quotaOut.hidden = true;
+    if (byok) {
+      quotaEl.textContent = t('byokOn');
+      return;
+    }
+    const today = dayKey();
+    const q = normalizeQuota(readJSON(K_QUOTA), today);
+    const left = remainingFree(q, today);
+    quotaEl.textContent = t('quota', { n: left, total: DAILY_FREE_LIMIT });
+    if (left === 0) quotaOut.hidden = false;
+  }
+  function updateKeyUi() {
+    const byok = loadByok();
+    if (byok) {
+      baseEl.value = byok.baseUrl;
+      modelEl.value = byok.model;
+      keyEl.value = byok.key;
+      keyStatus.textContent = t('keySaved');
+    } else {
+      keyStatus.textContent = '';
+    }
+    updateQuotaUi();
+  }
+
+  textEl.addEventListener('input', updateCount);
+  clearBtn.addEventListener('click', () => {
+    textEl.value = '';
+    updateCount();
+    showError('');
+    textEl.focus();
+  });
+
+  // ---- speech recognition ----
+  const SRClass: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+  let recog: any = null;
+  let listening = false;
+  let baseText = '';
+  const noSpaceLang = /^(zh|ja)/;
+
+  function joinSpeech(prev: string, piece: string): string {
+    const p = prev;
+    const s = piece;
+    if (!p) return s;
+    if (!s) return p;
+    if (/\s$/.test(p) || /^\s/.test(s) || /^[.,!?;:，。！？；：、)]/.test(s)) return p + s;
+    if (noSpaceLang.test(langSel.value)) return p + s;
+    return p + ' ' + s;
+  }
+  function setListening(on: boolean) {
+    listening = on;
+    micBtn.classList.toggle('rec', on);
+    micBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    micLabel.textContent = on ? t('listening') : t('tapToSpeak');
+  }
+  if (!SRClass) {
+    micBtn.disabled = true;
+    micHint.hidden = false;
+    micHint.textContent = t('noSpeech');
+  }
+  function startListening() {
+    micHint.hidden = true;
+    showError('');
+    recog = new SRClass();
+    recog.continuous = true;
+    recog.interimResults = true;
+    recog.lang = langSel.value;
+    baseText = textEl.value;
+    if (baseText && !/\s$/.test(baseText)) baseText += ' ';
+    let finals = '';
+    recog.onresult = (e: any) => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) finals = joinSpeech(finals, r[0].transcript);
+        else interim += r[0].transcript;
+      }
+      const combined = joinSpeech(finals, interim.trim());
+      textEl.value = joinSpeech(baseText.trimEnd(), combined).slice(0, MAX_INPUT_CHARS);
+      updateCount();
+    };
+    recog.onerror = (e: any) => {
+      const code = e && e.error ? e.error : '';
+      if (code === 'not-allowed' || code === 'service-not-allowed') {
+        micHint.hidden = false;
+        micHint.textContent = t('micDenied');
+      } else if (code === 'network') {
+        micHint.hidden = false;
+        micHint.textContent = t('micNetwork');
+      } else if (code !== 'no-speech' && code !== 'aborted') {
+        micHint.hidden = false;
+        micHint.textContent = t('unknown');
+      }
+    };
+    recog.onend = () => setListening(false);
+    try {
+      recog.start();
+      setListening(true);
+    } catch {
+      setListening(false);
+      micHint.hidden = false;
+      micHint.textContent = t('unknown');
+    }
+  }
+  function stopListening() {
+    try {
+      recog && recog.stop();
+    } catch {
+      /* ignore */
+    }
+    setListening(false);
+  }
+  micBtn.addEventListener('click', () => {
+    if (listening) stopListening();
+    else startListening();
+  });
+  langSel.addEventListener('change', () => {
+    if (listening) stopListening();
+  });
+
+  // ---- errors ----
+  const CODE_TO_DICT: Record<string, string> = {
+    empty_text: 'empty',
+    text_too_long: 'tooLong',
+    ai_not_configured: 'notConfigured',
+    rate_limited: 'rateLimited',
+    upstream_timeout: 'timeout',
+    upstream_unreachable: 'netErr',
+    ai_unavailable: 'aiBusy',
+    upstream_error: 'aiBad',
+    upstream_bad_response: 'aiBad',
+    empty_output: 'emptyOut',
+  };
+  function friendly(code: string | undefined, fallback?: string): string {
+    if (code && CODE_TO_DICT[code]) return t(CODE_TO_DICT[code]);
+    return fallback || t('unknown');
+  }
+  class ToolError extends Error {
+    code: string;
+    constructor(code: string, message: string) {
+      super(message);
+      this.code = code;
+    }
+  }
+
+  async function postJson(url: string, body: unknown, headers: Record<string, string>, failCode: string, failMsg: string) {
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...headers },
+        body: JSON.stringify(body),
+      });
+    } catch {
+      throw new ToolError(failCode, failMsg);
+    }
+    let data: any = null;
+    try {
+      data = await res.json();
+    } catch {
+      /* ignore */
+    }
+    return { res, data };
+  }
+
+  async function callServer(req: RewriteRequest): Promise<string> {
+    const { res, data } = await postJson('/api/rewrite', req, {}, 'net', t('netErr'));
+    if (!res.ok) {
+      throw new ToolError(data && data.error ? data.error : 'unknown', friendly(data && data.error, data && data.message));
+    }
+    if (!data || typeof data.text !== 'string' || !data.text.trim()) throw new ToolError('empty_output', t('emptyOut'));
+    return cleanOutput(data.text);
+  }
+
+  async function callDirect(req: RewriteRequest, cfg: { baseUrl: string; model: string; key: string }): Promise<string> {
+    const url = chatCompletionsUrl(cfg.baseUrl);
+    const { res, data } = await postJson(
+      url,
+      {
+        model: cfg.model.trim() || 'gpt-4o-mini',
+        messages: buildMessages(req),
+        temperature: 0.4,
+        stream: false,
+      },
+      { authorization: 'Bearer ' + cfg.key.trim() },
+      'byok_net',
+      t('byokNet')
+    );
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403) throw new ToolError('byok_key', t('byokKey'));
+      if (res.status === 429) throw new ToolError('byok_rate', t('rateLimited'));
+      throw new ToolError('byok', describeUpstreamError(res.status, data));
+    }
+    const text = extractAssistantText(data);
+    if (!text) throw new ToolError('empty_output', t('emptyOut'));
+    return text;
+  }
+
+  // ---- history ----
+  let history: HistoryItem[] = normalizeHistory(readJSON(K_HISTORY));
+  function renderHistory() {
+    historyWrap.hidden = history.length === 0;
+    historyList.innerHTML = '';
+    for (const item of history) {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ste-hist-item';
+      btn.textContent = item.output.split('\n')[0].slice(0, 70) || '(empty)';
+      const meta = document.createElement('small');
+      const kindOpt = Array.from(kindSel.options).find((o) => o.value === item.kind);
+      meta.textContent = (kindOpt ? kindOpt.textContent : item.kind) + ' · ' + item.tone;
+      btn.appendChild(meta);
+      btn.addEventListener('click', () => {
+        textEl.value = item.source;
+        outEl.value = item.output;
+        outWrap.hidden = false;
+        updateCount();
+        outWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+      li.appendChild(btn);
+      historyList.appendChild(li);
+    }
+  }
+
+  // ---- main action ----
+  async function doRewrite() {
+    if (busy) return;
+    stopListening();
+    showError('');
+    const text = textEl.value.trim();
+    if (!text) {
+      showError(t('empty'));
+      textEl.focus();
+      return;
+    }
+    if (text.length > MAX_INPUT_CHARS) {
+      showError(t('tooLong'));
+      return;
+    }
+    const req: RewriteRequest = {
+      text,
+      language: langSel.value,
+      kind: kindSel.value as MessageKind,
+      tone: toneSel.value as Tone,
+      context: ctxEl.value.trim().slice(0, 300),
+    };
+    const byok = loadByok();
+    const today = dayKey();
+    let quota = normalizeQuota(readJSON(K_QUOTA), today);
+    if (!byok && remainingFree(quota, today) <= 0) {
+      quotaOut.hidden = false;
+      showError(t('quotaOut', { total: DAILY_FREE_LIMIT }));
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = byok ? await callDirect(req, byok) : await callServer(req);
+      outEl.value = result;
+      outTitle.textContent = t('resultTitle');
+      outWrap.hidden = false;
+      if (!byok) {
+        quota = consumeFree(quota, today);
+        writeJSON(K_QUOTA, quota);
+        updateQuotaUi();
+      }
+      history = pushHistory(history, {
+        ts: Date.now(),
+        kind: req.kind,
+        tone: req.tone,
+        language: req.language,
+        source: req.text,
+        output: result,
+      });
+      writeJSON(K_HISTORY, history);
+      renderHistory();
+      outWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } catch (e: any) {
+      const code = e instanceof ToolError ? e.code : 'unknown';
+      showError(e instanceof ToolError ? e.message : t('unknown'));
+      if (code === 'ai_not_configured') {
+        settings.open = true;
+        settings.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+  goBtn.addEventListener('click', doRewrite);
+  againBtn.addEventListener('click', doRewrite);
+  textEl.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      e.preventDefault();
+      doRewrite();
+    }
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    const text = outEl.value;
+    if (!text) return;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      try {
+        outEl.select();
+        ok = document.execCommand('copy');
+      } catch {
+        ok = false;
+      }
+    }
+    if (ok) {
+      copyBtn.textContent = t('copied');
+      setTimeout(() => (copyBtn.textContent = t('copy')), 1600);
+    } else {
+      outEl.focus();
+      outEl.select();
+    }
+  });
+
+  // ---- BYOK settings ----
+  saveKeyBtn.addEventListener('click', () => {
+    showError('');
+    const base = baseEl.value.trim();
+    const model = modelEl.value.trim();
+    const key = keyEl.value.trim();
+    if (!base || !model || !key) {
+      showError(t('needKey'));
+      return;
+    }
+    try {
+      normalizeBaseUrl(base);
+    } catch {
+      showError(t('badUrl'));
+      return;
+    }
+    writeJSON(K_BYOK, { baseUrl: base, model, key });
+    updateKeyUi();
+    saveKeyBtn.textContent = t('saved');
+    setTimeout(() => (saveKeyBtn.textContent = t('save')), 1600);
+  });
+  delKeyBtn.addEventListener('click', () => {
+    try {
+      localStorage.removeItem(K_BYOK);
+    } catch {
+      /* ignore */
+    }
+    baseEl.value = '';
+    modelEl.value = '';
+    keyEl.value = '';
+    keyStatus.textContent = t('removed');
+    updateQuotaUi();
+    setTimeout(() => (keyStatus.textContent = ''), 1600);
+  });
+  keyEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') saveKeyBtn.click();
+  });
+
+  // ---- init ----
+  const navLang = (navigator.language || 'en-US').toLowerCase();
+  const match =
+    LANGUAGES.find((l) => l.code.toLowerCase() === navLang) ||
+    LANGUAGES.find((l) => l.code.toLowerCase().split('-')[0] === navLang.split('-')[0]);
+  langSel.value = match ? match.code : 'zh-CN';
+  updateCount();
+  updateKeyUi();
+  renderHistory();
+</script>

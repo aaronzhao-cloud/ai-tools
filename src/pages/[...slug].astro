@@ -38,7 +38,7 @@ const { kind, locale, toolSlug } = Astro.props;
 const tool = toolSlug ? toolBySlug(toolSlug)! : null;
 const path = Astro.url.pathname;
 
-const title = tool ? tool.title : `${site.name} — free PDF tools that never upload your files`;
+const title = tool ? tool.title : `${site.name} — free browser tools for PDFs, writing, culture and trivia`;
 const description = tool ? tool.description : site.tagline;
 const canonical = `${site.domain}${path}`;
 
