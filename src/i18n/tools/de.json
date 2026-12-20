@@ -91,7 +91,7 @@
     "faq": [
       {
         "q": "Ist meine Stimme hochgeladen?",
-        "a": "Es werden keine Audiodaten an diese Website gesendet. Sprache wird durch die Spracherkennung Ihres Browsers in Text umgewandelt – in Chrome, das den Sprachdienst von Google verwendet, in Safari von Apple – und nur der erkannte Text wird an unseren KI-Dienst gesendet, um neu geschrieben zu werden. Chrome, Edge und Safari unterstützen die Spracheingabe; In anderen Browsern geben Sie einfach Folgendes ein. Geben Sie niemals Passwörter oder Kartendaten an."
+        "a": "Wenn Sie auf das Mikrofon tippen, wird ein kurzer Audio-Clip aufgenommen und nur an unseren Speech-to-Text-Anbieter (Alibaba Cloud Model Studio) gesendet, um ihn in Text umzuwandeln, und der Audio wird nicht gespeichert. Der erkannte Text wird dann an unseren KI-Dienst gesendet, um ihn umzuschreiben. Die eigene Spracherkennung Ihres Browsers wird nur als Fallback verwendet, wenn die serverseitige Transkription nicht verfügbar ist. Geben Sie niemals Passwörter oder Kartendaten ein."
       },
       {
         "q": "Welche Sprachen kann ich sprechen?",

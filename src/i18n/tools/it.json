@@ -91,7 +91,7 @@
     "faq": [
       {
         "q": "La mia voce è caricata?",
-        "a": "Nessun audio viene inviato a questo sito. La voce viene trasformata in testo dal riconoscimento vocale del tuo browser (in Chrome che utilizza il servizio vocale di Google, in Safari di Apple) e solo il testo riconosciuto viene inviato al nostro servizio di intelligenza artificiale per essere riscritto. Chrome, Edge e Safari supportano l'input vocale; in altri browser basta digitare. Non includere mai password o dettagli della carta."
+        "a": "Quando tocchi il micro, viene registrato un breve clip audio e inviato al nostro fornitore di riconoscimento vocale (Alibaba Cloud Model Studio) esclusivamente per convertirlo in testo, e l'audio non viene memorizzato. Il testo riconosciuto viene quindi inviato al nostro servizio IA per essere riscritto. Il riconoscimento vocale nativo del browser viene utilizzato come fallback solo se la trascrizione del server non è disponibile. Non includere mai password o dati della carta."
       },
       {
         "q": "Quali lingue posso parlare?",

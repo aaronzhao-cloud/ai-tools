@@ -91,7 +91,7 @@
     "faq": [
       {
         "q": "Giọng nói của tôi có được tải lên không?",
-        "a": "Không có âm thanh được gửi đến trang web này. Giọng nói được chuyển thành văn bản bằng tính năng nhận dạng giọng nói của trình duyệt — trong Chrome sử dụng dịch vụ giọng nói của Google, trong Safari của Apple — và chỉ văn bản được nhận dạng mới được gửi đến dịch vụ AI của chúng tôi để viết lại. Chrome, Edge và Safari hỗ trợ nhập liệu bằng giọng nói; trong các trình duyệt khác chỉ cần gõ. Không bao giờ bao gồm mật khẩu hoặc chi tiết thẻ."
+        "a": "Khi bạn nhấn vào mic, một đoạn âm thanh ngắn được ghi lại và gửi đến nhà cung cấp chuyển đổi giọng nói thành văn bản của chúng tôi (Alibaba Cloud Model Studio) chỉ để chuyển thành văn bản, và âm thanh không được lưu trữ. Văn bản đã nhận dạng sau đó được gửi đến dịch vụ AI của chúng tôi để viết lại. Tính năng nhận dạng giọng nói của trình duyệt của bạn được sử dụng làm dự phòng chỉ khi việc phiên âm máy chủ không khả dụng. Không bao giờ bao gồm mật khẩu hoặc thông tin thẻ."
       },
       {
         "q": "Tôi có thể nói được những ngôn ngữ nào?",

@@ -91,7 +91,7 @@
     "faq": [
       {
         "q": "Ma voix est-elle téléchargée ?",
-        "a": "Aucun audio n'est envoyé à ce site. La parole est transformée en texte par la reconnaissance vocale de votre navigateur — dans Chrome qui utilise le service vocal de Google, dans Safari d'Apple — et seul le texte reconnu est envoyé à notre service d'IA pour être réécrit. Chrome, Edge et Safari prennent en charge la saisie vocale ; dans d'autres navigateurs, tapez simplement. N'incluez jamais de mots de passe ou de détails de carte."
+        "a": "Lorsque vous appuyez sur le micro, un court extrait audio est enregistré et envoyé à notre fournisseur de reconnaissance vocale (Alibaba Cloud Model Studio) uniquement pour le convertir en texte, et l'audio n'est pas conservé. Le texte reconnu est ensuite envoyé à notre service d'IA pour être réécrit. La reconnaissance vocale native de votre navigateur est utilisée comme solution de secours uniquement si la transcription serveur n'est pas disponible. N'incluez jamais de mots de passe ou de détails de carte."
       },
       {
         "q": "Quelles langues puis-je parler ?",

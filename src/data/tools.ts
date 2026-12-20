@@ -143,7 +143,7 @@ export const tools: Tool[] = [
     faq: [
       {
         q: 'Is my voice uploaded?',
-        a: "No audio is sent to this site. Speech is turned into text by your browser's speech recognition — in Chrome that uses Google's speech service, in Safari Apple's — and only the recognised text is sent to our AI service to be rewritten. Chrome, Edge and Safari support voice input; in other browsers just type. Never include passwords or card details.",
+        a: "When you tap the mic, a short audio clip is recorded and sent to our speech-to-text provider (Alibaba Cloud Model Studio) only to turn it into text, and the audio is not stored. The recognised text is then sent to our AI service to be rewritten. Your browser's own speech recognition is used as a fallback only if the server transcription is unavailable. Never include passwords or card details.",
       },
       {
         q: 'Which languages can I speak?',

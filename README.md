@@ -9,7 +9,7 @@
 | `/merge-pdf/` | 合并 PDF | pdf-lib |
 | `/split-pdf/` | 拆分 PDF（每页一个 zip / 提取页码范围） | pdf-lib + fflate |
 | `/jpg-to-pdf/` | 图片转 PDF（A4 或原图尺寸） | pdf-lib |
-| `/speak-to-english/` | 说母语出英文邮件（需 /api/rewrite 或自带 API Key） | 浏览器语音识别 + AI API |
+| `/speak-to-english/` | 说母语出英文邮件（需 /api/rewrite 或自带 API Key） | 浏览器录音（MediaRecorder→16k WAV）+ `/api/transcribe`（阿里云百炼 qwen3-asr-flash，国内可用）+ AI API；服务端没配时退回浏览器自带 SpeechRecognition |
 | `/srt-to-vtt/` | SRT ↔ VTT 字幕互转（粘贴/拖文件，复制/下载） | 纯前端 `src/lib/subtitle.ts` |
 | `/date-calculator/` | 日期间隔 + 加减天数 | 纯前端 `src/lib/datecalc.ts` |
 | `/trivia-quiz/` | 世界通识问答（6 语种） | 纯前端 |
@@ -45,6 +45,20 @@ npm run build    # 产物在 dist/
 ```
 
 Node 22.23.2，Astro 5。Cloudflare Pages 环境变量 `NODE_VERSION` 必须写完整版本号 `22.23.2`（不能只写 `22`）；仓库里已放 `.node-version` / `.nvmrc` 同为 `22.23.2`。
+
+## 环境变量（Cloudflare Pages → Settings → Variables and secrets）
+
+`/api/rewrite`（英文改写）和 `/api/transcribe`（语音转文字）共用同一套阿里云百炼 key：
+
+| 变量 | 值 | 说明 |
+|---|---|---|
+| `AI_BASE_URL` | `https://<工作区>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` | 百炼工作区专用 OpenAI 兼容地址 |
+| `AI_API_KEY` | 百炼 API Key（`sk-ws-...`） | 只在服务端用，不下发浏览器 |
+| `AI_MODEL` | `qwen3.6-flash` | 改写用的文本模型 |
+
+语音识别默认用同一个 `AI_BASE_URL` + `AI_API_KEY` 调 `qwen3-asr-flash`；想单独换一家再配 `ASR_BASE_URL` / `ASR_API_KEY` / `ASR_MODEL`。
+没配时：`/api/rewrite` 返回 503 `ai_not_configured`（页面提示填自己的 key）；`/api/transcribe` 返回 503 `asr_not_configured`（页面自动退回浏览器自带语音识别——国内 Chrome 连不上 Google 会报 network）。
+改完环境变量要在 Cloudflare 里重新部署一次（或再 push 一个提交）才生效。
 
 ## 约定
 

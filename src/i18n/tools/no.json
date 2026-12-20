@@ -91,7 +91,7 @@
     "faq": [
       {
         "q": "Er stemmen min lastet opp?",
-        "a": "Ingen lyd sendes til denne siden. Tale gjøres om til tekst av nettleserens talegjenkjenning – i Chrome som bruker Googles taletjeneste, i Safari Apples – og bare den gjenkjente teksten sendes til vår AI-tjeneste for å skrives om. Chrome, Edge og Safari støtter taleinndata; i andre nettlesere bare skriv. Inkluder aldri passord eller kortdetaljer."
+        "a": "Når du trykker på mikrofonen, tas det opp et kort lydklipp og sendes kun til vår leverandør av tale-til-tekst (Alibaba Cloud Model Studio) for å bli gjort om til tekst, og lyden lagres ikke. Den gjenkjente teksten sendes deretter til vår AI-tjeneste for å bli omskrevet. Nettleserens egen talegjenkjenning brukes som fallback kun hvis servertranskripsjonen ikke er tilgjengelig. Inkluder aldri passord eller kortdetaljer."
       },
       {
         "q": "Hvilke språk kan jeg snakke?",

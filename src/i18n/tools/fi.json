@@ -91,7 +91,7 @@
     "faq": [
       {
         "q": "Onko ääneni ladattu?",
-        "a": "Tälle sivustolle ei lähetetä ääntä. Puheen muunnetaan tekstiksi selaimesi puheentunnistuksen avulla – Googlen puhepalvelua käyttävässä Chromessa, Applen Safarissa – ja vain tunnistettu teksti lähetetään tekoälypalveluumme kirjoitettavaksi uudelleen. Chrome, Edge ja Safari tukevat äänisyöttöä; muissa selaimissa kirjoita vain. Älä koskaan kirjoita salasanoja tai korttitietoja."
+        "a": "Kun napautat mikrofonia, nauhoitetaan lyhyt äänipätkä ja sitä lähetetään vain puheesta tekstiin -palveluntarjoajallemme (Alibaba Cloud Model Studio) muunnettavaksi tekstiksi, eikä ääntä tallenneta. Tunnistettu teksti lähetetään sitten tekoälypalveluumme muutettavaksi. Selaimen omaa puheentunnistusta käytetään varajärjestelmänä vain, jos palvelimen transkriptio ei ole saatavilla. Älä koskaan sisällä salasanoja tai korttitietoja."
       },
       {
         "q": "Mitä kieliä voin puhua?",

@@ -192,6 +192,7 @@ const tones = [
     pushHistory,
   } from '../../lib/rewrite';
   import type { HistoryItem, RewriteRequest, MessageKind, Tone } from '../../lib/rewrite';
+  import { asrLanguage, encodeWavPcm16, MAX_RECORD_MS } from '../../lib/asr';
   import { tt } from '../../i18n/client';
 
   const $ = (id: string) => document.getElementById(id) as any;
@@ -330,10 +331,16 @@ const tones = [
     textEl.focus();
   });
 
-  // ---- speech recognition ----
+  // ---- voice input ----
+  // 路线 A（默认）：浏览器录音 → POST /api/transcribe（服务端调阿里云百炼 qwen3-asr-flash）。
+  //   Chrome 自带的 SpeechRecognition 要连 Google 的语音服务器，中国大陆连不上（报 network），所以默认不再用它。
+  // 路线 B（兜底）：只有服务端没配语音识别（503 asr_not_configured）时才退回浏览器自带 SpeechRecognition。
   const SRClass: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+  const MediaRec: any = (window as any).MediaRecorder;
+  const canRecord = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && MediaRec);
   let recog: any = null;
   let listening = false;
+  let transcribing = false;
   let baseText = '';
   const noSpaceLang = /^(zh|ja)/;
 
@@ -346,19 +353,275 @@ const tones = [
     if (noSpaceLang.test(langSel.value)) return p + s;
     return p + ' ' + s;
   }
+  function appendTranscript(text: string) {
+    const piece = text.trim();
+    if (!piece) return;
+    const cur = textEl.value;
+    textEl.value = joinSpeech(cur.trimEnd(), piece).slice(0, MAX_INPUT_CHARS);
+    updateCount();
+  }
   function setListening(on: boolean) {
     listening = on;
     micBtn.classList.toggle('rec', on);
     micBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     micLabel.textContent = on ? t('listening') : t('tapToSpeak');
   }
-  if (!SRClass) {
-    micBtn.disabled = true;
-    micHint.hidden = false;
-    micHint.textContent = t('noSpeech');
+  function setTranscribing(on: boolean) {
+    transcribing = on;
+    micBtn.disabled = on;
+    micLabel.textContent = on ? t('transcribing') : t('tapToSpeak');
+    micBtn.classList.toggle('rec', false);
+    micBtn.setAttribute('aria-pressed', 'false');
   }
-  function startListening() {
-    micHint.hidden = true;
+  function micHintShow(msg: string) {
+    micHint.hidden = !msg;
+    micHint.textContent = msg;
+  }
+  if (!canRecord && !SRClass) {
+    micBtn.disabled = true;
+    micHintShow(t('micUnavailable'));
+  }
+
+  // ---------- 路线 A：录音 → 转 WAV → 调自己的 /api/transcribe ----------
+  let mediaRecorder: any = null;
+  let mediaStream: MediaStream | null = null;
+  let chunks: Blob[] = [];
+  let recStartedAt = 0;
+  let autoStopTimer: any = null;
+  let discardRecording = false;
+
+  function pickRecorderMime(): string {
+    const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+    for (const m of types) {
+      try {
+        if (MediaRec && typeof MediaRec.isTypeSupported === 'function' && MediaRec.isTypeSupported(m)) return m;
+      } catch {
+        /* ignore */
+      }
+    }
+    return '';
+  }
+  function releaseStream() {
+    try {
+      mediaStream && mediaStream.getTracks().forEach((tr) => tr.stop());
+    } catch {
+      /* ignore */
+    }
+    mediaStream = null;
+  }
+  function uint8ToBase64(bytes: Uint8Array): string {
+    let bin = '';
+    const STEP = 0x8000;
+    for (let i = 0; i < bytes.length; i += STEP) {
+      bin += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + STEP)) as any);
+    }
+    return btoa(bin);
+  }
+  /** 把录下来的音频（webm/ogg/mp4 等）解码成单声道 16kHz WAV 的 base64；解不了返回空串。 */
+  async function blobToWavBase64(blob: Blob): Promise<string> {
+    const AC: any = (window as any).AudioContext || (window as any).webkitAudioContext;
+    if (!AC) return '';
+    let ctx: any = null;
+    try {
+      const buf = await blob.arrayBuffer();
+      try {
+        ctx = new AC({ sampleRate: 16000 });
+      } catch {
+        ctx = new AC();
+      }
+      const decoded: AudioBuffer = await new Promise((resolve, reject) => {
+        try {
+          const p = ctx.decodeAudioData(buf, resolve, reject);
+          if (p && typeof p.then === 'function') p.then(resolve, reject);
+        } catch (err) {
+          reject(err);
+        }
+      });
+      const chs = decoded.numberOfChannels;
+      const len = decoded.length;
+      const mono = new Float32Array(len);
+      for (let c = 0; c < chs; c++) {
+        const data = decoded.getChannelData(c);
+        for (let i = 0; i < len; i++) mono[i] += data[i] / chs;
+      }
+      const wav = encodeWavPcm16(mono, decoded.sampleRate || 16000);
+      return uint8ToBase64(wav);
+    } catch {
+      return '';
+    } finally {
+      try {
+        ctx && ctx.close && ctx.close();
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
+  async function requestTranscribe(audioDataUrl: string, language: string): Promise<string> {
+    let res: Response;
+    try {
+      res = await fetch('/api/transcribe', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ audio: audioDataUrl, language }),
+      });
+    } catch {
+      throw new ToolError('net', t('netErr'));
+    }
+    let data: any = null;
+    try {
+      data = await res.json();
+    } catch {
+      /* ignore */
+    }
+    if (!res.ok) {
+      throw new ToolError(data && data.error ? data.error : 'unknown', '');
+    }
+    return data && typeof data.text === 'string' ? data.text.trim() : '';
+  }
+
+  async function startRecording() {
+    micHintShow('');
+    showError('');
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    } catch (e: any) {
+      const name = e && e.name ? String(e.name) : '';
+      micHintShow(/NotAllowed|Security|Permission/i.test(name) ? t('micDenied') : t('micUnavailable'));
+      return;
+    }
+    mediaStream = stream;
+    chunks = [];
+    discardRecording = false;
+    try {
+      const mime = pickRecorderMime();
+      mediaRecorder = mime ? new MediaRec(stream, { mimeType: mime }) : new MediaRec(stream);
+    } catch {
+      try {
+        mediaRecorder = new MediaRec(stream);
+      } catch {
+        releaseStream();
+        micHintShow(t('micUnavailable'));
+        return;
+      }
+    }
+    mediaRecorder.ondataavailable = (e: any) => {
+      if (e && e.data && e.data.size) chunks.push(e.data);
+    };
+    mediaRecorder.onstop = () => {
+      void onRecordingStop();
+    };
+    try {
+      mediaRecorder.start();
+    } catch {
+      releaseStream();
+      micHintShow(t('micUnavailable'));
+      return;
+    }
+    recStartedAt = Date.now();
+    setListening(true);
+    autoStopTimer = setTimeout(() => {
+      if (listening) stopRecording();
+    }, MAX_RECORD_MS);
+  }
+
+  function stopRecording() {
+    if (autoStopTimer) {
+      clearTimeout(autoStopTimer);
+      autoStopTimer = null;
+    }
+    setListening(false);
+    try {
+      mediaRecorder && mediaRecorder.state !== 'inactive' && mediaRecorder.stop();
+    } catch {
+      /* ignore */
+    }
+  }
+
+  /** 切走/提交/换语种时放弃当前录音，不上传、不插字。 */
+  function cancelVoice() {
+    if (listening) {
+      discardRecording = true;
+      if (autoStopTimer) {
+        clearTimeout(autoStopTimer);
+        autoStopTimer = null;
+      }
+      setListening(false);
+      try {
+        mediaRecorder && mediaRecorder.state !== 'inactive' && mediaRecorder.stop();
+      } catch {
+        /* ignore */
+      }
+      releaseStream();
+    }
+    if (recog) {
+      try {
+        recog.abort ? recog.abort() : recog.stop();
+      } catch {
+        /* ignore */
+      }
+      recog = null;
+      setListening(false);
+    }
+  }
+
+  async function onRecordingStop() {
+    releaseStream();
+    const mime = (mediaRecorder && mediaRecorder.mimeType) || 'audio/webm';
+    const blob = new Blob(chunks, { type: mime });
+    chunks = [];
+    if (discardRecording) {
+      discardRecording = false;
+      return;
+    }
+    if (Date.now() - recStartedAt < 300 || blob.size === 0) {
+      micHintShow(t('micNoAudio'));
+      return;
+    }
+    setTranscribing(true);
+    micHintShow(t('transcribing'));
+    let fellBack = false;
+    try {
+      const b64 = await blobToWavBase64(blob);
+      if (!b64) throw new ToolError('asr_bad_audio', '');
+      const text = await requestTranscribe('data:audio/wav;base64,' + b64, asrLanguage(langSel.value));
+      if (text) {
+        appendTranscript(text);
+        micHintShow('');
+      } else {
+        micHintShow(t('micNoAudio'));
+      }
+    } catch (e: any) {
+      const code = e instanceof ToolError ? e.code : '';
+      if ((code === 'asr_not_configured' || code === 'asr_bad_audio') && SRClass) {
+        // 服务端还没配语音识别，或这段录音浏览器解不了（少数老浏览器）→ 退回浏览器自带识别
+        fellBack = true;
+        startBrowserListening();
+        return;
+      }
+      micHintShow(
+        code === 'rate_limited'
+          ? t('rateLimited')
+          : code === 'audio_too_long'
+            ? t('tooLong')
+            : code === 'net'
+              ? t('netErr')
+              : t('micUnavailable')
+      );
+    } finally {
+      if (fellBack) micBtn.disabled = false;
+      else setTranscribing(false);
+    }
+  }
+
+  // ---------- 路线 B：浏览器自带 SpeechRecognition（兜底） ----------
+  function startBrowserListening() {
+    if (!SRClass) {
+      micHintShow(t('micUnavailable'));
+      return;
+    }
+    micHintShow('');
     showError('');
     recog = new SRClass();
     recog.continuous = true;
@@ -381,14 +644,11 @@ const tones = [
     recog.onerror = (e: any) => {
       const code = e && e.error ? e.error : '';
       if (code === 'not-allowed' || code === 'service-not-allowed') {
-        micHint.hidden = false;
-        micHint.textContent = t('micDenied');
+        micHintShow(t('micDenied'));
       } else if (code === 'network') {
-        micHint.hidden = false;
-        micHint.textContent = t('micNetwork');
+        micHintShow(t('micNetwork'));
       } else if (code !== 'no-speech' && code !== 'aborted') {
-        micHint.hidden = false;
-        micHint.textContent = t('unknown');
+        micHintShow(t('unknown'));
       }
     };
     recog.onend = () => setListening(false);
@@ -397,11 +657,10 @@ const tones = [
       setListening(true);
     } catch {
       setListening(false);
-      micHint.hidden = false;
-      micHint.textContent = t('unknown');
+      micHintShow(t('unknown'));
     }
   }
-  function stopListening() {
+  function stopBrowserListening() {
     try {
       recog && recog.stop();
     } catch {
@@ -409,12 +668,19 @@ const tones = [
     }
     setListening(false);
   }
+
   micBtn.addEventListener('click', () => {
-    if (listening) stopListening();
-    else startListening();
+    if (transcribing) return;
+    if (canRecord) {
+      if (listening) stopRecording();
+      else void startRecording();
+    } else if (SRClass) {
+      if (listening) stopBrowserListening();
+      else startBrowserListening();
+    }
   });
   langSel.addEventListener('change', () => {
-    if (listening) stopListening();
+    if (listening) cancelVoice();
   });
 
   // ---- errors ----
@@ -526,7 +792,7 @@ const tones = [
   // ---- main action ----
   async function doRewrite() {
     if (busy) return;
-    stopListening();
+    cancelVoice();
     showError('');
     const text = textEl.value.trim();
     if (!text) {

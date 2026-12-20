@@ -91,7 +91,7 @@
     "faq": [
       {
         "q": "Är min röst uppladdad?",
-        "a": "Inget ljud skickas till denna webbplats. Tal omvandlas till text av din webbläsares taligenkänning – i Chrome som använder Googles taltjänst, i Safari Apples – och bara den igenkända texten skickas till vår AI-tjänst för att skrivas om. Chrome, Edge och Safari stöder röstinmatning; i andra webbläsare skriv bara. Inkludera aldrig lösenord eller kortuppgifter."
+        "a": "När du trycker på mikrofonen spelas ett kort ljudklipp in och skickas endast till vår leverantör av tal-till-text (Alibaba Cloud Model Studio) för att omvandlas till text, och ljudet sparas inte. Den igenkända texten skickas sedan till vår AI-tjänst för att skrivas om. Webbläsarens egen taligenkänning används som fallback endast om servertranskriptionen inte är tillgänglig. Inkludera aldrig lösenord eller kortuppgifter."
       },
       {
         "q": "Vilka språk kan jag tala?",

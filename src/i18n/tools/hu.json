@@ -91,7 +91,7 @@
     "faq": [
       {
         "q": "Fel van töltve a hangom?",
-        "a": "Nem küldenek hangot erre az oldalra. A beszédet a böngésző beszédfelismerése alakítja át szöveggé – a Google beszédszolgáltatását használó Chrome-ban, a Safari Apple-ben –, és csak a felismert szöveg kerül átírásra az AI-szolgáltatásunkba. A Chrome, az Edge és a Safari támogatja a hangbevitelt; más böngészőkben csak írja be. Soha ne adjon meg jelszavakat vagy kártyaadatokat."
+        "a": "Amikor a mikrofonra koppint, egy rövid hangklipp rögzítésre kerül, és csak a szöveggé alakítás érdekében elküldjük a beszéd-szöveg szolgáltatóinknak (Alibaba Cloud Model Studio); a hanganyagot nem tároljuk. A felismert szöveget ezután az AI szolgáltatásunknak küldjük átírás céljából. A böngésző saját beszédfelismerése csak akkor használatos tartalék megoldásként, ha a szerveres átiratolás nem elérhető. Soha ne tartalmazzon jelszavakat vagy kártyaadatokat."
       },
       {
         "q": "Milyen nyelveken beszélhetek?",

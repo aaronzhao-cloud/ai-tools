@@ -91,7 +91,7 @@
     "faq": [
       {
         "q": "Sesim yüklendi mi?",
-        "a": "Bu siteye ses gönderilmiyor. Konuşma, tarayıcınızın konuşma tanıma özelliği (Google'ın konuşma hizmetini kullanan Chrome'da, Safari Apple'ın hizmetinde) tarafından metne dönüştürülür ve yalnızca tanınan metin yeniden yazılmak üzere AI hizmetimize gönderilir. Chrome, Edge ve Safari ses girişini destekler; diğer tarayıcılarda yazmanız yeterlidir. Asla şifre veya kart ayrıntılarını eklemeyin."
+        "a": "Mikrofona dokunduğunuzda, kısa bir ses klipi kaydedilir ve yalnızca metne dönüştürmek amacıyla konuşma-metin sağlayıcımıza (Alibaba Cloud Model Studio) gönderilir, ses dosyası saklanmaz. Tanınan metin daha sonra yeniden yazılmak üzere AI hizmetimize gönderilir. Sunucu transkripsiyonu kullanılamadığında, yedek çözüm olarak yalnızca tarayıcınızın kendi konuşma tanıma özelliği kullanılır. Asla şifre veya kart bilgileri içermeyin."
       },
       {
         "q": "Hangi dilleri konuşabilirim?",

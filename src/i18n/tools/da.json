@@ -91,7 +91,7 @@
     "faq": [
       {
         "q": "Er min stemme uploadet?",
-        "a": "Der sendes ingen lyd til dette websted. Tale omdannes til tekst af din browsers talegenkendelse – i Chrome, der bruger Googles taletjeneste, i Safari Apples – og kun den genkendte tekst sendes til vores AI-tjeneste for at blive omskrevet. Chrome, Edge og Safari understøtter stemmeinput; i andre browsere skal du bare skrive. Inkluder aldrig adgangskoder eller kortoplysninger."
+        "a": "Når du trykker på mikrofonen, optages et kort lydklip og sendes kun til vores leverandør af tale-til-tekst (Alibaba Cloud Model Studio) for at blive omdannet til tekst, og lyden gemmes ikke. Den genkendte tekst sendes derefter til vores AI-tjeneste for at blive omskrevet. Browserens egen talegenkendelse bruges som fallback, kun hvis servertransskriptionen ikke er tilgængelig. Inkluder aldrig adgangskoder eller kortoplysninger."
       },
       {
         "q": "Hvilke sprog kan jeg tale?",

@@ -91,7 +91,7 @@
     "faq": [
       {
         "q": "Is mijn stem geüpload?",
-        "a": "Er wordt geen audio naar deze site verzonden. Spraak wordt omgezet in tekst door de spraakherkenning van uw browser (in Chrome dat de spraakservice van Google gebruikt, in Safari Apple) en alleen de herkende tekst wordt naar onze AI-service gestuurd om te worden herschreven. Chrome, Edge en Safari ondersteunen spraakinvoer; in andere browsers typt u gewoon. Vermeld nooit wachtwoorden of kaartgegevens."
+        "a": "Wanneer u op de microfoon tikt, wordt een korte audioclip opgenomen en alleen naar onze speech-to-text-provider (Alibaba Cloud Model Studio) gestuurd om deze in tekst om te zetten, en de audio wordt niet opgeslagen. De herkende tekst wordt vervolgens naar onze AI-service gestuurd om te worden herschreven. De eigen spraakherkenning van uw browser wordt alleen als back-up gebruikt als de servertranscriptie niet beschikbaar is. Voeg nooit wachtwoorden of kaartgegevens toe."
       },
       {
         "q": "Welke talen kan ik spreken?",

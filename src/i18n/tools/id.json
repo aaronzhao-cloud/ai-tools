@@ -91,7 +91,7 @@
     "faq": [
       {
         "q": "Apakah suara saya diunggah?",
-        "a": "Tidak ada audio yang dikirim ke situs ini. Ucapan diubah menjadi teks melalui pengenalan ucapan browser Anda — di Chrome yang menggunakan layanan ucapan Google, di Safari Apple — dan hanya teks yang dikenali yang dikirim ke layanan AI kami untuk ditulis ulang. Chrome, Edge dan Safari mendukung input suara; di browser lain ketik saja. Jangan pernah menyertakan kata sandi atau detail kartu."
+        "a": "Saat Anda mengetuk mikrofon, klip audio pendek direkam dan dikirim ke penyedia speech-to-text kami (Alibaba Cloud Model Studio) hanya untuk diubah menjadi teks, dan audio tidak disimpan. Teks yang telah dikenali kemudian dikirim ke layanan AI kami untuk ditulis ulang. Pengenalan suara bawaan browser Anda digunakan sebagai cadangan hanya jika transkripsi server tidak tersedia. Jangan pernah menyertakan kata sandi atau detail kartu."
       },
       {
         "q": "Bahasa apa saja yang bisa saya kuasai?",

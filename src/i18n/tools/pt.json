@@ -91,7 +91,7 @@
     "faq": [
       {
         "q": "Minha voz foi carregada?",
-        "a": "Nenhum áudio é enviado para este site. A fala é transformada em texto pelo reconhecimento de fala do seu navegador – no Chrome que usa o serviço de fala do Google, no Safari da Apple – e apenas o texto reconhecido é enviado ao nosso serviço de IA para ser reescrito. Chrome, Edge e Safari suportam entrada de voz; em outros navegadores basta digitar. Nunca inclua senhas ou detalhes do cartão."
+        "a": "Quando você toca no microfone, um trecho de áudio curto é gravado e enviado ao nosso provedor de fala para texto (Alibaba Cloud Model Studio) apenas para convertê-lo em texto, e o áudio não é armazenado. O texto reconhecido é então enviado ao nosso serviço de IA para ser reescrito. O reconhecimento de voz do próprio navegador é usado como fallback apenas se a transcrição do servidor não estiver disponível. Nunca inclua senhas ou dados de cartão."
       },
       {
         "q": "Quais idiomas posso falar?",

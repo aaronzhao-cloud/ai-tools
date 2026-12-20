@@ -91,7 +91,7 @@
     "faq": [
       {
         "q": "Vocea mea este încărcată?",
-        "a": "Nu este trimis niciun sunet către acest site. Discursul este transformat în text de recunoașterea vocală a browserului dvs. — în Chrome care utilizează serviciul de vorbire Google, în Safari Apple — și numai textul recunoscut este trimis către serviciul nostru AI pentru a fi rescris. Chrome, Edge și Safari acceptă intrarea vocală; în alte browsere, trebuie doar să tastați. Nu includeți niciodată parolele sau detaliile cardului."
+        "a": "Când atingeți microfonul, un fragment audio scurt este înregistrat și trimis furnizorului nostru de conversie voce-text (Alibaba Cloud Model Studio) doar pentru a fi transcris în text, iar audio-ul nu este stocat. Textul recunoscut este apoi trimis către serviciul nostru AI pentru a fi rescris. Recunoașterea vocală proprie a browserului este utilizată ca soluție de rezervă doar dacă transcrierea pe server nu este disponibilă. Nu includeți niciodată parole sau detalii ale cardurilor."
       },
       {
         "q": "Ce limbi pot vorbi?",

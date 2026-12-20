@@ -91,7 +91,7 @@
     "faq": [
       {
         "q": "Je můj hlas nahraný?",
-        "a": "Na tento web není odesílán žádný zvuk. Řeč je přeměněna na text pomocí rozpoznávání řeči vašeho prohlížeče – v Chrome, který používá hlasovou službu Google, v Safari od Apple – a pouze rozpoznaný text je odeslán naší službě AI k přepsání. Chrome, Edge a Safari podporují hlasový vstup; v jiných prohlížečích stačí napsat. Nikdy neuvádějte hesla nebo údaje o kartě."
+        "a": "Po klepnutí na mikrofon se nahraje krátká zvuková ukázka a odešle se pouze našemu poskytovateli převodu řeči na text (Alibaba Cloud Model Studio) za účelem převodu na text, a zvuk se neukládá. Rozpoznaný text je poté odeslán do naší služby AI k přepisu. Vlastní rozpoznávání řeči prohlížeče se používá jako záloha pouze tehdy, pokud není k dispozici transkripce serveru. Nikdy nezahrnujte hesla nebo údaje z karty."
       },
       {
         "q": "Které jazyky mohu mluvit?",

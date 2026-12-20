@@ -91,7 +91,7 @@
     "faq": [
       {
         "q": "Czy mój głos został przesłany?",
-        "a": "Do tej witryny nie jest przesyłany żaden dźwięk. Mowa jest zamieniana na tekst przez funkcję rozpoznawania mowy w przeglądarce — w przeglądarce Chrome korzystającej z usługi mowy Google, w przeglądarce Safari Apple — i tylko rozpoznany tekst jest wysyłany do naszej usługi AI w celu przepisania. Chrome, Edge i Safari obsługują wprowadzanie głosowe; w innych przeglądarkach po prostu wpisz. Nigdy nie podawaj haseł ani danych karty."
+        "a": "Po dotknięciu mikrofonu nagrywany jest krótki fragment audio i wysyłany tylko do naszego dostawcy konwersji mowy na tekst (Alibaba Cloud Model Studio) w celu zamiany go na tekst, a audio nie jest przechowywane. Następnie rozpoznany tekst jest wysyłany do naszej usługi AI w celu przepisania. Wbudowane w przeglądarkę rozpoznawanie mowy jest używane jako rozwiązanie zapasowe tylko wtedy, gdy transkrypcja serwerowa jest niedostępna. Nigdy nie podawaj haseł ani danych karty."
       },
       {
         "q": "W jakich językach mogę mówić?",
