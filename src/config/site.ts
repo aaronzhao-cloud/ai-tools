@@ -5,9 +5,9 @@
 import { tools } from '../data/tools';
 
 const hub = {
-  name: 'NoUpload',
-  brandHtml: 'No<span>Upload</span>',
-  domain: 'https://noupload.pages.dev',
+  name: 'Aivista',
+  brandHtml: 'Ai<span>Vista</span>',
+  domain: 'https://aivista.app',
   tagline: 'Free, fast tools for documents, writing, culture and trivia — no signup, no clutter.',
 };
 
