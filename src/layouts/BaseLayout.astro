@@ -1,6 +1,7 @@
 ---
-import { site, isSingleSite, singleTool } from '../config/site';
+import { site, isSingleSite, singleTool, toolHref } from '../config/site';
 import { tools } from '../data/tools';
+import { toolsForLocale, localizeTool } from '../i18n/tools/index';
 import {
   t, href, HTML_LANG, OG_LOCALE, LOCALE_DEFS, LOCALE_SHORT, ALL_LANGS, localizePath, splitLocalePath,
 } from '../i18n/dict';
@@ -46,6 +47,11 @@ const absUrl = (l: string) => `${site.domain}${localizePath(l, pathNoLocale)}`;
 const alternates = availableLocales.map((l) => ({ hreflang: HTML_LANG[l] ?? l, href: absUrl(l) }));
 const xDefault = alternates.find((a) => a.hreflang === HTML_LANG.en)?.href ?? alternates[0]?.href ?? canonical;
 const clientDictJson = JSON.stringify({ common: d.common, tools: d.tools }).replace(/</g, '\\u003c');
+// 页脚工具列表（目录站展示前 6 个当前语种可用工具）
+const footTools = toolsForLocale(locale).map((x) => localizeTool(x, locale)).slice(0, 6);
+const tagline = locale === 'en' ? site.tagline : d.home.tagline;
+const ctaHref = isSingleSite ? `${site.hubDomain}/` : href(locale, '/#tools');
+const ctaLabel = isSingleSite ? d.nav.moreTools : d.nav.allTools;
 ---
 <!doctype html>
 <html lang={langTag}>
@@ -65,7 +71,7 @@ const clientDictJson = JSON.stringify({ common: d.common, tools: d.tools }).repl
     <meta property="og:image" content={ogImage} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0b6b53" />
+    <meta name="theme-color" content="#2f6bff" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script type="application/json" id="app-i18n" set:html={clientDictJson}></script>
     <script is:inline>
@@ -147,6 +153,7 @@ const clientDictJson = JSON.stringify({ common: d.common, tools: d.tools }).repl
               ))}
             </ul>
           </details>
+          <a class="btn btn-sm nav-cta" href={ctaHref}>{ctaLabel}</a>
         </nav>
       </div>
     </header>
@@ -157,10 +164,32 @@ const clientDictJson = JSON.stringify({ common: d.common, tools: d.tools }).repl
 
     <footer class="site">
       <div class="wrap">
-        <a href={href(locale, '/privacy/')}>{d.nav.privacy}</a>
-        <a href={href(locale, '/terms/')}>{d.nav.terms}</a>
-        {isSingleSite && <a href={`${site.hubDomain}/`}>{d.nav.moreTools}</a>}
-        <div style="margin-top:10px">{d.footerNote} · {site.email}</div>
+        <div class="foot-grid">
+          <div class="foot-brand">
+            <a class="brand" href={href(locale, '/')} set:html={site.brandHtml} />
+            <p>{tagline}</p>
+            <p>{d.common.footerNote}</p>
+          </div>
+          {!isSingleSite && footTools.length > 0 && (
+            <div class="foot-col">
+              <h4>{d.nav.tools}</h4>
+              <ul>
+                {footTools.map((x) => (
+                  <li><a href={toolHref(x.slug, locale)}>{x.emoji} {x.name}</a></li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+        <div class="foot-bottom">
+          <div class="foot-bottom-links">
+            <a href={href(locale, '/#how')}>{d.nav.how}</a>
+            <a href={href(locale, '/privacy/')}>{d.nav.privacy}</a>
+            <a href={href(locale, '/terms/')}>{d.nav.terms}</a>
+            {isSingleSite && <a href={`${site.hubDomain}/`}>{d.nav.moreTools}</a>}
+          </div>
+          <div>© {new Date().getFullYear()} {site.name} · <a href={`mailto:${site.email}`}>{site.email}</a></div>
+        </div>
       </div>
     </footer>
   

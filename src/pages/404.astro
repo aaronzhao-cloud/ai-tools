@@ -12,7 +12,9 @@ const d = t('en');
   pathNoLocale="/"
   availableLocales={ALL_LANGS}
 >
-  <h1>{d.notFound.h1}</h1>
-  <p class="lead">{d.notFound.lead}</p>
-  <p><a href="/">{d.notFound.back}</a></p>
+  <div class="page-404">
+    <h1>{d.notFound.h1}</h1>
+    <p class="lead">{d.notFound.lead}</p>
+    <p><a class="btn" href="/">{d.notFound.back}</a></p>
+  </div>
 </BaseLayout>

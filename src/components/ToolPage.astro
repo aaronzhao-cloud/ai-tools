@@ -30,38 +30,50 @@ const registry: Record<string, any> = {
   'trivia-quiz': TriviaQuiz,
 };
 const ToolUi = registry[tool.slug];
-// 目录站：互链所有兄弟工具（只链该语种下存在的）；单工具站：只链已经拆出去的独立域名
-const others = toolsForLocale(locale)
+// 目录站：互链兄弟工具（只链该语种下存在的，最多 6 个）；单工具站：只链已经拆出去的独立域名
+const otherTools = toolsForLocale(locale)
   .filter((x) => x.slug !== tool.slug && (!isSingleSite || Boolean(toolDomains[x.slug])))
   .map((x) => localizeTool(x, locale));
+const others = otherTools.slice(0, 6);
 const lastUpdated = d.toolPage.lastUpdated.replace('{date}', tool.updated);
 ---
-<h1>{tool.h1}</h1>
-<p class="lead">{tool.intro}</p>
+
+<section class="tool-hero">
+  <h1>{tool.h1}</h1>
+  <p class="lead">{tool.intro}</p>
+</section>
 
 <div
-  class="workspace"
+  class="workspace tool-shell"
   data-tool={tool.slug}
   data-tool-category={tool.category}
   data-tool-mode={tool.category === 'writing' ? 'server' : 'client'}
 >
-  <ToolUi locale={locale} />
+  <div class="tool-main">
+    <ToolUi locale={locale} />
+  </div>
+  <aside class="tool-side" id="how">
+    <div class="side-card" data-track-section="how">
+      <h2 class="side-title">{d.toolPage.howTitle}</h2>
+      <ol class="side-steps">
+        {tool.steps.map((s, i) => (
+          <li>
+            <span class="step-num" aria-hidden="true">{i + 1}</span>
+            <p>{s}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+    {tool.category !== 'writing' && (
+      <div class="tip-strip">{d.toolPage.localNote}</div>
+    )}
+  </aside>
 </div>
 
-<section id="how" data-track-section="how">
-  <h2>{d.toolPage.howTitle}</h2>
-  <ol class="steps">
-    {tool.steps.map((s) => <li>{s}</li>)}
-  </ol>
-  {tool.category !== 'writing' && (
-    <p style="color:var(--muted);font-size:14px">{d.toolPage.localNote}</p>
-  )}
-</section>
-
-<section data-track-section="faq">
+<section class="tool-section" data-track-section="faq">
   <h2>{d.toolPage.faqTitle}</h2>
   {tool.faq.map((f) => (
-    <details>
+    <details class="faq">
       <summary>{f.q}</summary>
       <p>{f.a}</p>
     </details>
@@ -69,17 +81,22 @@ const lastUpdated = d.toolPage.lastUpdated.replace('{date}', tool.updated);
 </section>
 
 {others.length > 0 && (
-  <section data-track-section="related">
+  <section class="tool-section" data-track-section="related">
     <h2>{d.toolPage.otherTools}</h2>
-    <div class="cards">
+    <div class="tool-grid">
       {others.map((o) => (
-        <a class="card" href={toolHref(o.slug, locale)}>
-          <b>{o.emoji} {o.name}</b>
-          <small>{o.description.slice(0, 90)}…</small>
+        <a class="tool-card" href={toolHref(o.slug, locale)}>
+          <div class="tc-top">
+            <span class="tc-icon" aria-hidden="true">{o.emoji}</span>
+            <span class="tc-cat">{d.cats[o.category] ?? o.category}</span>
+          </div>
+          <b class="tc-name">{o.name}</b>
+          <small class="tc-desc">{o.description}</small>
+          <span class="tc-more" aria-hidden="true">→</span>
         </a>
       ))}
     </div>
   </section>
 )}
 
-<p style="color:var(--muted);font-size:13px;margin-top:32px">{lastUpdated}</p>
+<p class="tool-foot">{lastUpdated}</p>

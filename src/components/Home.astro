@@ -2,6 +2,7 @@
 import { t } from '../i18n/dict';
 import { site, toolHref } from '../config/site';
 import { toolsForLocale, localizeTool } from '../i18n/tools/index';
+import MergePdf from './tools/MergePdf.astro';
 
 interface Props {
   locale: string;
@@ -10,34 +11,123 @@ const { locale } = Astro.props;
 const d = t(locale);
 const listed = toolsForLocale(locale).map((tool) => localizeTool(tool, locale));
 const tagline = locale === 'en' ? site.tagline : d.home.tagline;
----
-<h1>{d.home.h1}</h1>
-<p class="lead">{tagline}</p>
-<div class="badge">{d.common.badge}</div>
 
-<section id="tools" data-track-section="tool_list">
-  <div class="cards">
+// 首屏右侧快捷入口：优先挑一眼能玩、不重复 PDF 的工具
+const preferredPicks = ['speak-to-english', 'jpg-to-pdf', 'srt-to-vtt', 'date-calculator', 'trivia-quiz', 'merge-pdf'];
+const picks = preferredPicks
+  .map((slug) => listed.find((x) => x.slug === slug))
+  .filter((x): x is (typeof listed)[number] => Boolean(x))
+  .slice(0, 4);
+
+// 把一句话拆成「短标题 + 说明」；拆不出来就只展示原文
+const splitLead = (text: string) => {
+  const m = text.match(/^(.{2,95}?[.!?。！？])\s*(.+)$/);
+  return m ? { title: m[1], body: m[2] } : { title: '', body: text };
+};
+const ICONS: Record<string, string> = {
+  shield: '<path d="M12 3l7 3v5c0 4.4-2.9 8.3-7 9.5C7.9 19.3 5 15.4 5 11V6l7-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  download: '<path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  bolt: '<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  tag: '<path d="M3 12l9-9h7v7l-9 9-7-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="8" r="1.6" fill="currentColor"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0014 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  alert: '<path d="M12 4l9 16H3L12 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+};
+const features = [
+  { icon: 'shield', ...splitLead(d.home.youGet1) },
+  { icon: 'download', ...splitLead(d.home.youGet2) },
+  { icon: 'bolt', ...splitLead(d.home.youGet3) },
+  { icon: 'tag', ...splitLead(d.home.youGet4) },
+];
+const ctaTitle = features[0].title || d.home.youGet;
+const ctaBody = features[0].title ? features[0].body : d.common.footerNote;
+---
+
+<section class="hero">
+  <div class="badge">{d.common.badge}</div>
+  <h1>{d.home.h1}</h1>
+  <p class="lead">{tagline}</p>
+
+  <div class="hero-workspace">
+    <div class="hero-tool" data-tool="merge-pdf" data-tool-category="pdf" data-tool-mode="client">
+      <MergePdf locale={locale} />
+    </div>
+    <aside class="hero-picks">
+      <div class="picks-head"><span>{d.nav.tools}</span></div>
+      <div class="pick-grid">
+        {picks.map((tool) => (
+          <a class="pick" href={toolHref(tool.slug, locale)}>
+            <span class="pick-ic" aria-hidden="true">{tool.emoji}</span>
+            <span class="pick-name">{tool.name}</span>
+            <span class="pick-arrow" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+      <a class="btn btn-block" href="#tools">{d.nav.allTools} <span aria-hidden="true">→</span></a>
+      <div class="note-strip">{d.common.footerNote}</div>
+    </aside>
+  </div>
+</section>
+
+<section id="tools" class="band band-soft" data-track-section="tool_list">
+  <div class="section-head">
+    <h2>{d.nav.allTools}</h2>
+  </div>
+  <div class="tool-grid">
     {listed.map((tool) => (
-      <a class="card" href={toolHref(tool.slug, locale)}>
-        <span class="cat">{d.cats[tool.category] ?? tool.category}</span>
-        <b>{tool.emoji} {tool.name}</b>
-        <small>{tool.description.slice(0, 100)}…</small>
+      <a class="tool-card" href={toolHref(tool.slug, locale)}>
+        <div class="tc-top">
+          <span class="tc-icon" aria-hidden="true">{tool.emoji}</span>
+          <span class="tc-cat">{d.cats[tool.category] ?? tool.category}</span>
+        </div>
+        <b class="tc-name">{tool.name}</b>
+        <small class="tc-desc">{tool.description}</small>
+        <span class="tc-more" aria-hidden="true">→</span>
       </a>
     ))}
   </div>
 </section>
 
-<section id="how" data-track-section="how">
-  <h2>{d.home.howTitle}</h2>
-  <p>{d.home.howP1}</p>
-  <p>{d.home.howP2}</p>
-  <h3>{d.home.youGet}</h3>
-  <ul>
-    <li>{d.home.youGet1}</li>
-    <li>{d.home.youGet2}</li>
-    <li>{d.home.youGet3}</li>
-    <li>{d.home.youGet4}</li>
-  </ul>
-  <h3>{d.home.cannot}</h3>
-  <p>{d.home.cannotP}</p>
+<section class="band" data-track-section="features">
+  <div class="section-head">
+    <h2>{d.home.youGet}</h2>
+  </div>
+  <div class="feature-grid">
+    {features.map((f) => (
+      <div class="feature-card">
+        <span class="fc-icon"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[f.icon]} /></span>
+        {f.title && <h3>{f.title}</h3>}
+        <p>{f.body}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<section id="how" class="band band-soft" data-track-section="how">
+  <div class="section-head">
+    <h2>{d.home.howTitle}</h2>
+  </div>
+  <div class="honest-grid">
+    <div class="honest-card">
+      <span class="fc-icon"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS.lock} /></span>
+      <p>{d.home.howP1}</p>
+    </div>
+    <div class="honest-card">
+      <span class="fc-icon"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS.mic} /></span>
+      <p>{d.home.howP2}</p>
+    </div>
+  </div>
+  <div class="callout-warn">
+    <span class="fc-icon warn"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS.alert} /></span>
+    <div>
+      <h3>{d.home.cannot}</h3>
+      <p>{d.home.cannotP}</p>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <h2>{ctaTitle}</h2>
+  <p>{ctaBody}</p>
+  <a class="btn btn-lg" href="#tools">{d.nav.allTools} <span aria-hidden="true">→</span></a>
 </section>
