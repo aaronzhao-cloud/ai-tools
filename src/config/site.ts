@@ -30,7 +30,7 @@ export const site = {
   hubDomain: hub.domain,
   adsEnabled: true,
   adsenseClientId: 'ca-pub-4539828417898921', // AdSense：aivista.app 站点所有权验证 + 展示
-  gaId: '', // GA4 衡量 ID；Cloudflare 环境变量 PUBLIC_GA_ID 优先
+  gaId: 'G-J0WRG7ZFT', // GA4 衡量 ID（aivista.app 数据流）；Cloudflare 环境变量 PUBLIC_GA_ID 优先
 };
 
 // 某个工具拆到独立域名后，把地址填这里。填了之后：

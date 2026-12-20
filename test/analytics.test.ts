@@ -13,7 +13,7 @@ test('analytics: GA4 script + content_group on every page layout', () => {
   for (const t of ["pageType = 'home'", "pageType = 'tool'", "pageType = 'page'"]) assert.ok(src.includes(t), t);
   assert.ok(src.includes('PUBLIC_GA_ID'));
   const site = read('src/config/site.ts');
-  assert.match(site, /gaId:\s*''/);
+  assert.match(site, /gaId:\s*'G-[A-Z0-9]{6,}'/);
 });
 
 test('analytics: full tool funnel events wired in BaseLayout', () => {
