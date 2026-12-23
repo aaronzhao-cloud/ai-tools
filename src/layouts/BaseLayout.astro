@@ -23,6 +23,8 @@ const d = t(locale);
 const langTag = HTML_LANG[locale] ?? locale;
 const ogImage = `${site.domain}/og.png`;
 const gaId = ((import.meta.env.PUBLIC_GA_ID as string | undefined) || site.gaId || '').trim();
+// 广告（AdSense）只在营销类同意后才加载；脚本由 /cookie-consent.js 统一注入
+const adsClient = site.adsEnabled && site.adsenseClientId ? site.adsenseClientId : '';
 // GA4 content_group: home | tool | page (single-tool sites: '/' is a tool).
 const rawPath = (canonical.replace(site.domain, '') || '/').split('#')[0].split('?')[0];
 const pagePath = rawPath.endsWith('/') ? rawPath : rawPath + '/';
@@ -104,24 +106,24 @@ const ctaLabel = isSingleSite ? d.nav.moreTools : d.nav.allTools;
         }
       })();
     </script>
-    {gaId && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>}
-    <script is:inline define:vars={{ gaId, pageType, pageName }}>
+    <script is:inline>
+      // Cookie 同意（v54 百站中台统一组件）：默认全部拒绝，用户同意后 /cookie-consent.js 才注入 gtag.js / AdSense
       window.dataLayer = window.dataLayer || [];
       window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
-      window.__ctPage = { type: pageType, name: pageName };
-      window.gtag('js', new Date());
-      if (gaId) window.gtag('config', gaId, { content_group: pageType });
+      window.gtag('consent', 'default', {
+        ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied',
+      });
     </script>
+    <script is:inline define:vars={{ gaId, pageType, pageName, adsClient }}>
+      if (gaId) window.__AV_GA4__ = gaId;
+      window.__AV_GA_GROUP__ = pageType;
+      if (adsClient) window.__AV_ADS_CLIENT__ = adsClient;
+      window.__ctPage = { type: pageType, name: pageName };
+    </script>
+    <script is:inline src="/cookie-consent.js?v=4" defer></script>
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     {site.adsEnabled && site.adsenseClientId && (
-      <>
-        <meta name="google-adsense-account" content={site.adsenseClientId} />
-        <script
-          async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsenseClientId}`}
-          crossorigin="anonymous"
-        ></script>
-      </>
+      <meta name="google-adsense-account" content={site.adsenseClientId} />
     )}
   </head>
   <body>
@@ -187,6 +189,7 @@ const ctaLabel = isSingleSite ? d.nav.moreTools : d.nav.allTools;
             <a href={href(locale, '/#how')}>{d.nav.how}</a>
             <a href={href(locale, '/privacy/')}>{d.nav.privacy}</a>
             <a href={href(locale, '/terms/')}>{d.nav.terms}</a>
+            <a href="/cookies" data-cookie-settings>Cookie settings</a>
             {isSingleSite && <a href={`${site.hubDomain}/`}>{d.nav.moreTools}</a>}
           </div>
           <div>© {new Date().getFullYear()} {site.name} · <a href={`mailto:${site.email}`}>{site.email}</a></div>
