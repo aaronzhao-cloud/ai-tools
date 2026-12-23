@@ -129,11 +129,15 @@
     var client = typeof win.__AV_ADS_CLIENT__ === "string" ? win.__AV_ADS_CLIENT__ : "";
     if (!client || adsenseLoaded) return;
     adsenseLoaded = true;
+    // 页面自己的广告位脚本（如 devtools 的 AdSlot）若已把 ins 推进队列，脚本加载后会自动处理，这里不重复 push
+    var preQueued = false;
+    try { preQueued = !!(win.adsbygoogle && win.adsbygoogle.length); } catch (e) {}
     var s = doc.createElement("script");
     s.async = true;
     s.crossOrigin = "anonymous";
     s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(client);
     (doc.head || doc.documentElement).appendChild(s);
+    if (preQueued) return;
     try {
       var slots = doc.querySelectorAll("ins.adsbygoogle");
       for (var i = 0; i < slots.length; i++) {
@@ -343,8 +347,17 @@
     }
   }
 
+  function reattach() {
+    // Astro View Transitions 会替换 body：把同意条/弹窗重新挂回去（显示状态不变）
+    try {
+      if (banner && banner.parentNode !== doc.body) doc.body.appendChild(banner);
+      if (overlay && overlay.parentNode !== doc.body) doc.body.appendChild(overlay);
+    } catch (e) {}
+  }
+
   function init() {
     var s = readState();
+    doc.addEventListener("astro:page-load", reattach);
     // 老访客每次加载都重发 consent update（Consent Mode 自己不存状态）
     applyConsent(s);
     bindFooterEntry();
