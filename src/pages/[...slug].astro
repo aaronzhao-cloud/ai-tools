@@ -99,10 +99,20 @@ if (tool) {
   availableLocales = ALL_LANGS;
   jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: site.name,
-    url: `${site.domain}${localizePath(locale, '/')}`,
-    inLanguage: locale,
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        name: site.name,
+        url: `${site.domain}${localizePath(locale, '/')}`,
+        inLanguage: locale,
+      },
+      {
+        '@type': 'Organization',
+        name: site.name,
+        url: `${site.domain}/`,
+        logo: `${site.domain}/favicon.svg`,
+      },
+    ],
   };
 }
 ---
