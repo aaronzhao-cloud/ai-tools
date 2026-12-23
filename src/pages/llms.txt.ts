@@ -16,7 +16,7 @@ export const GET: APIRoute = () => {
     const url = `${base}/${t.slug}/`;
     lines.push(`- [${t.name}](${url}): ${t.description}`);
   }
-  lines.push('', '## AI tools', '', '- [AI Resume Tailor](https://aivista.app/resume-tailor/): Paste your resume and a job description to get an ATS match score, a tailored plain-text resume rewritten from your real experience, and the keywords you are missing. First try is free; more via credits or subscription.', '');
+  lines.push('', '## AI tools', '', '- [AI Resume Tailor](https://aivista.app/resume-tailor/): Paste your resume and a job description to get an ATS match score, a tailored plain-text resume rewritten from your real experience, and the keywords you are missing. First try is free; more via credits or subscription.', '- [Nano Banana 3 Prompt Generator](https://aivista.app/nano-banana-3-prompts/): Describe an image idea and get 3 ready-to-paste Nano Banana 3 prompts written in its 6-part formula (shot, subject, counts, setting, light, camera), with an edit mode that adds a keep clause. First try is free; more via credits or subscription.', '');
   lines.push('', '## Pricing', '', 'All tools are free to use. No signup. Some pages may show ads. The AI Resume Tailor has one free try per visitor; more runs need credits or a subscription.', '');
   lines.push('## Privacy', '', 'Tools that say they run in your browser process files locally: documents are not uploaded to a server. Pages may use privacy-friendly analytics to count visits.', '');
   lines.push('## Languages', '', `Available in ${LOCALE_DEFS.length} languages, including English (root), /es/, /de/, /fr/, /pt/, /ja/, /ko/ and /zh/.`, '');
