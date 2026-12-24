@@ -5,7 +5,7 @@ import { site } from '../../config/site';
 
 const canonical = `${site.domain}/alternatives/`;
 const description =
-  'Free browser-based alternatives to upload-heavy tools like iLovePDF, Smallpdf and CamScanner: same core jobs, no upload, no account, no watermark.';
+  'Free browser-based alternatives to iLovePDF, Smallpdf, CamScanner, TinyPNG, iLoveIMG and OnlineOCR: same core jobs, no upload, no account, no watermark.';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -34,15 +34,16 @@ const jsonLd = {
   ],
 };
 ---
-<BaseLayout title="Free Alternatives to iLovePDF, Smallpdf & CamScanner — No Upload" description={description} canonical={canonical} jsonLd={jsonLd}>
+<BaseLayout title="Free No-Upload Alternatives to iLovePDF, Smallpdf, TinyPNG & More" description={description} canonical={canonical} jsonLd={jsonLd}>
   <article class="alt">
     <nav class="alt-crumbs" aria-label="Breadcrumb">
       <a href="/">Home</a><span>/</span><span>Alternatives</span>
     </nav>
     <h1>Free alternatives that run in your browser</h1>
     <p class="alt-lead">
-      Same everyday jobs — merge and split PDFs, shrink files under an upload limit, scan paper to a clean PDF — without
-      uploading your documents to someone else’s server, creating an account or paying for a watermark.
+      Same everyday jobs — merge and split PDFs, shrink files under an upload limit, scan paper to a clean PDF, compress
+      images to an exact KB size, convert HEIC photos or pull text out of a scan — without uploading your files to someone
+      else’s server, creating an account or paying for a watermark.
     </p>
 
     <div class="alt-tools">

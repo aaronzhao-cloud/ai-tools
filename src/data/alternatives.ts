@@ -336,6 +336,293 @@ export const alternatives: AltArticle[] = [
       },
     ],
   },
+  {
+      slug: 'tinypng-alternative-no-upload',
+      target: 'TinyPNG',
+      title: 'TinyPNG Alternative With No Upload and No 5 MB Limit — Free',
+      description:
+        'Free TinyPNG alternative that compresses JPG, PNG and WebP in your browser — no upload, no 5 MB cap, no sign-up. Shrink an image to an exact KB target.',
+      h1: 'TinyPNG alternative with no upload: compress images to an exact KB size in your browser',
+      lead:
+        'TinyPNG is very good at what it does — “looks the same, weighs less” compression — but the free web version works by uploading your files to its servers, with a 20-image batch cap, a 5 MB limit per image and 3 format conversions per session. If your photo is larger than 5 MB, has to hit an exact KB limit for a portal, or is a private screenshot you would rather not upload, a browser compressor does the same job on your own device.',
+      updated: '2026-12-24',
+      verdict:
+        'Short version: for shrinking ordinary JPG, PNG and WebP photos to a size limit, a browser compressor is quicker to use, has no upload and no 5 MB cap. Keep TinyPNG for AVIF or JPEG XL output, flat-colour PNG artwork where its smart lossy pass beats basic re-encoding, or big drag-and-drop batches you run every week.',
+      table: {
+        columns: ['', 'TinyPNG (free web)', 'AI Vista browser compressor'],
+        rows: [
+          ['Where images are processed', 'Uploaded to TinyPNG servers', 'Inside your browser tab — nothing is sent'],
+          ['Free limits', 'Up to 20 images at once, max 5 MB each; 3 conversions per session (check tinypng.com)', 'No daily counter, no batch cap, no 5 MB ceiling — only your device’s memory'],
+          ['Account required', 'No', 'No account at all'],
+          ['Exact target size', 'No — it chooses the best quality for you', 'Yes — pick 200, 100, 50 or 20 KB (or any custom KB) and quality auto-tunes to fit'],
+          ['Output formats', 'PNG, JPG, WebP, AVIF, JPEG XL, SVG and GIF, kept in their format', 'JPG or WebP, from JPG, PNG or WebP input'],
+          ['Smart lossy compression', 'Yes — its speciality', 'Basic canvas re-encoding; great for photos, weaker on flat-colour PNG logos'],
+          ['Works offline after page load', 'No', 'Yes'],
+        ],
+      },
+      sections: [
+        {
+          h: 'What “no upload” means for your images',
+          p: [
+            'A regular online compressor has to receive the picture before it can shrink it. That is normal and legitimate, but it does mean a copy of the photo leaves your device and falls under that service’s retention policy.',
+            'A browser compressor uses the canvas encoder built into your own browser to re-encode the picture in memory. The file is never sent anywhere. Load the page first, then turn off Wi-Fi — the tool still works, which is the simplest proof that it is local.',
+          ],
+        },
+        {
+          h: 'TinyPNG vs browser compression: what is the same and what is different',
+          p: [
+            'For everyday jobs the result is close enough: a 4 MB phone photo becomes a few hundred KB, a screenshot rejected by an upload form drops under 200 KB, and WebP output is usually smaller than the original JPG. The difference is where the work happens and what controls you get.',
+            'TinyPNG’s smart lossy pass removes detail the eye cannot see, which makes it especially strong on flat-colour PNG graphics and logos, and it can output AVIF or JPEG XL. The browser tool here re-encodes to JPG or WebP and auto-tunes quality until the file fits the target size — ideal when a form says “max 100 KB”, which is exactly the case TinyPNG does not let you aim for.',
+          ],
+        },
+        {
+          h: 'How to compress a photo to 100 KB without uploading it',
+          steps: [
+            'Open the Compress Image to KB tool — it loads entirely into your browser.',
+            'Pick the photo. Choose 100 KB (or 200, 50, 20 KB, or type a custom number) and an output format: JPG for the smallest file, WebP to keep transparency.',
+            'Press Compress image. Quality is lowered step by step until the file fits the target size.',
+            'Download the result. If the picture looks soft, raise the target a little or set Max width closer to the original.',
+          ],
+        },
+        {
+          h: 'When you should still use TinyPNG',
+          list: [
+            'You need AVIF or JPEG XL output, or have to keep the original format.',
+            'You are shrinking flat-colour PNG logos and illustrations where its “removes detail you cannot see” pass still wins.',
+            'You run big drag-and-drop batches every week and already pay for Web Pro or Web Ultra.',
+            'You call the Tinify API inside your own build pipeline.',
+          ],
+        },
+        {
+          h: 'A quick privacy checklist for any online image compressor',
+          list: [
+            'Does the page say the image is uploaded, or processed in your browser?',
+            'Is there a free file-size cap — 5 MB is common — and what happens to bigger photos?',
+            'Is there a batch counter, ads or a watermark on the free tier?',
+            'Can you run it once with the network disconnected? If yes, it is local.',
+          ],
+        },
+      ],
+      tools: [
+        { href: '/tools/compress-image/', name: 'Compress Image to KB', note: 'Shrink a JPG, PNG or WebP to an exact size such as 100 KB — in your browser' },
+        { href: '/tools/image-converter/', name: 'Image Converter', note: 'Batch convert between PNG, JPG, WebP and AVIF with quality control' },
+        { href: '/tools/heic-to-jpg/', name: 'HEIC to JPG', note: 'Convert iPhone HEIC photos to JPG locally, then compress them' },
+        { href: '/tools/jpg-to-pdf/', name: 'JPG to PDF', note: 'Put compressed photos into one PDF for a form or printout' },
+      ],
+      faq: [
+        {
+          q: 'Is there a free TinyPNG alternative that does not upload my images?',
+          a: 'Yes. A browser-based compressor re-encodes the image inside your own browser tab, so the file is never uploaded. You can pick a target size such as 100 KB and download the result without an account.',
+        },
+        {
+          q: 'Can I compress images larger than 5 MB?',
+          a: 'Yes. The browser tool has no 5 MB cap — the only practical limit is your device’s memory. Very large images simply take a bit longer to re-encode.',
+        },
+        {
+          q: 'Can I choose the exact output size, like 100 KB or 200 KB?',
+          a: 'Yes. Pick a preset such as 200, 100, 50 or 20 KB or type a custom number. Quality is adjusted step by step until the file fits, which is useful for upload forms with strict limits.',
+        },
+        {
+          q: 'Will the image look the same as after TinyPNG?',
+          a: 'For photos it is usually close. TinyPNG’s smart lossy pass is stronger on flat-colour PNG logos and illustrations, and it can output AVIF or JPEG XL. If you need those, keep TinyPNG for that job.',
+        },
+        {
+          q: 'Does the browser compressor add a watermark or require sign-up?',
+          a: 'No. There is no watermark, no account and no daily task counter.',
+        },
+      ],
+    },
+    {
+      slug: 'iloveimg-alternative',
+      target: 'iLoveIMG',
+      title: 'iLoveIMG Alternative With No Upload or Ads — Compress Images Free',
+      description:
+        'Free iLoveIMG alternative that compresses, resizes and converts images in your browser. No upload, no ads, no sign-up, and you can aim for an exact KB size.',
+      h1: 'iLoveIMG alternative with no upload: compress, convert and resize images in your browser',
+      lead:
+        'iLoveIMG is the image side of the iLovePDF family — a tidy set of compress, resize, crop and convert tools. The free plan still uploads your pictures to process them, limits how much it will handle and shows ads, with Premium sold as unlimited processing. For the everyday jobs most people use it for, your own browser can compress, resize and convert images without an upload and without seeing an ad.',
+      updated: '2026-12-24',
+      verdict:
+        'Short version: to compress a photo to a size limit, resize it by width, convert between PNG, JPG and WebP, or turn iPhone HEIC photos into JPG, browser tools do it locally with no upload or account. Keep iLoveIMG for its AI extras — background removal, face blur, upscaling, watermarking — or when you need cropping and rotating in the same place.',
+      table: {
+        columns: ['', 'iLoveIMG (free plan)', 'AI Vista browser image tools'],
+        rows: [
+          ['Where images are processed', 'Uploaded to iLoveIMG servers', 'Inside your browser tab — nothing is sent'],
+          ['Free plan', 'Limited document processing and ads; Premium for unlimited processing (check iLoveIMG pricing)', 'No task counter, no ads, no watermark, no account'],
+          ['Aim for an exact size', 'Compress lowers quality/size; an exact KB is not guaranteed', 'Yes — name 200, 100, 50 or 20 KB and quality auto-tunes to fit'],
+          ['Resize', 'Yes, with width/height and percentage options', 'Max width control inside the compressor'],
+          ['Format conversion', 'PNG, JPG and many other formats', 'PNG, JPG, WebP and AVIF, plus HEIC to JPG — locally'],
+          ['AI extras: remove background, blur face, upscale, watermark, meme', 'Yes, via AI tools and credits', 'No — use a dedicated service for these'],
+          ['Works offline after page load', 'No', 'Yes'],
+        ],
+      },
+      sections: [
+        {
+          h: 'Why an upload-free image toolkit matters',
+          p: [
+            'Any “online” converter has to receive the picture before it can process it. That is fine for a public product photo, but people also run ID scans, medical letters, screenshots of chats and photos of kids through these tools. Once uploaded, a copy sits on someone else’s server and follows that company’s retention policy.',
+            'A browser tool does the work with the codecs already inside your browser: the picture is decoded, resized and re-encoded in memory. Nothing leaves the device, and the page keeps working if you disconnect from the internet after it loads.',
+          ],
+        },
+        {
+          h: 'iLoveIMG vs browser tools: what matches and what does not',
+          p: [
+            'Compressing under a limit, resizing to a width and converting to JPG or WebP are the three jobs most people open iLoveIMG for, and browser tools handle all three. In fact, being able to type the target size is often quicker than guessing a quality percentage.',
+            'Where iLoveIMG still has an edge is breadth: cropping, rotating, adding a watermark, making memes, and the AI extras such as background removal and face blur are not something a plain compressor does. If that is your job, iLoveIMG — or a dedicated editor — is the right tool.',
+          ],
+        },
+        {
+          h: 'How to compress an image for a web form without uploading it',
+          steps: [
+            'Open the Compress Image to KB tool.',
+            'Choose the picture and a target such as 200 KB or 100 KB. Pick JPG for the smallest file, or WebP if you need transparency.',
+            'If the picture is huge, set Max width (for example 1600 px) so it is also resized along the way.',
+            'Press Compress image, check the preview and download it.',
+          ],
+        },
+        {
+          h: 'How to convert iPhone HEIC photos to JPG in your browser',
+          steps: [
+            'Open the HEIC to JPG tool and pick one or more .heic photos — they are converted on your device.',
+            'Download the JPGs. If a form has a size limit, run them through the compressor next.',
+            'Need PNG, WebP or AVIF instead? Use the Image Converter.',
+          ],
+        },
+        {
+          h: 'When iLoveIMG is still the better choice',
+          list: [
+            'You want background removal, face blur, upscaling or watermarking in the same place.',
+            'You need cropping and rotating with a visual editor.',
+            'You are editing 100+ images at once and already pay for Premium.',
+            'You are on a locked-down computer where running local processing is awkward.',
+          ],
+        },
+      ],
+      tools: [
+        { href: '/tools/compress-image/', name: 'Compress Image to KB', note: 'Hit 200, 100, 50 or 20 KB — quality auto-tunes, plus optional max width' },
+        { href: '/tools/image-converter/', name: 'Image Converter', note: 'Batch convert PNG, JPG, WebP and AVIF in your browser' },
+        { href: '/tools/heic-to-jpg/', name: 'HEIC to JPG', note: 'Turn iPhone HEIC photos into JPG without uploading them' },
+        { href: '/tools/image-ocr/', name: 'Image OCR', note: 'Pull the text out of a screenshot or photo locally' },
+        { href: '/tools/jpg-to-pdf/', name: 'JPG to PDF', note: 'Combine photos into one PDF, A4 or original size' },
+      ],
+      faq: [
+        {
+          q: 'Is there a free iLoveIMG alternative with no upload?',
+          a: 'Yes. Browser-based image tools compress, resize and convert pictures inside your own browser tab, so the files are never uploaded and you do not need an account.',
+        },
+        {
+          q: 'Can I compress an image to an exact KB size?',
+          a: 'Yes. Enter a target such as 200, 100, 50 or 20 KB, or any custom value, and the tool lowers quality step by step until the image fits.',
+        },
+        {
+          q: 'Does it resize images too?',
+          a: 'Yes, partly. The compressor has a Max width setting so the image is scaled down while it is compressed. For cropping, rotating or editing a single image, use a dedicated editor or iLoveIMG.',
+        },
+        {
+          q: 'Can I convert HEIC photos from an iPhone?',
+          a: 'Yes. The HEIC to JPG tool converts iPhone photos locally, and the Image Converter handles PNG, JPG, WebP and AVIF.',
+        },
+        {
+          q: 'Does the free version add watermarks or ads?',
+          a: 'No. There is no watermark, no advertising block and no daily task counter.',
+        },
+      ],
+    },
+    {
+      slug: 'onlineocr-alternative',
+      target: 'OnlineOCR.net',
+      title: 'OnlineOCR.net Alternative That Runs in Your Browser — Free, Private',
+      description:
+        'Free OnlineOCR.net alternative: extract text from images and add a searchable text layer to scanned PDFs right in your browser — no upload, English OCR.',
+      h1: 'OnlineOCR alternative with no upload: image-to-text and searchable PDF in your browser',
+      lead:
+        'OnlineOCR.net is a long-running web OCR service: guest mode is capped per hour, a free account adds a limited page quota, and it recognises 46 languages. The trade-off is the same as with most online converters — the scanned page or photo is uploaded to its servers first. If your documents are in English, a browser OCR engine can read the text and even add a searchable layer to a scanned PDF locally.',
+      updated: '2026-12-24',
+      verdict:
+        'Short version: for English screenshots, receipts, letters and printed PDF scans, browser OCR gives you the text with no upload and no hour cap. Keep OnlineOCR.net (or a dedicated OCR app) for its 46 languages, layout-preserving Word/Excel exports, or handwriting.',
+      table: {
+        columns: ['', 'OnlineOCR.net (free)', 'AI Vista browser OCR'],
+        rows: [
+          ['Where files are processed', 'Uploaded to OnlineOCR servers', 'Inside your browser tab — nothing is sent'],
+          ['Free limits', 'Guest mode is capped per hour; a free account adds a limited page quota (check onlineocr.net)', 'No daily counter, no sign-up'],
+          ['Languages', '46 languages including Chinese, Japanese, Korean and European languages', 'English — the built-in OCR model is the English one'],
+          ['Image to editable text', 'Yes — exports Word, Excel, RTF, HTML, TXT', 'Yes — plain text you can copy or save as .txt'],
+          ['Scanned PDF to searchable PDF', 'Converts scans to editable documents (check its output options)', 'Yes — adds an invisible text layer to every page locally'],
+          ['Tables, columns and handwriting', 'Better on paid tiers', 'No — plain reading-order text, suited to receipts, letters and printed pages'],
+          ['Works offline after page load', 'No', 'Yes — engine and language data load from the same site, then run locally'],
+        ],
+      },
+      sections: [
+        {
+          h: 'What “runs in your browser” means for OCR',
+          p: [
+            'A web OCR service sends your scan to a server, runs recognition there and sends back the text. A browser OCR tool downloads the recognition engine and its language data from the site instead, and runs them inside your tab using WebAssembly. Your page never leaves your device.',
+            'The engine loads once from this site — no other server is involved — and the recognition itself happens locally. After the page has loaded, disconnecting from the network does not stop it, which is the simplest way to prove nothing is uploaded.',
+          ],
+        },
+        {
+          h: 'OnlineOCR vs browser OCR: what is the same and what is different',
+          p: [
+            'For a clean English screenshot, a printed receipt or a typed letter that was scanned, the extracted text is usually good enough to copy straight out. Adding a searchable text layer to a scanned PDF means you can press Ctrl+F in your PDF reader and find words on pages that previously had no text.',
+            'The gaps are languages and layout. Browser OCR here recognises English, so documents in Chinese, Japanese, Korean or European languages need a service like OnlineOCR.net or a paid OCR tool. The same goes for preserving columns and tables in a Word export, and for handwriting.',
+          ],
+        },
+        {
+          h: 'How to extract text from an image without uploading it',
+          steps: [
+            'Open the Image to Text (OCR) tool — the engine is loaded from this site and runs in your browser.',
+            'Pick a screenshot or photo with clear, printed English text.',
+            'Wait for recognition to finish, then copy the text or save it as a .txt file.',
+            'If the photo is skewed or blurry, straighten or crop it first — OCR accuracy depends a lot on the input.',
+          ],
+        },
+        {
+          h: 'How to make a scanned PDF searchable in your browser',
+          steps: [
+            'Open the OCR PDF tool and choose the scanned PDF. Each page is rendered inside your browser.',
+            'The OCR engine reads the page and adds an invisible text layer on top of the original scan.',
+            'Download the new PDF. The pages still look the same, but now you can select and search the text.',
+          ],
+        },
+        {
+          h: 'When you should still use OnlineOCR.net or a dedicated OCR app',
+          list: [
+            'The document is in a language other than English.',
+            'You need tables and multi-column layouts exported to Word or Excel.',
+            'You are reading handwriting.',
+            'You have a 200-page batch and need speed; a desktop OCR application is more comfortable for that.',
+          ],
+        },
+      ],
+      tools: [
+        { href: '/tools/image-ocr/', name: 'Image to Text (OCR)', note: 'Extract English text from a screenshot or photo — locally, copy or save .txt' },
+        { href: '/tools/ocr-pdf/', name: 'OCR PDF', note: 'Add an invisible text layer to a scanned PDF so you can search it' },
+        { href: '/tools/scan-to-pdf/', name: 'Scan to PDF', note: 'Turn photos of paper into one clean PDF before running OCR' },
+        { href: '/tools/pdf-to-jpg/', name: 'PDF to JPG', note: 'Export PDF pages as images if you need to OCR them one by one' },
+      ],
+      faq: [
+        {
+          q: 'Is there a free OnlineOCR alternative that does not upload my files?',
+          a: 'Yes. The browser OCR tools here run the recognition engine inside your own browser tab, so the picture or PDF is never uploaded. They are free and need no account.',
+        },
+        {
+          q: 'Which languages does the browser OCR support?',
+          a: 'English. The built-in recognition model is the English one. If you need Chinese, Japanese, Korean or European languages, OnlineOCR.net lists 46 languages, or use a dedicated OCR app.',
+        },
+        {
+          q: 'Can it make a scanned PDF searchable?',
+          a: 'Yes. The OCR PDF tool adds an invisible text layer to every page in your browser, so the scan looks the same but the text can be selected and searched.',
+        },
+        {
+          q: 'How accurate is browser OCR?',
+          a: 'On clean, printed English text — screenshots, receipts, typed letters — it is usually reliable. Skewed photos, low resolution, tables and handwriting reduce accuracy; straighten and crop the image first if you can.',
+        },
+        {
+          q: 'Does OnlineOCR.net have free limits?',
+          a: 'Yes. Its guest mode is capped per hour and a free account adds a limited page quota; check its site for the current numbers, as tiers change. The browser tools here have no daily counter.',
+        },
+      ],
+    },
 ];
 
 export const altBySlug = (slug: string) => alternatives.find((a) => a.slug === slug);
