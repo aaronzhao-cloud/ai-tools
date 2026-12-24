@@ -19,6 +19,8 @@ export type Tool = {
   locales?: string[];
   /** True = 主页只留工具本体，不渲染侧栏 How it works / FAQ 区块；说明统一放 /<slug>/guide/。 */
   guideOnly?: boolean;
+  /** 主页顶部那条轻量 guide 链接的文案，默认 Pricing guide。 */
+  guideLabel?: string;
 };
 
 export const tools: Tool[] = [
@@ -362,6 +364,153 @@ export const tools: Tool[] = [
     updated: '2026-12-24',
     locales: ['en'],
     guideOnly: true,
+  },
+  {
+    slug: 'anthropic-max',
+    category: 'calc',
+    emoji: '🟠',
+    name: 'Anthropic Max Pricing Calculator',
+    brand: 'Anthropic Max Cost',
+    brandHtml: 'Anthropic Max <span>Cost</span>',
+    title: 'Anthropic Max Pricing Calculator — Is $100 Max Worth It?',
+    description:
+      'Estimate your monthly Claude API-equivalent cost, see when Anthropic Max at $100 beats Pro, Ultra and pay-as-you-go API, and weigh its $100 API credits.',
+    h1: 'Anthropic Max pricing calculator: is Max worth $100 a month?',
+    intro:
+      'See what your Claude usage would cost on the API, then compare that bill with Pro, Max and Ultra. Quick presets and live results — nothing leaves your browser.',
+    steps: [
+      'Pick a Claude model and a usage preset that matches how you work.',
+      'Adjust requests per day, tokens and cache rates to match your real sessions.',
+      'Compare the API-equivalent bill with Pro, Max and Ultra, plus Max’s included API credits.',
+    ],
+    faq: [
+      {
+        q: 'How much does Anthropic Max cost?',
+        a: 'Max is $100 per month before tax. Ultra is $200/month; Pro is $20/month or $17/month with annual billing ($200 billed upfront). Prices checked December 24, 2026 on claude.com/pricing.',
+      },
+      {
+        q: 'What does Max include over Pro?',
+        a: 'Max gives 5x Pro usage every 5 hours and every week, Fable included up to half your weekly limit, $100/month in Claude Platform API credits, priority access at high traffic times, early access to advanced features, and everything in Pro including Claude Code.',
+      },
+      {
+        q: 'When is Max cheaper than paying for the Claude API?',
+        a: 'When your monthly API-equivalent usage at your real token and cache mix costs more than $100. Use the calculator above to see your own break-even requests per day. There is no fixed message count because token use varies with the model, context and tools.',
+      },
+      {
+        q: 'Are the $100 API credits the same as Max plan usage?',
+        a: 'No. Plan usage covers Claude apps and Claude Code under the five-hour and weekly limits. The $100/month API credit is for building on the Claude Platform API, is separate from plan usage, and does not roll over to the next month.',
+      },
+      {
+        q: 'Is Max or Ultra right for me?',
+        a: 'Max ($100) gives 5x Pro usage every 5 hours and weekly. Ultra ($200) gives 10x Pro weekly usage, no 5-hour limit for verified accounts and $200/month in API credits. If you rarely hit the 5-hour cap and your API-equivalent usage is under $200, Max is the cheaper step up.',
+      },
+      {
+        q: 'Does this calculator send my usage data anywhere?',
+        a: 'No. Everything runs in your browser; nothing you enter is uploaded or stored.',
+      },
+    ],
+    updated: '2026-12-24',
+    locales: ['en'],
+    guideOnly: true,
+    guideLabel: 'Pricing guide',
+  },
+  {
+    slug: 'apple-virtualization',
+    category: 'calc',
+    emoji: '💻',
+    name: 'Apple Virtualization Picker',
+    brand: 'Apple Virt Picker',
+    brandHtml: 'Apple Virt <span>Picker</span>',
+    title: 'Apple Virtualization vs UTM, OrbStack & Parallels (2026)',
+    description:
+      'Compare Apple Virtualization framework, UTM, OrbStack, Docker Desktop and Parallels Desktop on price, Windows/Linux support, GUI and containers. Free picker.',
+    h1: 'Apple Virtualization vs UTM, OrbStack, Docker Desktop & Parallels',
+    intro:
+      'Pick what you need to run, your budget and who will use it to get a Mac virtualization pick with a runner-up, or compare all five options side by side. Prices and capabilities come from official vendor pages, checked December 24, 2026.',
+    steps: [
+      'Choose what you need to run: Windows apps, a Linux VM, a macOS VM, containers or a VM inside your own app.',
+      'Set your budget and whether it is for personal, commercial or team use.',
+      'Read the recommended option, the runner-up and the price note for your use case.',
+    ],
+    faq: [
+      {
+        q: 'Is Apple Virtualization framework free?',
+        a: 'Yes. It is a macOS developer framework included with macOS 11 and later; you build against it in Xcode with Swift or Objective-C. There is no standalone Apple VM app and no licence fee.',
+      },
+      {
+        q: 'Can Apple Virtualization run Windows?',
+        a: 'No. The framework runs macOS and Linux guests. For Windows 11 on Apple silicon, use UTM (free) or Parallels Desktop (paid, Microsoft-authorized).',
+      },
+      {
+        q: 'What is the difference between the Virtualization framework and UTM?',
+        a: 'Virtualization is a low-level API for developers embedding VMs in their own app. UTM is a finished, free and open-source app built on QEMU and Apple Virtualization that lets you create and run Windows, Linux, macOS and classic VMs without writing code.',
+      },
+      {
+        q: 'Is OrbStack or Docker Desktop better for containers on Mac?',
+        a: 'Both run Docker containers. OrbStack is Mac-only and free for personal use, with Pro at $8/user/month billed annually for commercial use. Docker Desktop is cross-platform, free for personal use, education, non-commercial open source and small businesses, and requires Pro from $9/user/month annual otherwise. For a team already using Docker across platforms, Docker Desktop is the safer default.',
+      },
+      {
+        q: 'Does Parallels Desktop include a Windows licence?',
+        a: 'No. Parallels is sold as a separate subscription: Standard $99.99/year list, Pro $119.99/year list and Business $149.99/year list (promos at check were lower). Windows 11 needs its own licence.',
+      },
+      {
+        q: 'Which option is cheapest for a Mac user who only needs Linux?',
+        a: 'UTM is free and open source, and Apple’s Virtualization framework is free if you are writing your own app. OrbStack is free for personal, non-commercial use; commercial use needs its $8/user/month Pro plan.',
+      },
+    ],
+    updated: '2026-12-24',
+    locales: ['en'],
+    guideOnly: true,
+    guideLabel: "Buyer's guide",
+  },
+  {
+    slug: 'moonshot-kimi',
+    category: 'calc',
+    emoji: '🌙',
+    name: 'Kimi API Pricing Calculator',
+    brand: 'Kimi API Cost',
+    brandHtml: 'Kimi API <span>Cost</span>',
+    title: 'Kimi API Pricing Calculator — K3.1 Pro Cache & Cost 2026',
+    description:
+      'Estimate Kimi K3.1 Pro, Highspeed and K3 API costs from tokens, cache hits, TTL and batch mode, in USD or CNY. Compare models and Kimi plans. Free.',
+    h1: 'Kimi API pricing calculator: K3.1 Pro, Highspeed & K3 cost',
+    intro:
+      'Estimate your monthly Kimi API bill from requests, tokens and cache behavior, switch between USD and CNY, and compare K3.1 Pro, Highspeed and K3 side by side. Runs entirely in your browser.',
+    steps: [
+      'Pick a Kimi model, currency and whether the workload can use the Batch API.',
+      'Enter requests, tokens, cache hit and cache write rates, then choose a 5-minute or 1-hour cache TTL.',
+      'Read the monthly estimate, cache savings and the same usage priced across all three models.',
+    ],
+    faq: [
+      {
+        q: 'How much does the Kimi API cost?',
+        a: 'Kimi API is pay-as-you-go and priced per million tokens. As of December 24, 2026, Kimi K3.1 Pro is $2 input / $10 output, cache hits $0.20 and cache writes $2 (5-minute) or $4 (1-hour). K3.1 Pro Highspeed is $4/$20, and Kimi K3 is $3/$15. CNY prices on the Chinese platform are ¥13/¥68, ¥26/¥136 and ¥20/¥100 respectively.',
+      },
+      {
+        q: 'What is Kimi K3.1 Pro’s context window?',
+        a: 'All current K3-series models support a 1,048,576-token (1M) context window. Kimi API prices do not tier up by context length, but longer prompts cost more simply because they contain more tokens.',
+      },
+      {
+        q: 'How does Kimi context caching work?',
+        a: 'The Kimi API automatically caches repeated request prefixes. Cache hits cost a fraction of uncached input: $0.20 versus $2.00 per million tokens on K3.1 Pro. Cache writes are billed separately by TTL: $2 per million for 5 minutes or $4 per million for 1 hour on K3.1 Pro. A longer TTL costs more up front but helps when requests arrive more than five minutes apart.',
+      },
+      {
+        q: 'Does Kimi offer a Batch API discount?',
+        a: 'Yes. Batch API is available for kimi-k3.1-pro and kimi-k3 and bills at 60% of standard prices. It is not listed for K3.1 Pro Highspeed, and it suits large, non-urgent jobs rather than interactive chat.',
+      },
+      {
+        q: 'Is Kimi membership the same as Kimi API?',
+        a: 'No. Kimi API is pay-as-you-go on the open platform with no subscription. Kimi membership (Free, Plus $19/mo, Pro $39/mo, Max $99/mo, Ultra $199/mo; annual billing lowers the effective monthly price) is a separate consumer plan with shared credits for Kimi apps and Kimi Code, not a fixed token allowance for API calls.',
+      },
+      {
+        q: 'What is Kimi K3.2 Flash pricing?',
+        a: 'Kimi has published K3.2 Flash at $0.30 input / $1.20 output, $0.006 cache hit, and $0.30 (5-minute) / $0.60 (1-hour) cache write per million tokens. As of December 24, 2026 it is not yet available on the self-serve Kimi API Platform; the official pricing page says to contact sales for access.',
+      },
+    ],
+    updated: '2026-12-24',
+    locales: ['en'],
+    guideOnly: true,
+    guideLabel: 'Pricing guide',
   },
 ];
 

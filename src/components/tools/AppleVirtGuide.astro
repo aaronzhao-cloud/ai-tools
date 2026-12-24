@@ -1,0 +1,154 @@
+---
+import GuideArticle from './GuideArticle.astro';
+import { toolBySlug } from '../../data/tools';
+import { VIRT_OPTIONS } from '../../lib/applevirt';
+
+const tool = toolBySlug('apple-virtualization')!;
+const sources = [
+  { href: 'https://developer.apple.com/documentation/virtualization', label: 'Apple Developer — Virtualization framework', note: 'API for macOS and Linux VMs, devices, networking and state save/restore' },
+  { href: 'https://developer.apple.com/documentation/virtualization/running-linux-in-a-virtual-machine', label: 'Apple Developer — Running Linux in a virtual machine', note: 'Same-architecture guest requirement; macOS 11+' },
+  { href: 'https://mac.getutm.app/', label: 'UTM — official site', note: 'Free and open source; Mac App Store edition; QEMU + Apple Virtualization backends' },
+  { href: 'https://orbstack.dev/pricing', label: 'OrbStack — pricing', note: 'Free personal use; Pro $8/user/month billed annually for commercial use' },
+  { href: 'https://www.docker.com/pricing/', label: 'Docker — pricing', note: 'Free eligibility; Pro, Team and Business per-user prices' },
+  { href: 'https://www.parallels.com/products/desktop/buy/', label: 'Parallels Desktop — buy and compare', note: 'Standard, Pro and Business prices; Windows 11 on Apple silicon support' },
+];
+const optionNotes: Record<string, string> = {
+  'apple-virtualization': 'No standalone app; you write Swift or Objective-C in Xcode. No Windows guest support and no x86 emulation on Apple silicon.',
+  utm: 'Windows 11 Arm setup and licence are your responsibility. QEMU emulation of x86/classic systems is slower than native ARM virtualisation.',
+  orbstack: 'Mac-only and aimed at containers and Linux machines; no Windows or macOS desktop guests.',
+  'docker-desktop': 'Containers only — no desktop Windows or macOS guest. Commercial use outside the small-business threshold needs a paid plan.',
+  parallels: 'Paid subscription plus a separate Windows licence. Overkill for plain Linux VMs or containers.',
+};
+---
+<GuideArticle
+  slug="apple-virtualization"
+  toolName="Apple Virtualization picker"
+  eyebrow="Buyer’s guide · Mac virtualization"
+  title="Apple Virtualization vs UTM, OrbStack, Docker Desktop and Parallels — buyer’s guide"
+  lead="Apple’s Virtualization framework is free but it is a developer API, not an app. This guide explains what the framework does, when a finished app such as UTM, OrbStack, Docker Desktop or Parallels saves you time, and how the picker scores them."
+  stamp="Official vendor pages checked December 24, 2026 · 7 min read"
+  accent="#2563eb"
+  accentDark="#1b4bc4"
+  accentSoft="#e8f0ff"
+  ctaFrom="#101b2b"
+  ctaTo="#25436b"
+  sources={sources}
+  ctaTitle="Get your own shortlist in three clicks"
+  ctaText="Choose what you need to run, your budget and who will use it. The picker returns a best match, a runner-up and the price caveats."
+  ctaLabel="Open the Mac VM picker"
+>
+  <div class="tg-snapshot">
+    <div class="tg-snap-card"><small>Apple Virtualization framework</small><b>$0</b><span>Free with macOS 11+, but requires Xcode and Swift coding</span></div>
+    <div class="tg-snap-card"><small>Best free finished app</small><b>UTM · $0</b><span>Open source; $9.99 one-time on the Mac App Store with same features</span></div>
+    <div class="tg-snap-card"><small>Best polished Windows app</small><b>Parallels · $99.99/yr</b><span>Standard list price; promos at check were lower. Windows licence separate</span></div>
+  </div>
+
+  <section class="tg-section">
+    <h2>How the picker scores the five options</h2>
+    <p class="tg-section-lead">The picker is deliberately simple: workload fit first, then budget, then licensing for personal versus commercial or team use.</p>
+    <div class="tg-steps">
+      <div class="tg-step"><span class="tg-step-num">1</span><div><h3>Score the job</h3><p>Each option gets a fit score for Windows apps, Linux VMs, macOS VMs, containers or building a VM into your own app. A tool that cannot do the job scores zero, regardless of price.</p></div></div>
+      <div class="tg-step"><span class="tg-step-num">2</span><div><h3>Apply the budget</h3><p>“Free only” penalises options that require a paid licence for the chosen use. Options with a free personal tier stay eligible; commercial use can still require a paid plan, which the result card calls out.</p></div></div>
+      <div class="tg-step"><span class="tg-step-num">3</span><div><h3>Pick the winner and runner-up</h3><p>The highest score wins. Ties break toward the lower annual cost and then the simpler option. The runner-up gives you a fallback if licensing or features differ in your case.</p></div></div>
+    </div>
+  </section>
+
+  <section class="tg-section">
+    <h2>What Apple Virtualization framework actually gives you</h2>
+    <p class="tg-section-lead">The Virtualization framework is a system framework that lets a Mac app create and run virtual machines in-process. It is the same underlying Apple-silicon virtualisation technology that apps can adopt, but Apple does not ship a Virtual Machine Manager app built on it.</p>
+    <div class="tg-compare-cards is-2">
+      <div class="tg-compare-card">
+        <span class="tg-tag tg-tag-good">Included</span>
+        <h3>What you get</h3>
+        <p>A Swift and Objective-C API for VM configuration, boot loaders, virtual CPUs and memory, VirtIO block and network devices, graphics devices, shared directories, and saving or restoring machine state. It supports macOS and Linux guests on macOS 11 or later.</p>
+      </div>
+      <div class="tg-compare-card">
+        <span class="tg-tag">Limits</span>
+        <h3>What you build or give up</h3>
+        <p>You write the app, UI, installer and device setup yourself. It runs a complete virtual machine of the same CPU architecture as the host (arm64 on Apple silicon, x86_64 on Intel), so it cannot emulate Windows x86 on an Apple-silicon Mac and does not support Windows guests.</p>
+      </div>
+    </div>
+    <p class="tg-note">That is why the framework is the right answer for “Build a VM app” and usually the wrong answer for “I just need a Linux or Windows desktop today.” Tools such as UTM wrap QEMU and Apple Virtualization in a finished app.</p>
+  </section>
+
+  <section class="tg-section">
+    <h2>Option-by-option: price, fit and watch-outs</h2>
+    <div class="tg-table-wrap">
+      <table class="tg-table">
+        <thead><tr><th>Option</th><th>Price</th><th>Best for</th><th>Watch-outs</th></tr></thead>
+        <tbody>
+          {VIRT_OPTIONS.map((o) => (
+            <tr>
+              <td data-label="Option"><b>{o.name}</b><small>{o.maker}</small></td>
+              <td data-label="Price"><b>{o.priceLabel}</b></td>
+              <td data-label="Best for">{o.bestFor}</td>
+              <td data-label="Watch-outs">{optionNotes[o.id]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tg-section">
+    <h2>Scenario playbook</h2>
+    <div class="tg-compare-cards is-2">
+      <div class="tg-compare-card">
+        <span class="tg-tag">Windows apps</span>
+        <h3>Parallels Desktop if you need polish, UTM if you need free</h3>
+        <p>Parallels is Microsoft-authorized for Windows 11 on Apple silicon and focuses on integration: shared folders, 3D acceleration (DirectX 11 / OpenGL 4.1), Coherence mode and drag-and-drop. UTM can run Windows 11 Arm for free, but setup, drivers and a Windows licence are on you, and it has less Mac integration.</p>
+      </div>
+      <div class="tg-compare-card">
+        <span class="tg-tag">Linux VM</span>
+        <h3>OrbStack for Mac-first dev, UTM for flexible VMs</h3>
+        <p>OrbStack is free for personal use and a strong fit for Mac developers who want fast Linux machines, SSH, Rosetta x86 emulation and containers in one lightweight app. Commercial use needs Pro at $8/user/month billed annually. UTM is completely free and supports more guest types, including macOS and emulated systems.</p>
+      </div>
+      <div class="tg-compare-card">
+        <span class="tg-tag">macOS VM</span>
+        <h3>UTM is the practical free choice</h3>
+        <p>UTM supports macOS guests on Apple silicon (macOS Monterey or later required by UTM) with snapshots and GUI management. Apple Virtualization framework is free for developers who want to embed macOS VM support. Parallels can also run macOS guests, but its price is hard to justify for testing alone.</p>
+      </div>
+      <div class="tg-compare-card">
+        <span class="tg-tag">Containers</span>
+        <h3>OrbStack for personal Macs, Docker Desktop for cross-platform teams</h3>
+        <p>OrbStack is a native Swift Mac app built as a lighter Docker Desktop alternative and adds full Linux machines. Docker Desktop remains the standard choice when a team spans Mac, Windows and Linux, with Docker Engine, Compose and Kubernetes in one installer. Check Docker’s free-tier eligibility before assuming $0 for work.</p>
+      </div>
+      <div class="tg-compare-card">
+        <span class="tg-tag">Build a VM app</span>
+        <h3>Apple Virtualization framework</h3>
+        <p>If you are shipping a Mac app that needs to create, boot, pause, save or restore a Linux or macOS VM, the Virtualization framework is the supported first-party API. You avoid bundling a separate hypervisor and keep the experience native to macOS.</p>
+      </div>
+      <div class="tg-compare-card">
+        <span class="tg-tag">Free and open source</span>
+        <h3>UTM for a GUI, Apple framework for code</h3>
+        <p>UTM is open source, free from its website or GitHub, and the Mac App Store edition is $9.99 one-time with the same features. Apple’s framework costs nothing but time. OrbStack and Docker Desktop are proprietary apps with free personal tiers; Parallels is paid.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tg-section">
+    <h2>Pricing fine print</h2>
+    <div class="tg-table-wrap">
+      <table class="tg-table">
+        <thead><tr><th>Option</th><th>Free use</th><th>Paid tiers</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Option">Apple Virtualization</td><td data-label="Free use">Free with macOS 11+</td><td data-label="Paid tiers">None</td><td data-label="Notes">Developer framework; requires Xcode</td></tr>
+          <tr><td data-label="Option">UTM</td><td data-label="Free use">Free open source</td><td data-label="Paid tiers">$9.99 one-time (Mac App Store)</td><td data-label="Notes">Same features; paid edition adds App Store updates/support</td></tr>
+          <tr><td data-label="Option">OrbStack</td><td data-label="Free use">Personal, non-commercial</td><td data-label="Paid tiers">Pro $8/user/mo annual ($96/yr)</td><td data-label="Notes">Pro required for commercial use</td></tr>
+          <tr><td data-label="Option">Docker Desktop</td><td data-label="Free use">Personal, education, non-commercial OSS, small businesses</td><td data-label="Paid tiers">Pro $11/mo or $9 annual; Team $16/$15; Business $24</td><td data-label="Notes">Small business = under 250 employees and under $10M revenue</td></tr>
+          <tr><td data-label="Option">Parallels Desktop</td><td data-label="Free use">None (trial only)</td><td data-label="Paid tiers">Standard $99.99/yr; Pro $119.99/yr; Business $149.99/yr; Standard one-time $219.99</td><td data-label="Notes">Promos at check: $54.99 / $65.99 / $97.49 per year. Windows licence separate</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tg-note">Prices are official list prices checked on December 24, 2026 and exclude tax. Promotions change frequently; confirm on the vendor page before buying.</p>
+  </section>
+
+  <section class="tg-section">
+    <h2>Questions before you pick</h2>
+    <div class="tg-faq-list">
+      {tool.faq.map((f) => (
+        <details class="tg-faq"><summary>{f.q}</summary><p>{f.a}</p></details>
+      ))}
+    </div>
+  </section>
+</GuideArticle>

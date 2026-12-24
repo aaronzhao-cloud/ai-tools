@@ -1,0 +1,174 @@
+---
+interface Source { href: string; label: string; note?: string }
+interface Props {
+  slug: string;
+  toolName: string;
+  eyebrow: string;
+  title: string;
+  lead: string;
+  stamp: string;
+  accent?: string;
+  accentDark?: string;
+  accentSoft?: string;
+  ctaFrom?: string;
+  ctaTo?: string;
+  sources: Source[];
+  ctaTitle: string;
+  ctaText: string;
+  ctaLabel: string;
+}
+const {
+  slug, toolName, eyebrow, title, lead, stamp,
+  accent = '#d95d39', accentDark = '#a84327', accentSoft = '#fdeee8',
+  ctaFrom = '#2b2118', ctaTo = '#5a3b2b',
+  sources, ctaTitle, ctaText, ctaLabel,
+} = Astro.props;
+const style = `--tg-accent:${accent};--tg-accent-dark:${accentDark};--tg-accent-soft:${accentSoft};--tg-cta-from:${ctaFrom};--tg-cta-to:${ctaTo};`;
+---
+<div class="tg" style={style}>
+  <nav class="tg-crumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">/</span>
+    <a href={`/${slug}/`}>{toolName}</a><span aria-hidden="true">/</span>
+    <span aria-current="page">Guide</span>
+  </nav>
+
+  <header class="tg-hero">
+    <p class="tg-eyebrow">{eyebrow}</p>
+    <h1>{title}</h1>
+    <p class="tg-lead">{lead}</p>
+    <div class="tg-hero-actions">
+      <a class="tg-btn" href={`/${slug}/`}><span aria-hidden="true">←</span> Back to the tool</a>
+      <span class="tg-stamp">{stamp}</span>
+    </div>
+  </header>
+
+  <slot />
+
+  <section class="tg-sources">
+    <h2>Sources</h2>
+    <ul>
+      {sources.map((s) => (
+        <li>
+          <a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a>{s.note ? ` — ${s.note}` : ''}
+        </li>
+      ))}
+    </ul>
+    <p>Official pages checked December 24, 2026. Vendors can change prices, limits or features at any time; confirm on the linked page before buying.</p>
+  </section>
+
+  <div class="tg-cta">
+    <div>
+      <h2>{ctaTitle}</h2>
+      <p>{ctaText}</p>
+    </div>
+    <a class="tg-btn tg-btn-light" href={`/${slug}/`}>{ctaLabel} <span aria-hidden="true">→</span></a>
+  </div>
+</div>
+
+<style is:global>
+  .tg { max-width: 980px; margin: 0 auto; padding: 36px 0 20px; text-align: left; }
+  .tg-crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12.5px; color: var(--muted); margin-bottom: 18px; }
+  .tg-crumbs a { color: var(--fg-soft); text-decoration: none; font-weight: 600; }
+  .tg-crumbs a:hover { color: var(--tg-accent-dark); }
+  .tg-hero { margin-bottom: 24px; }
+  .tg-eyebrow { margin: 0 0 8px; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.09em; color: var(--tg-accent-dark); }
+  .tg-hero h1 { margin: 0 0 12px; font-size: clamp(30px, 4vw, 44px); line-height: 1.12; letter-spacing: -1.1px; }
+  .tg-lead { margin: 0 0 16px; font-size: 17px; line-height: 1.62; color: var(--fg-soft); max-width: 760px; }
+  .tg-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .tg-stamp { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .tg-btn { display: inline-flex; align-items: center; gap: 7px; padding: 11px 18px; border-radius: 999px; background: var(--tg-accent); color: #fff; text-decoration: none; font-weight: 800; font-size: 14px; box-shadow: 0 8px 20px color-mix(in srgb, var(--tg-accent) 28%, transparent); transition: transform .15s ease; }
+  .tg-btn:hover { transform: translateY(-1px); }
+  .tg-btn-light { background: #fff; color: var(--tg-accent-dark); box-shadow: none; }
+
+  .tg-snapshot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 4px 0 28px; }
+  .tg-snap-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+  .tg-snap-card small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+  .tg-snap-card b { display: block; font-size: 25px; letter-spacing: -0.6px; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .tg-snap-card span { display: block; color: var(--fg-soft); font-size: 12.5px; line-height: 1.45; margin-top: 4px; }
+
+  .tg-section { margin-top: 30px; }
+  .tg-section h2, .tg-sources h2 { font-size: 23px; letter-spacing: -0.5px; margin: 0 0 12px; }
+  .tg-section-lead { margin: 0 0 14px; color: var(--fg-soft); font-size: 14.5px; line-height: 1.6; }
+  .tg-steps { display: grid; gap: 10px; }
+  .tg-step { display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+  .tg-step-num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--tg-accent-soft); color: var(--tg-accent-dark); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
+  .tg-step h3 { margin: 1px 0 5px; font-size: 16px; }
+  .tg-step p { margin: 0; color: var(--fg-soft); font-size: 14px; line-height: 1.6; }
+
+  .tg-example { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); gap: 14px; align-items: stretch; }
+  .tg-example-math, .tg-example-month { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+  .tg-math-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-bottom: 1px solid #eef1f6; font-size: 13px; }
+  .tg-math-row span { color: var(--fg-soft); }
+  .tg-math-row small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .tg-math-row b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tg-math-total { border-bottom: 0; padding-bottom: 0; font-weight: 800; }
+  .tg-math-total span { color: var(--fg); }
+  .tg-example-month { display: flex; flex-direction: column; background: #fbfcfe; }
+  .tg-example-month > span { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .tg-example-month > b { font-size: 34px; letter-spacing: -1px; margin: 4px 0 4px; }
+  .tg-example-month > p { margin: 0 0 12px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .tg-mini-bars { display: grid; gap: 8px; margin-top: auto; }
+  .tg-mini-bars div { display: grid; grid-template-columns: 96px minmax(0, 1fr) 60px; gap: 8px; align-items: center; font-size: 11.5px; color: var(--fg-soft); }
+  .tg-mini-bars i { display: block; height: 6px; min-width: 3px; border-radius: 999px; background: var(--tg-accent); }
+  .tg-mini-bars i.is-2 { background: #10b981; }
+  .tg-mini-bars i.is-3 { background: #f59e0b; }
+  .tg-mini-bars i.is-4 { background: #6366f1; }
+  .tg-mini-bars b { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .tg-compare-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .tg-compare-cards.is-4, .tg-compare-cards.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tg-compare-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .tg-compare-card h3 { margin: 0; font-size: 16px; }
+  .tg-compare-card p { margin: 0; color: var(--fg-soft); font-size: 13px; line-height: 1.55; flex: 1; }
+  .tg-tag { align-self: flex-start; font-size: 11px; font-weight: 800; color: var(--muted); background: var(--bg-soft); border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px; }
+  .tg-tag-good { color: #0a6b4c; background: #ecfdf5; border-color: #b7ebd2; }
+  .tg-note { margin: 12px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+  .tg-note a, .tg-sources a { color: var(--tg-accent-dark); font-weight: 600; }
+
+  .tg-table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+  .tg-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 560px; }
+  .tg-table th { text-align: left; color: var(--muted); font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 12px 12px 9px; border-bottom: 1px solid var(--line); }
+  .tg-table td { text-align: left; padding: 11px 12px; border-bottom: 1px solid #eef1f6; font-weight: 600; vertical-align: top; }
+  .tg-table tr:last-child td { border-bottom: 0; }
+  .tg-table td b { display: block; font-size: 12.5px; }
+  .tg-table td small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; line-height: 1.4; margin-top: 2px; }
+
+  .tg-faq-list { display: grid; gap: 9px; }
+  .tg-faq { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 0 16px; }
+  .tg-faq summary { cursor: pointer; padding: 14px 0; font-weight: 800; font-size: 14.5px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  .tg-faq summary::-webkit-details-marker { display: none; }
+  .tg-faq summary::after { content: '+'; flex: none; color: var(--tg-accent); font-size: 19px; line-height: 1; }
+  .tg-faq[open] summary::after { content: '−'; }
+  .tg-faq p { margin: 0 0 15px; color: var(--fg-soft); font-size: 14px; line-height: 1.65; }
+
+  .tg-sources { margin-top: 34px; padding: 18px 20px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; }
+  .tg-sources h2 { font-size: 17px; margin-bottom: 8px; }
+  .tg-sources ul { margin: 0 0 8px; padding-left: 18px; }
+  .tg-sources li { font-size: 13px; line-height: 1.7; color: var(--fg-soft); }
+  .tg-sources p { margin: 0; font-size: 12px; color: var(--muted); }
+
+  .tg-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 26px; padding: 20px 22px; background: linear-gradient(150deg, var(--tg-cta-from) 0%, var(--tg-cta-to) 100%); border-radius: 18px; color: #fff; box-shadow: 0 16px 36px color-mix(in srgb, var(--tg-cta-from) 22%, transparent); }
+  .tg-cta h2 { margin: 0 0 4px; font-size: 20px; color: #fff; }
+  .tg-cta p { margin: 0; font-size: 13px; color: rgba(255,255,255,.82); max-width: 540px; }
+
+  @media (max-width: 760px) {
+    .tg-snapshot { grid-template-columns: 1fr; }
+    .tg-example { grid-template-columns: 1fr; }
+    .tg-compare-cards, .tg-compare-cards.is-4, .tg-compare-cards.is-2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .tg { padding-top: 24px; }
+    .tg-lead { font-size: 15.5px; }
+    .tg-step { padding: 14px; }
+    .tg-table-wrap { overflow-x: visible; background: transparent; border: 0; border-radius: 0; }
+    .tg-table { min-width: 0; }
+    .tg-table thead { display: none; }
+    .tg-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 12px 14px; margin-bottom: 8px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+    .tg-table td { border: 0; padding: 0; }
+    .tg-table td::before { content: attr(data-label); display: block; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 1px; }
+    .tg-table td:first-child { grid-column: 1 / -1; }
+    .tg-table td:first-child::before { display: none; }
+    .tg-cta { padding: 18px; }
+    .tg-cta .tg-btn { width: 100%; justify-content: center; }
+  }
+</style>

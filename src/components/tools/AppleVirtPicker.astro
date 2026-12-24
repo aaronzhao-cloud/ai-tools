@@ -1,0 +1,448 @@
+---
+import { VIRT_OPTIONS, VIRT_NEEDS, pickVirtualization, priceNoteFor, type VirtNeed } from '../../lib/applevirt';
+
+const quickRows = VIRT_NEEDS.map((n) => ({
+  id: n.id,
+  label: n.label,
+  best: pickVirtualization({ need: n.id, budget: 'paid', use: 'personal' }),
+  free: pickVirtualization({ need: n.id, budget: 'free', use: 'personal' }),
+  team: pickVirtualization({ need: n.id, budget: 'paid', use: 'team' }),
+}));
+const featureKeys: { key: 'windows' | 'linuxVm' | 'macosVm' | 'containers' | 'snapshots'; label: string }[] = [
+  { key: 'windows', label: 'Windows' },
+  { key: 'linuxVm', label: 'Linux VM' },
+  { key: 'macosVm', label: 'macOS VM' },
+  { key: 'containers', label: 'Containers' },
+  { key: 'snapshots', label: 'Snapshots / state' },
+];
+---
+<div class="av" id="av-app">
+  <div class="av-top">
+    <div class="av-pills">
+      <span class="av-pill">Runs in your browser</span>
+      <span class="av-pill">Official vendor pages</span>
+      <span class="av-pill">Checked Dec 24, 2026</span>
+    </div>
+    <button class="av-reset" id="av-reset" type="button">Reset</button>
+  </div>
+
+  <div class="av-picker-grid">
+    <section class="av-questions" aria-label="Picker questions">
+      <div class="av-q">
+        <span class="av-q-label">1 · What do you need to run?</span>
+        <div class="av-needs" role="group" aria-label="What do you need to run">
+          {VIRT_NEEDS.map((n, i) => (
+            <button type="button" class="av-need" data-need={n.id} class:list={{ 'is-active': n.id === 'linux-vm' }}>
+              <b>{n.label}</b><span>{n.short}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="av-q-row">
+        <div class="av-q">
+          <span class="av-q-label">2 · Budget</span>
+          <div class="av-toggle" role="group" aria-label="Budget">
+            <button type="button" data-budget="free" class="is-active">Free only</button>
+            <button type="button" data-budget="paid">Paid is fine</button>
+          </div>
+        </div>
+        <div class="av-q">
+          <span class="av-q-label">3 · Used by</span>
+          <div class="av-toggle" role="group" aria-label="Used by">
+            <button type="button" data-use="personal" class="is-active">Personal</button>
+            <button type="button" data-use="commercial">Commercial</button>
+            <button type="button" data-use="team">Team / company</button>
+          </div>
+        </div>
+      </div>
+      <p class="av-hint">The picker scores each option on workload fit, budget and licensing. It is a shortlist tool — confirm details on each vendor’s linked page.</p>
+    </section>
+
+    <section class="av-result" aria-live="polite">
+      <div class="av-result-top">
+        <span class="av-result-label">Best match</span>
+        <span class="av-result-price" id="av-price">Free personal · Pro $8/user/mo</span>
+      </div>
+      <div class="av-winner" id="av-winner">OrbStack</div>
+      <p class="av-why" id="av-why">Full Linux machines with SSH, Rosetta x86 emulation and quick setup from the menu bar or CLI.</p>
+      <p class="av-note" id="av-price-note">Free for personal, non-commercial use.</p>
+
+      <div class="av-runner">
+        <span class="av-runner-label">Runner-up</span>
+        <b id="av-runner">UTM</b>
+        <p id="av-runner-why">Free GUI with QEMU and Apple Virtualization backends, snapshots and utmctl scripting.</p>
+      </div>
+
+      <div class="av-result-actions">
+        <button type="button" class="av-copy" id="av-copy">Copy pick</button>
+        <a class="av-site" id="av-site" href="https://orbstack.dev/pricing" target="_blank" rel="noopener noreferrer">Official page ↗</a>
+        <span class="av-copy-status" id="av-copy-status" role="status"></span>
+      </div>
+    </section>
+  </div>
+
+  <section class="av-section" aria-label="Quick verdict by job">
+    <div class="av-sec-head">
+      <h2>Quick verdict by job</h2>
+      <p>What each choice looks like across three common situations — personal paid OK, free only, and team use.</p>
+    </div>
+    <div class="av-table-wrap">
+      <table class="av-table">
+        <thead><tr><th>Job</th><th>Best overall</th><th>Free pick</th><th>Team pick</th></tr></thead>
+        <tbody>
+          {quickRows.map((row) => (
+            <tr>
+              <td data-label="Job"><b>{row.label}</b></td>
+              <td data-label="Best overall"><span>{row.best.winner.name}</span><small>{row.best.winner.priceLabel}</small></td>
+              <td data-label="Free pick"><span>{row.free.winner.name}</span><small>{row.free.winner.priceLabel}</small></td>
+              <td data-label="Team pick"><span>{row.team.winner.name}</span><small>{row.team.winner.priceLabel}</small></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="av-section" aria-label="Compare all options">
+    <div class="av-sec-head">
+      <h2>Compare all five options</h2>
+      <p>Filter by what matters, then read the fit line for your current answers.</p>
+    </div>
+    <div class="av-filters" role="group" aria-label="Filter options">
+      <button type="button" class="av-filter is-active" data-filter="all">All <small>5</small></button>
+      <button type="button" class="av-filter" data-filter="free">Free tier</button>
+      <button type="button" class="av-filter" data-filter="windows">Runs Windows</button>
+      <button type="button" class="av-filter" data-filter="macos">macOS guest</button>
+      <button type="button" class="av-filter" data-filter="containers">Containers</button>
+    </div>
+
+    <div class="av-options" id="av-options">
+      {VIRT_OPTIONS.map((o) => (
+        <article
+          class="av-option"
+          data-option={o.id}
+          data-free={o.freeTier ? '1' : '0'}
+          data-windows={o.windows ? '1' : '0'}
+          data-macos={o.macosVm ? '1' : '0'}
+          data-containers={o.containers ? '1' : '0'}
+        >
+          <div class="av-option-head">
+            <div>
+              <h3>{o.name}</h3>
+              <small>{o.maker}</small>
+            </div>
+            <span class="av-badge" data-av-badge={o.id}></span>
+          </div>
+          <div class="av-option-price">{o.priceLabel}</div>
+          <div class="av-chips" aria-label="Capabilities">
+            {featureKeys.map((f) => (
+              <span class:list={['av-chip', { 'is-yes': o[f.key], 'is-no': !o[f.key] }]}><span aria-hidden="true">{o[f.key] ? '✓' : '—'}</span> {f.label}</span>
+            ))}
+          </div>
+          <p class="av-fit" data-av-fit={o.id}>{o.chooseIf['linux-vm']}</p>
+          <p class="av-card-note" data-av-note={o.id}>{priceNoteFor(o, 'personal')}</p>
+          <a class="av-card-link" href={o.source} target="_blank" rel="noopener noreferrer">Official {o.maker.split(' ')[0]} page ↗</a>
+        </article>
+      ))}
+    </div>
+    <p class="av-empty" id="av-empty" hidden>No options match that filter.</p>
+  </section>
+
+  <section class="av-spotlight" aria-label="Apple Virtualization framework">
+    <div class="av-spot-copy">
+      <span class="av-kicker">Framework spotlight</span>
+      <h2>Apple Virtualization framework: what you get</h2>
+      <p>It is the native macOS framework for building VM features directly into a Mac app, not a downloadable virtual machine manager. You get a Swift and Objective-C API for the full VM lifecycle: configuration, boot loaders, virtual CPUs and memory, VirtIO disks and network devices, graphics, shared folders and saving or restoring machine state.</p>
+      <ul class="av-lists">
+        <li><b>Guests:</b> macOS and Linux, running in a complete virtual machine of the same CPU architecture as the Mac (arm64 on Apple silicon, x86_64 on Intel).</li>
+        <li><b>Requires:</b> macOS 11 or later and Xcode; you build the UI, installer and device setup yourself.</li>
+        <li><b>Not for:</b> Windows guests (no Windows support) or ready-made container management.</li>
+        <li><b>Relationship to UTM:</b> UTM is a free open-source app that uses QEMU and can use Apple Virtualization as a backend, so you get a finished UI instead of writing Swift.</li>
+      </ul>
+    </div>
+    <div class="av-spot-side">
+      <div class="av-mini-card"><small>Framework cost</small><b>$0</b><span>Included with macOS; no licence fee</span></div>
+      <div class="av-mini-card"><small>Best for</small><b>Mac apps</b><span>Embedding a VM inside your own product</span></div>
+      <div class="av-mini-card"><small>No-code alternative</small><b>UTM</b><span>Free and open source, with GUI and utmctl</span></div>
+    </div>
+  </section>
+
+  <section class="av-section" aria-label="Price notes">
+    <h2 class="av-h">Price notes and caveats</h2>
+    <div class="av-notes">
+      <p><b>UTM:</b> free from mac.getutm.app or GitHub; the Mac App Store edition costs $9.99 one-time with the same features and automatic updates.</p>
+      <p><b>OrbStack:</b> free for personal, non-commercial use. Pro is $8/user/month billed annually ($96/year) and is required for commercial use.</p>
+      <p><b>Docker Desktop:</b> free for personal use, education, non-commercial open source and small businesses (under 250 employees and under $10M annual revenue). Pro is $11/user/month monthly or $9 annual; Team $16/$15; Business $24/user/month.</p>
+      <p><b>Parallels Desktop:</b> list prices are Standard $99.99/year, Pro $119.99/year and Business $149.99/year (promos at check: $54.99 / $65.99 / $97.49); Standard is also sold as a $219.99 one-time licence. Windows needs its own licence.</p>
+    </div>
+    <p class="av-source">Sources: Apple Developer Virtualization documentation, mac.getutm.app, orbstack.dev/pricing, docker.com/pricing and parallels.com/products/desktop/buy, checked December 24, 2026. Prices exclude tax and can change.</p>
+  </section>
+
+  <div class="av-mobile-bar" aria-hidden="true">
+    <div><small>Best match</small><b id="av-m-winner">OrbStack</b></div>
+    <div><small>Price</small><b id="av-m-price">Free personal / $8 Pro</b></div>
+  </div>
+</div>
+
+<style>
+  .av { --ink: #121a24; --soft: #5a6877; --line: #dce3ea; --bg: #f5f8fb; --accent: #2563eb; --accent-dark: #1b4bc4; --accent-soft: #e8f0ff; color: var(--ink); }
+  .av-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .av-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .av-pill { font-size: 11px; font-weight: 700; color: var(--soft); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 4px 9px; }
+  .av-reset { border: 0; background: transparent; color: var(--accent-dark); font-weight: 700; font-size: 12.5px; cursor: pointer; padding: 6px 4px; }
+
+  .av-picker-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 14px; align-items: stretch; }
+  .av-questions { background: var(--bg); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .av-q { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .av-q-label { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--soft); }
+  .av-q-row { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 12px; }
+  .av-needs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .av-need { text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 11px; cursor: pointer; color: var(--ink); transition: border-color .15s ease, background .15s ease, transform .15s ease; }
+  .av-need:hover { transform: translateY(-1px); border-color: #a9c1f5; }
+  .av-need b { display: block; font-size: 13px; }
+  .av-need span { display: block; font-size: 10.5px; line-height: 1.35; color: var(--soft); margin-top: 2px; }
+  .av-need.is-active { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+  .av-need:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .av-toggle { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: #e4ebf2; border-radius: 10px; padding: 3px; gap: 3px; }
+  .av-toggle button { border: 0; background: transparent; border-radius: 8px; padding: 8px 5px; font: inherit; font-size: 12px; font-weight: 700; color: var(--soft); cursor: pointer; white-space: nowrap; }
+  .av-toggle button.is-active { background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(18,26,36,.12); }
+  .av-hint { margin: -4px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--soft); }
+
+  .av-result { background: #101b2b; color: #f4f8ff; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; min-width: 0; box-shadow: 0 16px 36px rgba(16,27,43,.22); }
+  .av-result-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .av-result-label { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #a9c3ea; }
+  .av-result-price { font-size: 11px; font-weight: 700; color: #dbe8fb; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 4px 9px; text-align: right; }
+  .av-winner { font-size: clamp(28px, 4.2vw, 38px); font-weight: 800; letter-spacing: -1px; line-height: 1.08; margin: 12px 0 8px; }
+  .av-why { margin: 0 0 8px; font-size: 13px; line-height: 1.55; color: #d8e5f6; }
+  .av-note { margin: 0 0 12px; font-size: 11.5px; line-height: 1.45; color: #9fb8d8; }
+  .av-runner { border-top: 1px solid rgba(255,255,255,.14); padding-top: 10px; }
+  .av-runner-label { display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: #91add2; }
+  .av-runner b { display: block; font-size: 15px; margin: 2px 0; }
+  .av-runner p { margin: 0; font-size: 11.5px; line-height: 1.45; color: #b8cbe4; }
+  .av-result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: auto; padding-top: 12px; }
+  .av-copy { border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1); color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; padding: 8px 13px; border-radius: 999px; cursor: pointer; }
+  .av-copy:hover { background: rgba(255,255,255,.18); }
+  .av-site { color: #a9c9ff; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+  .av-site:hover { text-decoration: underline; }
+  .av-copy-status { font-size: 11.5px; color: #9ee2bd; }
+
+  .av-section { margin-top: 24px; }
+  .av-sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin-bottom: 10px; }
+  .av-sec-head h2, .av-h { margin: 0; font-size: 19px; letter-spacing: -0.3px; }
+  .av-sec-head p { margin: 0; font-size: 12.5px; color: var(--soft); max-width: 650px; }
+  .av-table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+  .av-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 620px; }
+  .av-table th { text-align: left; color: var(--soft); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding: 11px 12px 8px; border-bottom: 1px solid var(--line); }
+  .av-table td { padding: 10px 12px; border-bottom: 1px solid #eef3f8; vertical-align: top; }
+  .av-table tr:last-child td { border-bottom: 0; }
+  .av-table td b { display: block; font-size: 12.5px; }
+  .av-table td span { display: block; font-weight: 700; }
+  .av-table td small { display: block; font-size: 10.5px; color: var(--soft); line-height: 1.35; margin-top: 2px; }
+
+  .av-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .av-filter { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 12px; font-weight: 700; color: var(--soft); cursor: pointer; }
+  .av-filter small { font-size: 10px; opacity: .7; }
+  .av-filter.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .av-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .av-option { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 15px; display: flex; flex-direction: column; gap: 8px; transition: border-color .15s ease, box-shadow .15s ease; }
+  .av-option[hidden] { display: none; }
+  .av-option.is-winner { border-color: var(--accent); box-shadow: 0 8px 24px rgba(37,99,235,.14); }
+  .av-option.is-runner { border-color: #9fb7e8; }
+  .av-option-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .av-option-head h3 { margin: 0; font-size: 15px; letter-spacing: -0.2px; }
+  .av-option-head small { display: block; font-size: 10.5px; color: var(--soft); margin-top: 1px; }
+  .av-badge { display: none; flex: none; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding: 3px 7px; border-radius: 999px; white-space: nowrap; }
+  .av-badge.is-winner { display: inline-block; background: var(--accent); color: #fff; }
+  .av-badge.is-runner { display: inline-block; background: var(--accent-soft); color: var(--accent-dark); }
+  .av-option-price { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; }
+  .av-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .av-chip { font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 3px 7px; border: 1px solid var(--line); background: #f7f9fb; color: var(--soft); }
+  .av-chip.is-yes { color: #116244; background: #ecf9f3; border-color: #bfe8d5; }
+  .av-chip.is-no { opacity: .64; }
+  .av-fit { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink); }
+  .av-card-note { margin: 0; font-size: 11px; line-height: 1.45; color: var(--soft); }
+  .av-card-link { margin-top: auto; font-size: 11.5px; font-weight: 700; color: var(--accent-dark); text-decoration: none; }
+  .av-card-link:hover { text-decoration: underline; }
+  .av-empty { margin: 10px 0 0; font-size: 12.5px; color: var(--soft); }
+
+  .av-spotlight { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: 18px; margin-top: 24px; padding: 18px; background: linear-gradient(135deg, #f4f8ff 0%, #eaf1ff 100%); border: 1px solid #cfdcf5; border-radius: 18px; }
+  .av-kicker { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-dark); }
+  .av-spotlight h2 { margin: 4px 0 8px; font-size: 21px; letter-spacing: -0.5px; }
+  .av-spot-copy > p { margin: 0 0 10px; font-size: 13px; line-height: 1.6; color: var(--soft); }
+  .av-lists { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+  .av-lists li { font-size: 12.5px; line-height: 1.5; color: var(--soft); }
+  .av-lists b { color: var(--ink); }
+  .av-spot-side { display: grid; gap: 8px; align-content: start; }
+  .av-mini-card { background: rgba(255,255,255,.84); border: 1px solid #d5e0f5; border-radius: 13px; padding: 11px 12px; }
+  .av-mini-card small { display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--soft); }
+  .av-mini-card b { display: block; font-size: 18px; letter-spacing: -0.4px; margin: 2px 0; }
+  .av-mini-card span { display: block; font-size: 11px; line-height: 1.4; color: var(--soft); }
+
+  .av-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin-top: 10px; }
+  .av-notes p { margin: 0; font-size: 12px; line-height: 1.55; color: var(--soft); }
+  .av-notes b { color: var(--ink); }
+  .av-source { margin: 10px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--soft); }
+  .av-mobile-bar { display: none; }
+
+  @media (max-width: 900px) {
+    .av-options { grid-template-columns: 1fr; }
+    .av-spotlight { grid-template-columns: 1fr; }
+    .av-spot-side { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .av-picker-grid { grid-template-columns: 1fr; }
+    .av-notes { grid-template-columns: 1fr; }
+    .av-mobile-bar { display: flex; position: fixed; z-index: 40; left: 10px; right: 10px; bottom: 10px; background: #101b2b; color: #f4f8ff; border-radius: 16px; padding: 10px 14px; justify-content: space-between; gap: 12px; box-shadow: 0 10px 28px rgba(0,0,0,.28); }
+    .av-mobile-bar div { min-width: 0; }
+    .av-mobile-bar small { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; color: #a9c3ea; }
+    .av-mobile-bar b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .av { padding-bottom: 68px; }
+  }
+  @media (max-width: 600px) {
+    .av-q-row { grid-template-columns: 1fr; }
+    .av-needs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .av-need { padding: 9px 10px; }
+    .av-need b { font-size: 12.5px; }
+    .av-need span { font-size: 10px; }
+    .av-need:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .av-spot-side { grid-template-columns: 1fr; }
+    .av-table-wrap { overflow-x: visible; background: transparent; border: 0; border-radius: 0; }
+    .av-table { min-width: 0; }
+    .av-table thead { display: none; }
+    .av-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 12px 14px; margin-bottom: 8px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+    .av-table td { border: 0; padding: 0; }
+    .av-table td::before { content: attr(data-label); display: block; color: var(--soft); font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 1px; }
+    .av-table td:first-child, .av-table td:last-child { grid-column: 1 / -1; }
+    .av-table td:first-child::before { display: none; }
+    .av-result-top { flex-direction: column; }
+    .av-result-price { text-align: left; }
+  }
+</style>
+
+<script>
+  import {
+    VIRT_NEEDS,
+    pickVirtualization,
+    priceNoteFor,
+    type VirtAnswers,
+    type VirtNeed,
+    type VirtBudget,
+    type VirtUse,
+    type VirtOption,
+  } from '../../lib/applevirt';
+
+  const state: VirtAnswers = { need: 'linux-vm', budget: 'free', use: 'personal' };
+  const defaults: VirtAnswers = { need: 'linux-vm', budget: 'free', use: 'personal' };
+  const $ = (id: string) => document.getElementById(id)! as HTMLElement;
+  const shortPrice = (o: VirtOption) => o.priceLabel.replace('Free personal · Pro $8/user/mo', 'Free personal / $8 Pro');
+  const needLabel = (id: VirtNeed) => VIRT_NEEDS.find((n) => n.id === id)?.label ?? id;
+  let filter: string = 'all';
+  let copyTimer: number | undefined;
+
+  function syncControls() {
+    document.querySelectorAll<HTMLButtonElement>('[data-need]').forEach((b) => b.classList.toggle('is-active', b.dataset.need === state.need));
+    document.querySelectorAll<HTMLButtonElement>('[data-budget]').forEach((b) => b.classList.toggle('is-active', b.dataset.budget === state.budget));
+    document.querySelectorAll<HTMLButtonElement>('[data-use]').forEach((b) => b.classList.toggle('is-active', b.dataset.use === state.use));
+  }
+
+  function applyFilter() {
+    let visible = 0;
+    document.querySelectorAll<HTMLElement>('[data-option]').forEach((card) => {
+      const ok = filter === 'all'
+        || (filter === 'free' && card.dataset.free === '1')
+        || (filter === 'windows' && card.dataset.windows === '1')
+        || (filter === 'macos' && card.dataset.macos === '1')
+        || (filter === 'containers' && card.dataset.containers === '1');
+      card.hidden = !ok;
+      if (ok) visible++;
+    });
+    $('av-empty').hidden = visible > 0;
+  }
+
+  let lastPick: ReturnType<typeof pickVirtualization> | null = null;
+
+  function render() {
+    const pick = pickVirtualization(state);
+    lastPick = pick;
+    const w = pick.winner, r = pick.runnerUp;
+    $('av-winner').textContent = w.name;
+    $('av-price').textContent = w.priceLabel;
+    $('av-why').textContent = w.chooseIf[state.need];
+    $('av-price-note').textContent = priceNoteFor(w, state.use);
+    $('av-runner').textContent = `${r.name} · ${r.priceLabel}`;
+    $('av-runner-why').textContent = r.chooseIf[state.need];
+    const site = $('av-site') as HTMLAnchorElement;
+    site.href = w.source;
+    site.textContent = w.id === 'apple-virtualization' ? 'Apple docs ↗' : 'Official page ↗';
+
+    document.querySelectorAll<HTMLElement>('[data-av-fit]').forEach((el) => {
+      const o = pick.ranked.find((x) => x.option.id === el.dataset.avFit)?.option;
+      if (o) el.textContent = o.chooseIf[state.need];
+    });
+    document.querySelectorAll<HTMLElement>('[data-av-note]').forEach((el) => {
+      const o = pick.ranked.find((x) => x.option.id === el.dataset.avNote)?.option;
+      if (o) el.textContent = priceNoteFor(o, state.use);
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-option]').forEach((card) => {
+      const id = card.dataset.option;
+      card.classList.toggle('is-winner', id === w.id);
+      card.classList.toggle('is-runner', id === r.id);
+    });
+    document.querySelectorAll<HTMLElement>('[data-av-badge]').forEach((b) => {
+      const id = b.dataset.avBadge;
+      b.textContent = id === w.id ? 'Best match' : id === r.id ? 'Runner-up' : '';
+      b.className = `av-badge ${id === w.id ? 'is-winner' : id === r.id ? 'is-runner' : ''}`;
+    });
+
+    $('av-m-winner').textContent = w.name;
+    $('av-m-price').textContent = shortPrice(w);
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-need]').forEach((b) => b.addEventListener('click', () => { state.need = b.dataset.need as VirtNeed; syncControls(); render(); }));
+  document.querySelectorAll<HTMLButtonElement>('[data-budget]').forEach((b) => b.addEventListener('click', () => { state.budget = b.dataset.budget as VirtBudget; syncControls(); render(); }));
+  document.querySelectorAll<HTMLButtonElement>('[data-use]').forEach((b) => b.addEventListener('click', () => { state.use = b.dataset.use as VirtUse; syncControls(); render(); }));
+  document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) => b.addEventListener('click', () => {
+    filter = b.dataset.filter!;
+    document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((x) => x.classList.toggle('is-active', x === b));
+    applyFilter();
+  }));
+
+  $('av-reset').addEventListener('click', () => {
+    Object.assign(state, defaults);
+    filter = 'all';
+    document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((x) => x.classList.toggle('is-active', x.dataset.filter === 'all'));
+    syncControls(); applyFilter(); render();
+  });
+
+  $('av-copy').addEventListener('click', async () => {
+    if (!lastPick) return;
+    const w = lastPick.winner, r = lastPick.runnerUp;
+    const text = [
+      `Mac virtualization pick: ${w.name} — ${w.priceLabel}`,
+      `For: ${needLabel(state.need)}, ${state.budget === 'free' ? 'free only' : 'paid OK'}, ${state.use}`,
+      `Why: ${w.chooseIf[state.need]}`,
+      `Runner-up: ${r.name} — ${r.priceLabel}`,
+      'Prices: official vendor pages, checked Dec 24, 2026 · aivista.app/apple-virtualization/',
+    ].join('\n');
+    const status = $('av-copy-status');
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = 'Copied';
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      status.textContent = ok ? 'Copied' : 'Copy unavailable';
+    }
+    window.clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(() => { status.textContent = ''; }, 2200);
+  });
+
+  syncControls();
+  applyFilter();
+  render();
+</script>

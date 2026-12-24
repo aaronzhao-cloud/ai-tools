@@ -1,0 +1,591 @@
+---
+import { KIMI_MODELS, KIMI_PLANS } from '../../lib/moonshotkimi';
+---
+<div class="km" id="km-app">
+  <div class="km-top">
+    <div class="km-pills">
+      <span class="km-pill">Runs in your browser</span>
+      <span class="km-pill">Official API rates</span>
+      <span class="km-pill">Checked Dec 24, 2026</span>
+    </div>
+    <button class="km-reset" id="km-reset" type="button">Reset</button>
+  </div>
+
+  <div class="km-presets" role="group" aria-label="Usage presets">
+    <button type="button" class="km-preset" data-kpreset="chat"><b>Chat + light API</b><span>200 req/day · 4K in · 30 days</span></button>
+    <button type="button" class="km-preset is-active" data-kpreset="coding"><b>Coding agent</b><span>40 req/day · 20K in · 22 days</span></button>
+    <button type="button" class="km-preset" data-kpreset="batch"><b>Batch documents</b><span>500 req/day · 60K in · Batch</span></button>
+  </div>
+
+  <div class="km-grid">
+    <section class="km-inputs" aria-label="Usage inputs">
+      <label class="km-field">
+        <span>Model</span>
+        <select id="km-model">
+          {KIMI_MODELS.map((m) => <option value={m.id}>{m.name}</option>)}
+        </select>
+      </label>
+      <p class="km-hint" id="km-model-note">Flagship for long-horizon coding and knowledge work</p>
+
+      <div class="km-row2">
+        <div class="km-field">
+          <span>Currency</span>
+          <div class="km-toggle" role="group" aria-label="Currency">
+            <button type="button" data-kcurrency="USD" class="is-active">USD $</button>
+            <button type="button" data-kcurrency="CNY">CNY ¥</button>
+          </div>
+        </div>
+        <div class="km-field">
+          <span>API mode</span>
+          <div class="km-toggle" role="group" aria-label="API mode">
+            <button type="button" data-kbatch="0" class="is-active">Standard</button>
+            <button type="button" data-kbatch="1" id="km-batch-btn">Batch −40%</button>
+          </div>
+        </div>
+      </div>
+      <p class="km-hint" id="km-batch-note">Batch API bills at 60% of standard prices for K3.1 Pro and K3. It is not available for Highspeed.</p>
+
+      <div class="km-field">
+        <span>Cache TTL</span>
+        <div class="km-toggle" role="group" aria-label="Cache TTL">
+          <button type="button" data-kt="5m" class="is-active">5 minutes <small>default</small></button>
+          <button type="button" data-kt="1h">1 hour <small>higher write fee</small></button>
+        </div>
+      </div>
+
+      <div class="km-row2">
+        <label class="km-field">
+          <span>Requests per day</span>
+          <input id="km-req" type="number" inputmode="decimal" min="0" max="1000000" step="10" value="40" />
+        </label>
+        <label class="km-field">
+          <span>Days per month</span>
+          <input id="km-days" type="number" inputmode="decimal" min="0" max="31" step="1" value="22" />
+        </label>
+      </div>
+
+      <div class="km-row2">
+        <label class="km-field">
+          <span>Input tokens / request</span>
+          <input id="km-in" type="number" inputmode="decimal" min="0" step="1000" value="20000" />
+        </label>
+        <label class="km-field">
+          <span>Output tokens / request</span>
+          <input id="km-out" type="number" inputmode="decimal" min="0" step="500" value="2000" />
+        </label>
+      </div>
+
+      <div class="km-row2">
+        <label class="km-field">
+          <span>Cache hit rate <em id="km-hit-val">70%</em></span>
+          <input id="km-hit" type="range" min="0" max="100" step="5" value="70" />
+        </label>
+        <label class="km-field">
+          <span>Cache write rate <em id="km-write-val">15%</em></span>
+          <input id="km-write" type="range" min="0" max="100" step="5" value="15" />
+        </label>
+      </div>
+      <p class="km-hint">The Kimi API caches repeated request prefixes automatically. Hit tokens bill at the cache-hit rate; first writes bill at the TTL rate; the rest bills as normal input.</p>
+    </section>
+
+    <section class="km-result" id="km-result" aria-live="polite">
+      <div class="km-result-head">
+        <span class="km-result-label">Estimated Kimi API bill</span>
+        <span class="km-badge" id="km-batch-badge">Batch −40%</span>
+      </div>
+      <div class="km-big" id="km-monthly">$30.62</div>
+      <p class="km-sub" id="km-sub">$0.0348 per request · $1.39 per day · 880 requests</p>
+
+      <div class="km-metrics">
+        <div class="km-metric">
+          <small>Cache savings</small>
+          <b id="km-savings">$22.18/mo</b>
+          <span id="km-savings-pct">42% less than no cache</span>
+        </div>
+        <div class="km-metric">
+          <small>Blended rate</small>
+          <b id="km-blended">$1.58 / 1M</b>
+          <span>total tokens ÷ monthly bill</span>
+        </div>
+      </div>
+
+      <div class="km-breakdown" aria-label="Cost breakdown">
+        <div class="km-bd-row"><span><i class="d1"></i>Uncached input</span><b id="km-bd-in">$5.28</b></div>
+        <div class="km-bd-row"><span><i class="d2"></i>Cache hits</span><b id="km-bd-hit">$2.46</b></div>
+        <div class="km-bd-row"><span><i class="d3"></i>Cache writes</span><b id="km-bd-write">$5.28</b></div>
+        <div class="km-bd-row"><span><i class="d4"></i>Output</span><b id="km-bd-out">$17.60</b></div>
+      </div>
+
+      <div class="km-result-actions">
+        <button type="button" class="km-copy" id="km-copy">Copy estimate</button>
+        <span class="km-copy-status" id="km-copy-status" role="status"></span>
+      </div>
+    </section>
+  </div>
+
+  <section class="km-section" aria-label="Model comparison">
+    <div class="km-sec-head">
+      <h2>Model cost at the same usage</h2>
+      <p>Your current model is highlighted. Batch pricing is applied only where the model supports it.</p>
+    </div>
+    <div class="km-models" id="km-models">
+      {KIMI_MODELS.map((m) => (
+        <article class="km-model" data-kmodel={m.id}>
+          <div class="km-model-top"><b>{m.name}</b><span class="km-here">Your pick</span></div>
+          <div class="km-model-price" data-kmodel-price={m.id}>$30.62<span>/mo</span></div>
+          <div class="km-model-bar"><i data-kmodel-bar={m.id}></i></div>
+          <p>{m.note}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="km-insights">
+    <div class="km-insight">
+      <span class="km-kicker">Cache TTL math</span>
+      <h2>5 minutes vs 1 hour</h2>
+      <p>The 5-minute TTL is the default. A 1-hour write costs more up front (for K3.1 Pro: $4 vs $2 per 1M tokens), but each cache hit saves $1.80 vs uncached input. In Kimi’s own example, an extra two hits within the hour pay back the 1-hour write premium.</p>
+    </div>
+    <div class="km-insight">
+      <span class="km-kicker">Batch API</span>
+      <h2>60% of standard rates</h2>
+      <p>Batch jobs on kimi-k3.1-pro and kimi-k3 bill at 60% of standard token prices. Good for overnight document processing, evaluations and backfills; not interactive chat. K3.1 Pro Highspeed has no Batch tier.</p>
+    </div>
+  </section>
+
+  <section class="km-section" aria-label="Official rates">
+    <div class="km-sec-head">
+      <h2>Official Kimi API rates</h2>
+      <p>Per 1M tokens in <b id="km-rate-cur">USD</b>. All three models support a 1,048,576-token context window.</p>
+    </div>
+    <div class="km-table-wrap">
+      <table class="km-table">
+        <thead><tr><th>Model</th><th>Input</th><th>Output</th><th>Cache hit</th><th>Write 5m</th><th>Write 1h</th></tr></thead>
+        <tbody>
+          {KIMI_MODELS.map((m) => (
+            <tr>
+              <td><b>{m.name}</b><small>{m.id}</small></td>
+              <td data-krate={`${m.id}-input`}>${m.usd.input.toFixed(2)}</td>
+              <td data-krate={`${m.id}-output`}>${m.usd.output.toFixed(2)}</td>
+              <td data-krate={`${m.id}-hit`}>${m.usd.cacheHit.toFixed(2)}</td>
+              <td data-krate={`${m.id}-5m`}>${m.usd.write5m.toFixed(2)}</td>
+              <td data-krate={`${m.id}-1h`}>${m.usd.write1h.toFixed(2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="km-flash"><b>Kimi K3.2 Flash:</b> published at $0.30 input / $1.20 output, $0.006 cache hit, $0.30 (5m write) / $0.60 (1h write) per 1M tokens. As of December 24, 2026 it is not yet available on the self-serve Kimi API Platform; the pricing page says to contact sales for access.</p>
+    <p class="km-source">Sources: platform.kimi.ai/docs/pricing/chat, platform.kimi.com/docs/pricing/chat and kimi.ai/resources/kimi-k3-1-pro-pricing, checked December 24, 2026. Estimates exclude tax and assume one cache write pass per request.</p>
+  </section>
+
+  <section class="km-section" aria-label="Kimi membership">
+    <div class="km-sec-head">
+      <h2>Kimi membership (separate from API)</h2>
+      <p>API is pay-as-you-go with no subscription. Kimi membership has shared credits for Kimi apps and Kimi Code — not a fixed token allowance for API calls.</p>
+    </div>
+    <div class="km-plan-bar">
+      <span class="km-api-ref">Your API estimate: <b id="km-plan-api">$30.62/mo</b> · membership prices in USD</span>
+      <div class="km-toggle km-toggle-sm" role="group" aria-label="Membership billing">
+        <button type="button" data-kplanbilling="monthly" class="is-active">Monthly</button>
+        <button type="button" data-kplanbilling="annual">Annual <small>save up to 20%</small></button>
+      </div>
+    </div>
+    <div class="km-plans">
+      {KIMI_PLANS.map((p) => (
+        <article class="km-plan" data-kplan={p.id}>
+          <b>{p.name}</b>
+          <div class="km-plan-price" data-kplan-price={p.id}>{p.monthly === 0 ? '$0' : `$${p.monthly}`}<span>{p.monthly === 0 ? '' : '/mo'}</span></div>
+          <small data-kplan-total={p.id}>{p.monthly === 0 ? 'Limited usage' : `billed monthly · $${p.monthly}/mo`}</small>
+          <p>{p.summary}</p>
+        </article>
+      ))}
+    </div>
+    <p class="km-source">Membership prices from kimi.ai/help/membership/membership-pricing, checked December 24, 2026: Plus $19/mo ($15 annual), Pro $39 ($31), Max $99 ($79), Ultra $199 ($159). Use these as a budget comparison, not a token conversion.</p>
+  </section>
+
+  <div class="km-mobile-bar" aria-hidden="true">
+    <div><small>Kimi API estimate</small><b id="km-m-api">$30.62/mo</b></div>
+    <div><small>Cache saving</small><b id="km-m-save">$22.18/mo</b></div>
+  </div>
+</div>
+
+<style>
+  .km { --ink: #0d2430; --soft: #516873; --line: #d5e6e2; --mint: #f2fbf9; --accent: #0f9d8a; --accent-dark: #087366; --accent-soft: #dcf5f0; --amber: #d99216; color: var(--ink); }
+  .km-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .km-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .km-pill { font-size: 11px; font-weight: 700; color: #516873; background: var(--mint); border: 1px solid var(--line); border-radius: 999px; padding: 4px 9px; }
+  .km-reset { border: 0; background: transparent; color: var(--accent-dark); font-weight: 700; font-size: 12.5px; cursor: pointer; padding: 6px 4px; }
+  .km-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .km-preset { text-align: left; background: var(--mint); border: 1px solid var(--line); border-radius: 13px; padding: 10px 12px; cursor: pointer; color: var(--ink); transition: border-color .15s ease, background .15s ease, transform .15s ease; }
+  .km-preset:hover { transform: translateY(-1px); border-color: #9ad7cc; }
+  .km-preset b { display: block; font-size: 13.5px; }
+  .km-preset span { display: block; font-size: 11.5px; color: var(--soft); margin-top: 2px; }
+  .km-preset.is-active { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+
+  .km-grid { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 14px; align-items: stretch; }
+  .km-inputs { background: var(--mint); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 11px; }
+  .km-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .km-field > span { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.045em; color: var(--soft); display: flex; justify-content: space-between; gap: 8px; }
+  .km-field em { font-style: normal; color: var(--accent-dark); }
+  .km-field input, .km-field select { width: 100%; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 9px 10px; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); }
+  .km-field input[type="range"] { padding: 0; height: 24px; accent-color: var(--accent); border: 0; background: transparent; }
+  .km-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .km-hint { margin: -4px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--soft); }
+  .km-toggle { display: grid; grid-template-columns: 1fr 1fr; background: #dff0ec; border-radius: 10px; padding: 3px; gap: 3px; }
+  .km-toggle button { border: 0; background: transparent; border-radius: 8px; padding: 8px 6px; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--soft); cursor: pointer; }
+  .km-toggle button small { font-size: 10px; font-weight: 600; opacity: .8; }
+  .km-toggle button.is-active { background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(13,36,48,.11); }
+  .km-toggle button:disabled { opacity: .4; cursor: not-allowed; }
+  .km-toggle-sm { max-width: 230px; }
+
+  .km-result { background: #0c2430; color: #f2fcfa; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; min-width: 0; box-shadow: 0 16px 36px rgba(12,36,48,.22); }
+  .km-result-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .km-result-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #9fd8cf; }
+  .km-badge { display: none; font-size: 10.5px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: #f0b53c; color: #3c2a00; }
+  .km-badge.is-on { display: inline-block; }
+  .km-big { font-size: clamp(42px, 7vw, 58px); font-weight: 800; letter-spacing: -2px; line-height: 1; margin: 10px 0 6px; font-variant-numeric: tabular-nums; }
+  .km-sub { margin: 0 0 12px; font-size: 12px; color: #9ec3c5; }
+  .km-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .km-metric { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 9px 11px; }
+  .km-metric small { display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #9fd8cf; }
+  .km-metric b { display: block; font-size: 17px; margin: 2px 0 1px; font-variant-numeric: tabular-nums; }
+  .km-metric span { display: block; font-size: 10.5px; color: #a9c9ca; line-height: 1.35; }
+  .km-breakdown { display: grid; gap: 7px; margin: 2px 0 12px; }
+  .km-bd-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; color: #d8ecea; }
+  .km-bd-row span { display: flex; align-items: center; gap: 7px; }
+  .km-bd-row i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .km-bd-row i.d1 { background: #f0b53c; } .km-bd-row i.d2 { background: #37d3b8; } .km-bd-row i.d3 { background: #fb8b5c; } .km-bd-row i.d4 { background: #9ca7ff; }
+  .km-bd-row b { font-variant-numeric: tabular-nums; }
+  .km-result-actions { display: flex; align-items: center; gap: 10px; margin-top: auto; }
+  .km-copy { border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1); color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; padding: 8px 13px; border-radius: 999px; cursor: pointer; }
+  .km-copy:hover { background: rgba(255,255,255,.17); }
+  .km-copy-status { font-size: 11.5px; color: #8fe3d4; }
+
+  .km-section { margin-top: 24px; }
+  .km-sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin-bottom: 10px; }
+  .km-sec-head h2 { margin: 0; font-size: 19px; letter-spacing: -0.3px; }
+  .km-sec-head p { margin: 0; font-size: 12.5px; color: var(--soft); max-width: 650px; }
+  .km-sec-head p b { color: var(--ink); }
+  .km-models { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .km-model { background: #fff; border: 1px solid var(--line); border-radius: 15px; padding: 13px 14px; }
+  .km-model.is-current { border-color: var(--accent); background: var(--mint); box-shadow: 0 8px 22px rgba(15,157,138,.12); }
+  .km-model-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .km-model-top b { font-size: 12.5px; }
+  .km-here { display: none; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding: 3px 6px; border-radius: 999px; background: var(--accent); color: #fff; white-space: nowrap; }
+  .km-model.is-current .km-here { display: inline-block; }
+  .km-model-price { font-size: 22px; font-weight: 800; letter-spacing: -0.6px; margin: 7px 0 6px; font-variant-numeric: tabular-nums; }
+  .km-model-price span { font-size: 11px; font-weight: 600; color: var(--soft); margin-left: 2px; }
+  .km-model-bar { height: 5px; border-radius: 999px; background: #e3f1ee; overflow: hidden; margin-bottom: 8px; }
+  .km-model-bar i { display: block; height: 100%; width: 50%; border-radius: 999px; background: var(--accent); transition: width .25s ease; }
+  .km-model.is-current .km-model-bar i { background: var(--accent-dark); }
+  .km-model p { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--soft); }
+
+  .km-insights { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+  .km-insight { background: linear-gradient(140deg, #f4fbf9 0%, #e8f7f3 100%); border: 1px solid var(--line); border-radius: 17px; padding: 16px 18px; }
+  .km-kicker { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-dark); }
+  .km-insight h2 { margin: 4px 0 6px; font-size: 19px; letter-spacing: -0.4px; }
+  .km-insight p { margin: 0; font-size: 13px; line-height: 1.58; color: var(--soft); }
+
+  .km-table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+  .km-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 620px; }
+  .km-table th { text-align: right; color: var(--soft); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding: 11px 12px 8px; border-bottom: 1px solid var(--line); }
+  .km-table th:first-child, .km-table td:first-child { text-align: left; }
+  .km-table td { text-align: right; padding: 10px 12px; border-bottom: 1px solid #eaf4f2; font-weight: 700; font-variant-numeric: tabular-nums; vertical-align: top; }
+  .km-table tr:last-child td { border-bottom: 0; }
+  .km-table td b { display: block; font-size: 12.5px; }
+  .km-table td small { display: block; font-size: 10.5px; font-weight: 500; color: var(--soft); margin-top: 2px; }
+  .km-flash { margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: var(--soft); background: var(--mint); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .km-flash b { color: var(--ink); }
+  .km-source { margin: 9px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--soft); }
+
+  .km-plan-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .km-api-ref { font-size: 12.5px; color: var(--soft); }
+  .km-api-ref b { color: var(--ink); }
+  .km-plans { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .km-plan { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+  .km-plan > b { font-size: 13px; }
+  .km-plan-price { font-size: 21px; font-weight: 800; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
+  .km-plan-price span { font-size: 10.5px; font-weight: 600; color: var(--soft); margin-left: 1px; }
+  .km-plan > small { font-size: 10.5px; color: var(--soft); min-height: 28px; line-height: 1.35; }
+  .km-plan p { margin: 3px 0 0; font-size: 11px; line-height: 1.45; color: var(--soft); }
+  .km-mobile-bar { display: none; }
+
+  @media (max-width: 900px) {
+    .km-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .km-grid { grid-template-columns: 1fr; }
+    .km-insights { grid-template-columns: 1fr; }
+    .km-models { grid-template-columns: 1fr; }
+    .km-mobile-bar { display: flex; position: fixed; z-index: 40; left: 10px; right: 10px; bottom: 10px; background: #0c2430; color: #f2fcfa; border-radius: 16px; padding: 10px 14px; justify-content: space-between; gap: 12px; box-shadow: 0 10px 28px rgba(0,0,0,.28); }
+    .km-mobile-bar div { min-width: 0; }
+    .km-mobile-bar small { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; color: #9fd8cf; }
+    .km-mobile-bar b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .km { padding-bottom: 68px; }
+    .km-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .km-presets { grid-template-columns: 1fr; }
+    .km-preset { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .km-preset span { margin: 0; }
+    .km-row2 { grid-template-columns: 1fr; }
+    .km-plans { grid-template-columns: 1fr; }
+    .km-plan > small { min-height: 0; }
+  }
+</style>
+
+<script>
+  import {
+    KIMI_MODELS,
+    KIMI_PLANS,
+    calculateKimiCost,
+    compareKimiModels,
+    formatKimiMoney,
+    formatKimiMoney4,
+    type KimiCurrency,
+    type KimiCostInput,
+    type KimiTtl,
+  } from '../../lib/moonshotkimi';
+
+  const $ = (id: string) => document.getElementById(id)! as HTMLElement;
+  const modelEl = $('km-model') as HTMLSelectElement;
+  const reqEl = $('km-req') as HTMLInputElement;
+  const daysEl = $('km-days') as HTMLInputElement;
+  const inEl = $('km-in') as HTMLInputElement;
+  const outEl = $('km-out') as HTMLInputElement;
+  const hitEl = $('km-hit') as HTMLInputElement;
+  const writeEl = $('km-write') as HTMLInputElement;
+  const batchBtn = $('km-batch-btn') as HTMLButtonElement;
+
+  const defaults: Record<string, string> = { 'km-model': 'kimi-k3.1-pro', 'km-req': '40', 'km-days': '22', 'km-in': '20000', 'km-out': '2000', 'km-hit': '70', 'km-write': '15' };
+  const presets: Record<string, Record<string, string>> = {
+    chat: { 'km-model': 'kimi-k3.1-pro', 'km-req': '200', 'km-days': '30', 'km-in': '4000', 'km-out': '800', 'km-hit': '50', 'km-write': '10' },
+    coding: defaults,
+    batch: { 'km-model': 'kimi-k3.1-pro', 'km-req': '500', 'km-days': '20', 'km-in': '60000', 'km-out': '1500', 'km-hit': '20', 'km-write': '10' },
+  };
+  const presetFlags: Record<string, { batch: boolean; ttl: KimiTtl; currency: KimiCurrency }> = {
+    chat: { batch: false, ttl: '5m', currency: 'USD' },
+    coding: { batch: false, ttl: '5m', currency: 'USD' },
+    batch: { batch: true, ttl: '5m', currency: 'USD' },
+  };
+  let currency: KimiCurrency = 'USD';
+  let batch = false;
+  let ttl: KimiTtl = '5m';
+  let planBilling: 'monthly' | 'annual' = 'monthly';
+  let copyTimer: number | undefined;
+
+  const modelById = (id: string) => KIMI_MODELS.find((m) => m.id === id) ?? KIMI_MODELS[0];
+
+  function readInput(): KimiCostInput {
+    return {
+      modelId: modelEl.value,
+      currency,
+      requestsPerDay: Number(reqEl.value),
+      daysPerMonth: Number(daysEl.value),
+      inputTokens: Number(inEl.value),
+      outputTokens: Number(outEl.value),
+      cacheHitPct: Number(hitEl.value),
+      cacheWritePct: Number(writeEl.value),
+      ttl,
+      batch,
+    };
+  }
+
+  function setActivePreset(name: string | null) {
+    document.querySelectorAll<HTMLButtonElement>('.km-preset').forEach((b) => b.classList.toggle('is-active', b.dataset.kpreset === name));
+  }
+
+  function syncBatchAvailability() {
+    const eligible = modelById(modelEl.value).batch;
+    batchBtn.disabled = !eligible;
+    if (!eligible) {
+      batch = false;
+      document.querySelectorAll<HTMLButtonElement>('[data-kbatch]').forEach((b) => b.classList.toggle('is-active', b.dataset.kbatch === '0'));
+      $('km-batch-note').textContent = 'Batch API is not available for Kimi K3.1 Pro Highspeed — this estimate uses standard rates.';
+    } else {
+      $('km-batch-note').textContent = 'Batch API bills at 60% of standard prices for K3.1 Pro and K3. It is not available for Highspeed.';
+    }
+  }
+
+  function syncToggles() {
+    document.querySelectorAll<HTMLButtonElement>('[data-kcurrency]').forEach((b) => b.classList.toggle('is-active', b.dataset.kcurrency === currency));
+    document.querySelectorAll<HTMLButtonElement>('[data-kbatch]').forEach((b) => b.classList.toggle('is-active', b.dataset.kbatch === (batch ? '1' : '0')));
+    document.querySelectorAll<HTMLButtonElement>('[data-kt]').forEach((b) => b.classList.toggle('is-active', b.dataset.kt === ttl));
+    document.querySelectorAll<HTMLButtonElement>('[data-kplanbilling]').forEach((b) => b.classList.toggle('is-active', b.dataset.kplanbilling === planBilling));
+  }
+
+  function updateRatesTable() {
+    $('km-rate-cur').textContent = currency === 'USD' ? 'USD' : 'CNY';
+    KIMI_MODELS.forEach((m) => {
+      const row = currency === 'CNY' ? m.cny : m.usd;
+      const set = (suffix: string, val: number) => {
+        const el = document.querySelector(`[data-krate="${m.id}-${suffix}"]`);
+        if (el) el.textContent = formatKimiMoney(val, currency);
+      };
+      set('input', row.input);
+      set('output', row.output);
+      set('hit', row.cacheHit);
+      set('5m', row.write5m);
+      set('1h', row.write1h);
+    });
+  }
+
+  function updatePlans(apiMonthly: number) {
+    $('km-plan-api').textContent = `${formatKimiMoney(apiMonthly, currency)}/mo`;
+    KIMI_PLANS.forEach((p) => {
+      const price = planBilling === 'annual' ? p.annualMonthly : p.monthly;
+      const priceEl = document.querySelector(`[data-kplan-price="${p.id}"]`);
+      if (priceEl) priceEl.innerHTML = `$${price}<span>${price === 0 ? '' : '/mo'}</span>`;
+      const totalEl = document.querySelector(`[data-kplan-total="${p.id}"]`);
+      if (totalEl) {
+        if (p.monthly === 0) totalEl.textContent = 'Limited usage';
+        else if (planBilling === 'annual') totalEl.textContent = `billed $${p.annualTotal}/year`;
+        else totalEl.textContent = `billed monthly · $${p.monthly}/mo`;
+      }
+    });
+  }
+
+  function render() {
+    const input = readInput();
+    const r = calculateKimiCost(input);
+    const model = modelById(input.modelId);
+
+    $('km-hit-val').textContent = `${input.cacheHitPct}%`;
+    $('km-write-val').textContent = `${input.cacheWritePct}%`;
+    $('km-model-note').textContent = model.note;
+
+    $('km-monthly').textContent = formatKimiMoney(r.monthly, currency);
+    $('km-sub').textContent = `${formatKimiMoney4(r.perRequest, currency)} per request · ${formatKimiMoney(r.perDay, currency)} per day · ${Math.round(r.totalRequests).toLocaleString()} requests`;
+    $('km-bd-in').textContent = formatKimiMoney(r.breakdown.uncachedInput * r.totalRequests, currency);
+    $('km-bd-hit').textContent = formatKimiMoney(r.breakdown.cacheHits * r.totalRequests, currency);
+    $('km-bd-write').textContent = formatKimiMoney(r.breakdown.cacheWrites * r.totalRequests, currency);
+    $('km-bd-out').textContent = formatKimiMoney(r.breakdown.output * r.totalRequests, currency);
+
+    $('km-savings').textContent = `${formatKimiMoney(r.cacheSavings, currency)}/mo`;
+    $('km-savings-pct').textContent = r.cacheSavingsPct > 0 ? `${r.cacheSavingsPct}% less than no cache` : 'No cache saving at these inputs';
+    const totalTokens = Math.max(0, Number(inEl.value) + Number(outEl.value)) * r.totalRequests;
+    if (r.monthly > 0 && totalTokens > 0) {
+      const blended = (r.monthly / totalTokens) * 1_000_000;
+      $('km-blended').textContent = `${formatKimiMoney(blended, currency)} / 1M`;
+    } else {
+      $('km-blended').textContent = '—';
+    }
+    $('km-batch-badge').classList.toggle('is-on', r.batchApplied);
+
+    const rows = compareKimiModels(input);
+    const top = Math.max(...rows.map((x) => x.monthly), 1);
+    rows.forEach((row) => {
+      const card = document.querySelector(`[data-kmodel="${row.modelId}"]`);
+      card?.classList.toggle('is-current', row.modelId === input.modelId);
+      const priceEl = document.querySelector(`[data-kmodel-price="${row.modelId}"]`);
+      if (priceEl) priceEl.innerHTML = `${formatKimiMoney(row.monthly, currency)}<span>/mo</span>`;
+      const bar = document.querySelector<HTMLElement>(`[data-kmodel-bar="${row.modelId}"]`);
+      if (bar) bar.style.width = `${Math.max(4, Math.round((row.monthly / top) * 100))}%`;
+    });
+
+    updateRatesTable();
+    updatePlans(r.monthly);
+
+    $('km-m-api').textContent = `${formatKimiMoney(r.monthly, currency)}/mo`;
+    $('km-m-save').textContent = `${formatKimiMoney(r.cacheSavings, currency)}/mo`;
+  }
+
+  function applyValues(values: Record<string, string>) {
+    Object.keys(values).forEach((id) => {
+      const el = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
+      if (el) el.value = values[id];
+    });
+  }
+
+  function normalizeCache(changed: 'hit' | 'write') {
+    let h = Number(hitEl.value), w = Number(writeEl.value);
+    if (h + w > 100) {
+      if (changed === 'hit') { w = 100 - h; writeEl.value = String(w); }
+      else { h = 100 - w; hitEl.value = String(h); }
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.km-preset').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.kpreset!;
+      applyValues(presets[key]);
+      const flags = presetFlags[key];
+      batch = flags.batch; ttl = flags.ttl; currency = flags.currency;
+      syncBatchAvailability();
+      if (!modelById(modelEl.value).batch) batch = false;
+      syncToggles();
+      setActivePreset(key);
+      render();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-kcurrency]').forEach((btn) => {
+    btn.addEventListener('click', () => { currency = btn.dataset.kcurrency as KimiCurrency; syncToggles(); render(); });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-kbatch]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      batch = btn.dataset.kbatch === '1';
+      syncToggles(); render();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-kt]').forEach((btn) => {
+    btn.addEventListener('click', () => { ttl = btn.dataset.kt as KimiTtl; syncToggles(); render(); });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-kplanbilling]').forEach((btn) => {
+    btn.addEventListener('click', () => { planBilling = btn.dataset.kplanbilling as 'monthly' | 'annual'; syncToggles(); render(); });
+  });
+
+  ['km-model', 'km-req', 'km-days', 'km-in', 'km-out', 'km-hit', 'km-write'].forEach((id) => {
+    const el = document.getElementById(id)! as HTMLInputElement | HTMLSelectElement;
+    el.addEventListener('input', () => {
+      if (id === 'km-hit') normalizeCache('hit');
+      if (id === 'km-write') normalizeCache('write');
+      if (id === 'km-model') { syncBatchAvailability(); syncToggles(); }
+      setActivePreset(null);
+      render();
+    });
+    el.addEventListener('change', () => {
+      if (id === 'km-model') { syncBatchAvailability(); syncToggles(); }
+      setActivePreset(null);
+      render();
+    });
+  });
+
+  $('km-reset').addEventListener('click', () => {
+    currency = 'USD'; batch = false; ttl = '5m'; planBilling = 'monthly';
+    applyValues(defaults);
+    syncBatchAvailability(); syncToggles(); setActivePreset('coding'); render();
+  });
+
+  $('km-copy').addEventListener('click', async () => {
+    const input = readInput();
+    const r = calculateKimiCost(input);
+    const model = modelById(input.modelId);
+    const text = [
+      `Kimi API estimate — ${model.name}, ${input.requestsPerDay} req/day × ${input.daysPerMonth} days`,
+      `Monthly: ${formatKimiMoney(r.monthly, currency)} (${formatKimiMoney4(r.perRequest, currency)}/request, ${input.currency})`,
+      `Cache: ${formatKimiMoney(r.cacheSavings, currency)}/mo saved (${r.cacheSavingsPct}%) · TTL ${input.ttl}${r.batchApplied ? ' · Batch −40%' : ''}`,
+      'Rates: platform.kimi.ai/docs/pricing/chat & kimi.ai/resources/kimi-k3-1-pro-pricing, checked Dec 24, 2026 · aivista.app/moonshot-kimi/',
+    ].join('\n');
+    const status = $('km-copy-status');
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = 'Copied';
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      status.textContent = ok ? 'Copied' : 'Copy unavailable';
+    }
+    window.clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(() => { status.textContent = ''; }, 2200);
+  });
+
+  syncBatchAvailability();
+  syncToggles();
+  render();
+</script>

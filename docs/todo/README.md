@@ -15,8 +15,8 @@ Full spec: `/Users/dragon/Documents/AIWeb/shared/任务内页90分规范-2026122
 ## Backlog
 
 1. [Claude Code pricing calculator](./claude-code.md) — built at `/claude-code`, guide at `/claude-code/guide/`
-2. [Anthropic Max pricing & usage calculator](./anthropic-max.md) — planned at `/anthropic-max`, guide `/anthropic-max/guide/`
-3. [Apple Virtualization comparison & picker](./apple-virtualization.md) — planned at `/apple-virtualization`, guide `/apple-virtualization/guide/`
-4. [Moonshot Kimi pricing & usage calculator](./moonshot-kimi.md) — planned at `/moonshot-kimi`, guide `/moonshot-kimi/guide/`
+2. [Anthropic Max pricing & usage calculator](./anthropic-max.md) — built at `/anthropic-max`, guide `/anthropic-max/guide/` — self-score **93**
+3. [Apple Virtualization comparison & picker](./apple-virtualization.md) — built at `/apple-virtualization`, guide `/apple-virtualization/guide/` — self-score **91**
+4. [Moonshot Kimi pricing & usage calculator](./moonshot-kimi.md) — built at `/moonshot-kimi`, guide `/moonshot-kimi/guide/` — self-score **93**
 
 Each task = one standalone task page + one guide page. Do not put FAQ / How it works text blocks on the main page.

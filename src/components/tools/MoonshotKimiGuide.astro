@@ -1,0 +1,169 @@
+---
+import GuideArticle from './GuideArticle.astro';
+import { toolBySlug } from '../../data/tools';
+import { KIMI_MODELS, KIMI_FLASH, KIMI_PLANS, calculateKimiCost } from '../../lib/moonshotkimi';
+
+const tool = toolBySlug('moonshot-kimi')!;
+const base = { modelId: 'kimi-k3.1-pro', currency: 'USD' as const, requestsPerDay: 40, daysPerMonth: 22, inputTokens: 20000, outputTokens: 2000, cacheHitPct: 70, cacheWritePct: 15, ttl: '5m' as const, batch: false };
+const r = calculateKimiCost(base);
+const batch = calculateKimiCost({ ...base, batch: true });
+const n = r.totalRequests;
+const parts = [
+  { label: 'Uncached input', value: r.breakdown.uncachedInput * n, cls: '' },
+  { label: 'Cache hits', value: r.breakdown.cacheHits * n, cls: 'is-2' },
+  { label: 'Cache writes', value: r.breakdown.cacheWrites * n, cls: 'is-3' },
+  { label: 'Output', value: r.breakdown.output * n, cls: 'is-4' },
+];
+const maxPart = Math.max(...parts.map((p) => p.value), 1);
+const sources = [
+  { href: 'https://platform.kimi.ai/docs/pricing/chat', label: 'Kimi API Platform — model inference pricing', note: 'Per-model rates, automatic caching, TTL billing and Batch API rules' },
+  { href: 'https://platform.kimi.com/docs/pricing/chat', label: 'Kimi API Platform (China) — pricing', note: 'Official CNY list prices' },
+  { href: 'https://www.kimi.ai/resources/kimi-k3-1-pro-pricing', label: 'Kimi — K3.1 Pro pricing, plans and API rates', note: 'USD rates and worked cache-write TTL example' },
+  { href: 'https://www.kimi.ai/help/kimi-api/api-pricing', label: 'Kimi Help Center — API pricing', note: 'Pay-as-you-go billing, cache TTL behavior and reasoning-token billing' },
+  { href: 'https://www.kimi.ai/help/membership/membership-pricing', label: 'Kimi Help Center — membership pricing', note: 'Plus, Pro, Max and Ultra monthly and annual prices' },
+];
+---
+<GuideArticle
+  slug="moonshot-kimi"
+  toolName="Kimi API calculator"
+  eyebrow="Guide & FAQ · Kimi API"
+  title="How the Kimi API pricing calculator works — tokens, cache and Batch"
+  lead="Kimi API bills per million tokens, with automatic prefix caching and separate write fees for 5-minute and 1-hour TTLs. This guide walks through the math, the cache TTL break-even, Batch pricing and how Kimi membership differs from API billing."
+  stamp="Official rates checked December 24, 2026 · 6 min read"
+  accent="#0f9d8a"
+  accentDark="#087366"
+  accentSoft="#dcf5f0"
+  ctaFrom="#0c2430"
+  ctaTo="#155267"
+  sources={sources}
+  ctaTitle="Estimate your own Kimi API bill"
+  ctaText="Pick K3.1 Pro, Highspeed or K3, switch between USD and CNY, and toggle cache TTL and Batch mode to see the monthly cost."
+  ctaLabel="Open the Kimi calculator"
+>
+  <div class="tg-snapshot">
+    <div class="tg-snap-card"><small>Default sample · K3.1 Pro</small><b>${r.monthly.toFixed(2)}</b><span>40 req/day × 22 days · 20K in / 2K out · 70% cache hits</span></div>
+    <div class="tg-snap-card"><small>Cache saving vs no cache</small><b>${r.cacheSavings.toFixed(2)}/mo</b><span>{r.cacheSavingsPct}% lower than sending all input uncached</span></div>
+    <div class="tg-snap-card"><small>Same usage with Batch −40%</small><b>${batch.monthly.toFixed(2)}/mo</b><span>Batch bills at 60% of standard rates for K3.1 Pro</span></div>
+  </div>
+
+  <section class="tg-section">
+    <h2>How the estimate is calculated</h2>
+    <p class="tg-section-lead">The calculator splits every request into four billable buckets, applies the selected model’s published rate in USD or CNY, then multiplies by requests per day and days per month.</p>
+    <div class="tg-steps">
+      <div class="tg-step"><span class="tg-step-num">1</span><div><h3>Split input tokens by cache state</h3><p>Cache-hit tokens bill at the cache-hit rate. First-write tokens bill at the selected TTL write rate (5 minutes or 1 hour). The remaining input bills at the standard uncached input rate.</p></div></div>
+      <div class="tg-step"><span class="tg-step-num">2</span><div><h3>Add output tokens and apply Batch</h3><p>Output bills at the output rate. If Batch is on and the model supports it (K3.1 Pro or K3), every bucket is multiplied by 0.6 — 60% of standard prices.</p></div></div>
+      <div class="tg-step"><span class="tg-step-num">3</span><div><h3>Scale to the month and compare models</h3><p>Multiply the per-request total by requests per day × days per month. Cache savings compare that total with the same usage sent fully uncached.</p></div></div>
+    </div>
+  </section>
+
+  <section class="tg-section">
+    <h2>Worked example: the default sample</h2>
+    <p class="tg-section-lead">Kimi K3.1 Pro in USD at 40 requests/day for 22 days (880 requests), 20,000 input tokens and 2,000 output tokens per request, with 70% cache hits and 15% cache writes under the 5-minute TTL.</p>
+    <div class="tg-example">
+      <div class="tg-example-math">
+        <div class="tg-math-row"><span>Uncached input <small>3,000 tokens × $2.00 / MTok</small></span><b>${r.breakdown.uncachedInput.toFixed(4)}</b></div>
+        <div class="tg-math-row"><span>Cache hits <small>14,000 tokens × $0.20 / MTok</small></span><b>${r.breakdown.cacheHits.toFixed(4)}</b></div>
+        <div class="tg-math-row"><span>Cache writes <small>3,000 tokens × $2.00 / MTok (5m)</small></span><b>${r.breakdown.cacheWrites.toFixed(4)}</b></div>
+        <div class="tg-math-row"><span>Output <small>2,000 tokens × $10.00 / MTok</small></span><b>${r.breakdown.output.toFixed(4)}</b></div>
+        <div class="tg-math-row tg-math-total"><span>Per request</span><b>${r.perRequest.toFixed(4)}</b></div>
+      </div>
+      <div class="tg-example-month">
+        <span>Monthly Kimi API bill</span>
+        <b>${r.monthly.toFixed(2)}</b>
+        <p>${r.perRequest.toFixed(4)} × 40 requests/day × 22 days = ${r.monthly.toFixed(3)}</p>
+        <div class="tg-mini-bars">
+          {parts.map((p) => (
+            <div><span>{p.label}</span><i class={p.cls} style={`width:${Math.max(4, Math.round((p.value / maxPart) * 100))}%`}></i><b>${p.value.toFixed(2)}</b></div>
+          ))}
+        </div>
+      </div>
+    </div>
+    <p class="tg-note">Without caching, the same usage would cost <b>$52.80/month</b> at K3.1 Pro rates (20,000 input tokens × $2 + 2,000 output tokens × $10, per request × 880). The cache mix cuts that to <b>$30.62/month</b>, a saving of <b>$22.18/month (42%)</b>.</p>
+  </section>
+
+  <section class="tg-section">
+    <h2>Cache TTL: when 1 hour beats 5 minutes</h2>
+    <p class="tg-section-lead">Kimi automatically caches repeated request prefixes — no manual cache creation. The default TTL is 5 minutes, and each hit refreshes the timer. You can request a 1-hour TTL per request via prompt_cache_options.ttl.</p>
+    <div class="tg-table-wrap">
+      <table class="tg-table">
+        <thead><tr><th>K3.1 Pro item</th><th>5-minute TTL</th><th>1-hour TTL</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Item">Cache write</td><td data-label="5-minute TTL"><b>$2.00 / MTok</b></td><td data-label="1-hour TTL"><b>$4.00 / MTok</b></td></tr>
+          <tr><td data-label="Item">Cache hit</td><td data-label="5-minute TTL"><b>$0.20 / MTok</b></td><td data-label="1-hour TTL"><b>$0.20 / MTok</b></td></tr>
+          <tr><td data-label="Item">Saving per hit vs uncached input ($2.00)</td><td data-label="5-minute TTL"><b>$1.80 / MTok</b></td><td data-label="1-hour TTL"><b>$1.80 / MTok</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tg-note">The 1-hour write costs $2.00 more per MTok up front. Each later hit saves $1.80 per MTok versus uncached input, so two more hits within the hour ($3.60 saved) recover the $2.00 premium. Kimi’s own example uses 1M cached tokens and shows the 1-hour TTL winning after two hits; if your requests come more than 5 minutes apart, 1 hour avoids paying repeated write fees after expiry.</p>
+  </section>
+
+  <section class="tg-section">
+    <h2>Batch API: 60% of standard prices</h2>
+    <div class="tg-compare-cards is-2">
+      <div class="tg-compare-card">
+        <span class="tg-tag tg-tag-good">Eligible models</span>
+        <h3>K3.1 Pro and K3</h3>
+        <p>Batch jobs on kimi-k3.1-pro and kimi-k3 bill at 60% of standard token prices across input, cache and output. Good for overnight document processing, evaluations and backfills where latency does not matter.</p>
+      </div>
+      <div class="tg-compare-card">
+        <span class="tg-tag">Not eligible</span>
+        <h3>K3.1 Pro Highspeed</h3>
+        <p>No Batch tier is listed for Highspeed, so the calculator ignores Batch for that model. Interactive chat and latency-sensitive agent loops should stay on standard real-time pricing too.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tg-section">
+    <h2>Official Kimi API rates</h2>
+    <p class="tg-section-lead">Per million tokens. All current K3 models support a 1,048,576-token context window, with no price tiering by context length.</p>
+    <div class="tg-table-wrap">
+      <table class="tg-table">
+        <thead><tr><th>Model</th><th>Input USD / CNY</th><th>Output USD / CNY</th><th>Cache hit USD / CNY</th><th>Write 5m USD / CNY</th><th>Write 1h USD / CNY</th></tr></thead>
+        <tbody>
+          {KIMI_MODELS.map((m) => (
+            <tr>
+              <td data-label="Model"><b>{m.name}</b><small>{m.id}</small></td>
+              <td data-label="Input">${m.usd.input.toFixed(2)} / ¥{m.cny.input.toFixed(2)}</td>
+              <td data-label="Output">${m.usd.output.toFixed(2)} / ¥{m.cny.output.toFixed(2)}</td>
+              <td data-label="Cache hit">${m.usd.cacheHit.toFixed(2)} / ¥{m.cny.cacheHit.toFixed(2)}</td>
+              <td data-label="Write 5m">${m.usd.write5m.toFixed(2)} / ¥{m.cny.write5m.toFixed(2)}</td>
+              <td data-label="Write 1h">${m.usd.write1h.toFixed(2)} / ¥{m.cny.write1h.toFixed(2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tg-note"><b>{KIMI_FLASH.name}:</b> published at ${KIMI_FLASH.usd.input.toFixed(2)} input / ${KIMI_FLASH.usd.output.toFixed(2)} output, ${KIMI_FLASH.usd.cacheHit.toFixed(3)} cache hit, ${KIMI_FLASH.usd.write5m.toFixed(2)} (5m) / ${KIMI_FLASH.usd.write1h.toFixed(2)} (1h) write per 1M tokens (¥{KIMI_FLASH.cny.input.toFixed(2)} / ¥{KIMI_FLASH.cny.output.toFixed(2)} in CNY). As of December 24, 2026 it is not yet available on the self-serve Kimi API Platform; the pricing page says to contact sales for access.</p>
+  </section>
+
+  <section class="tg-section">
+    <h2>Kimi membership vs Kimi API</h2>
+    <p class="tg-section-lead">They are separate products. The API is pay-as-you-go with no subscription. Kimi membership is a consumer plan with shared credits for Kimi apps and Kimi Code; it is not a fixed token allowance for API calls.</p>
+    <div class="tg-table-wrap">
+      <table class="tg-table">
+        <thead><tr><th>Membership plan</th><th>Monthly</th><th>Annual (effective / month)</th><th>Annual total</th><th>What it adds</th></tr></thead>
+        <tbody>
+          {KIMI_PLANS.map((p) => (
+            <tr>
+              <td data-label="Plan"><b>{p.name}</b></td>
+              <td data-label="Monthly">{p.monthly === 0 ? '$0' : `$${p.monthly}/mo`}</td>
+              <td data-label="Annual effective">{p.monthly === 0 ? '—' : `$${p.annualMonthly}/mo`}</td>
+              <td data-label="Annual total">{p.monthly === 0 ? '—' : `$${p.annualTotal}/year`}</td>
+              <td data-label="What it adds">{p.summary}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tg-note">Use these prices as a budget comparison only. Membership credits are shared across Kimi apps and Kimi Code and are not published as a token count, so they cannot be converted into API tokens or plugged into the calculator as a per-token rate.</p>
+  </section>
+
+  <section class="tg-section">
+    <h2>Questions about Kimi API billing</h2>
+    <div class="tg-faq-list">
+      {tool.faq.map((f) => (
+        <details class="tg-faq"><summary>{f.q}</summary><p>{f.a}</p></details>
+      ))}
+    </div>
+  </section>
+</GuideArticle>

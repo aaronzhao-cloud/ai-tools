@@ -1,0 +1,510 @@
+---
+import { CLAUDE_MODELS } from '../../lib/claudecode';
+const models = CLAUDE_MODELS;
+---
+<div class="am" id="am-app">
+  <div class="am-top">
+    <div class="am-pills">
+      <span class="am-pill">Runs in your browser</span>
+      <span class="am-pill">Official list prices</span>
+      <span class="am-pill">Checked Dec 24, 2026</span>
+    </div>
+    <button class="am-reset" id="am-reset" type="button">Reset</button>
+  </div>
+
+  <div class="am-presets" role="group" aria-label="Usage presets">
+    <button type="button" class="am-preset" data-preset="light"><b>Light</b><span>8 req/day · 12 days</span></button>
+    <button type="button" class="am-preset is-active" data-preset="daily"><b>Daily coding</b><span>40 req/day · 22 days</span></button>
+    <button type="button" class="am-preset" data-preset="heavy"><b>All-day agent</b><span>80 req/day · Opus 5.5</span></button>
+  </div>
+
+  <div class="am-grid">
+    <section class="am-inputs" aria-label="Usage inputs">
+      <label class="am-field">
+        <span>Model</span>
+        <select id="am-model">
+          {models.map((m) => <option value={m.id}>{m.name}</option>)}
+        </select>
+      </label>
+      <p class="am-hint" id="am-model-note">Best mix of speed and intelligence; default for most Claude Code work</p>
+
+      <div class="am-field">
+        <span>Billing for plan prices</span>
+        <div class="am-toggle" role="group" aria-label="Billing mode">
+          <button type="button" data-billing="monthly" class="is-active">Monthly</button>
+          <button type="button" data-billing="annual">Annual <small>Pro $17/mo</small></button>
+        </div>
+      </div>
+
+      <div class="am-row2">
+        <label class="am-field">
+          <span>Requests per day</span>
+          <input id="am-req" type="number" inputmode="decimal" min="0" max="100000" step="1" value="40" />
+        </label>
+        <label class="am-field">
+          <span>Days per month</span>
+          <input id="am-days" type="number" inputmode="decimal" min="0" max="31" step="1" value="22" />
+        </label>
+      </div>
+
+      <div class="am-row2">
+        <label class="am-field">
+          <span>Input tokens / request</span>
+          <input id="am-in" type="number" inputmode="decimal" min="0" step="1000" value="30000" />
+        </label>
+        <label class="am-field">
+          <span>Output tokens / request</span>
+          <input id="am-out" type="number" inputmode="decimal" min="0" step="500" value="1500" />
+        </label>
+      </div>
+
+      <div class="am-row2">
+        <label class="am-field">
+          <span>Cache hit rate <em id="am-hit-val">70%</em></span>
+          <input id="am-hit" type="range" min="0" max="100" step="5" value="70" />
+        </label>
+        <label class="am-field">
+          <span>Cache write rate <em id="am-write-val">10%</em></span>
+          <input id="am-write" type="range" min="0" max="100" step="5" value="10" />
+        </label>
+      </div>
+      <p class="am-hint">Cache hit share and first-write share of input tokens. The rest is billed as uncached input.</p>
+    </section>
+
+    <section class="am-result" id="am-result" aria-live="polite">
+      <div class="am-result-head">
+        <span class="am-result-label">API-equivalent bill</span>
+        <span class="am-verdict-tag" id="am-verdict-tag">API vs Max</span>
+      </div>
+      <div class="am-big" id="am-monthly">$32.21</div>
+      <p class="am-sub" id="am-sub">$0.0366 per request · $1.46 per day · 880 requests</p>
+
+      <div class="am-verdict">
+        <b id="am-verdict-headline">Pro is the cheaper fit</b>
+        <p id="am-verdict-detail">Max only beats API on price above about 125 requests/day at this token mix.</p>
+      </div>
+
+      <div class="am-breakdown" aria-label="Cost breakdown">
+        <div class="am-bd-row"><span><i class="d1"></i>Uncached input</span><b id="am-bd-in">$10.56</b></div>
+        <div class="am-bd-row"><span><i class="d2"></i>Cache reads</span><b id="am-bd-hit">$1.85</b></div>
+        <div class="am-bd-row"><span><i class="d3"></i>Cache writes</span><b id="am-bd-write">$6.60</b></div>
+        <div class="am-bd-row"><span><i class="d4"></i>Output</span><b id="am-bd-out">$13.20</b></div>
+      </div>
+
+      <div class="am-result-actions">
+        <button type="button" class="am-copy" id="am-copy">Copy estimate</button>
+        <span class="am-copy-status" id="am-copy-status" role="status"></span>
+      </div>
+    </section>
+  </div>
+
+  <section class="am-section" aria-label="Plan comparison">
+    <div class="am-sec-head">
+      <h2>Plan ladder for this usage</h2>
+      <p>Same monthly usage priced four ways. <b id="am-api-label">$32.21</b> on the API vs official plan prices.</p>
+    </div>
+    <div class="am-ladder" id="am-ladder">
+      <article class="am-plan am-plan-api" data-plan-card="api">
+        <div class="am-plan-top"><span class="am-plan-name">API pay-as-you-go</span><span class="am-rec" data-rec="api">Best price fit</span></div>
+        <div class="am-plan-price" data-plan-price="api">$32.21<span>/mo</span></div>
+        <div class="am-plan-bar"><i data-plan-bar="api"></i></div>
+        <p>Per-token billing, no monthly cap. Best for unattended scripts and workloads that do not fit plan limits.</p>
+      </article>
+      <article class="am-plan" data-plan-card="pro">
+        <div class="am-plan-top"><span class="am-plan-name">Pro</span><span class="am-rec" data-rec="pro">Best price fit</span></div>
+        <div class="am-plan-price" data-plan-price="pro">$20<span>/mo</span></div>
+        <div class="am-plan-bar"><i data-plan-bar="pro"></i></div>
+        <p>Claude Code included, 1× usage with shared 5-hour and weekly limits. Fable paid with usage credits.</p>
+      </article>
+      <article class="am-plan is-max" data-plan-card="max">
+        <div class="am-plan-top"><span class="am-plan-name">Max <em>the $100 question</em></span><span class="am-rec" data-rec="max">Best price fit</span></div>
+        <div class="am-plan-price" data-plan-price="max">$100<span>/mo</span></div>
+        <div class="am-plan-bar"><i data-plan-bar="max"></i></div>
+        <p>5× Pro usage every 5 hours and every week, Fable up to half weekly limit, priority access and <b>$100/mo API credits</b>.</p>
+      </article>
+      <article class="am-plan" data-plan-card="ultra">
+        <div class="am-plan-top"><span class="am-plan-name">Ultra</span><span class="am-rec" data-rec="ultra">Best price fit</span></div>
+        <div class="am-plan-price" data-plan-price="ultra">$200<span>/mo</span></div>
+        <div class="am-plan-bar"><i data-plan-bar="ultra"></i></div>
+        <p>10× Pro weekly usage, no 5-hour limit for verified accounts, Fable up to half weekly limit and <b>$200/mo API credits</b>.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="am-breakeven" aria-label="Break-even requests per day">
+    <div class="am-stat"><small>Pro beats API at</small><b id="am-be-pro">25 req/day</b><span>or $20/mo</span></div>
+    <div class="am-stat is-hot"><small>Max beats API at</small><b id="am-be-max">125 req/day</b><span>or $100/mo</span></div>
+    <div class="am-stat"><small>Ultra beats API at</small><b id="am-be-ultra">249 req/day</b><span>or $200/mo</span></div>
+  </section>
+
+  <section class="am-credits">
+    <div class="am-credits-copy">
+      <span class="am-kicker">Included Claude Platform API credits</span>
+      <h2>Max bundles $100/month of API credit</h2>
+      <p>The API credit is separate from your plan usage: it pays for building on the Claude Platform API (for example API scripts and batch jobs) and does not roll over. If you already spend $100+/month there, the credit covers Max's entire monthly price on its own.</p>
+    </div>
+    <div class="am-credit-grid">
+      <div><span>Pro</span><b>$0</b><small>No API credits</small></div>
+      <div class="is-feature"><span>Max</span><b>$100<small>/mo</small></b><small>Matches the $100 plan price</small></div>
+      <div><span>Ultra</span><b>$200<small>/mo</small></b><small>Matches the $200 plan price</small></div>
+    </div>
+  </section>
+
+  <section class="am-section" aria-label="Plan details">
+    <div class="am-sec-head">
+      <h2>What each Claude plan actually includes</h2>
+      <p>Official plan features and limits checked December 24, 2026.</p>
+    </div>
+    <div class="am-feature-grid">
+      <article class="am-feature">
+        <h3>Pro <span>$20/mo · $17 annual</span></h3>
+        <ul>
+          <li>Claude Code, Claude apps, Projects and integrations</li>
+          <li>1× usage across a shared 5-hour and weekly pool</li>
+          <li>Fable billed with usage credits</li>
+          <li>Annual: $200 billed upfront ($17/month effective)</li>
+        </ul>
+      </article>
+      <article class="am-feature is-max">
+        <h3>Max <span>$100/mo</span></h3>
+        <ul>
+          <li>Everything in Pro, plus 5× Pro usage every 5 hours and weekly</li>
+          <li>Fable included up to half of your weekly limit</li>
+          <li>$100/month in Claude Platform API credits</li>
+          <li>Priority access at high traffic times + early access to new features</li>
+          <li>No annual discount listed</li>
+        </ul>
+      </article>
+      <article class="am-feature">
+        <h3>Ultra <span>$200/mo</span></h3>
+        <ul>
+          <li>Everything in Max, plus 10× Pro weekly usage</li>
+          <li>No 5-hour limit for verified accounts</li>
+          <li>$200/month in Claude Platform API credits</li>
+          <li>For the longest tasks and heavy parallel agents</li>
+        </ul>
+      </article>
+    </div>
+    <p class="am-team-note"><b>Team and Enterprise:</b> Team Standard is $25/seat monthly ($20 annual), Team Premium $125/seat ($100 annual) with 5× Standard seat usage, and Enterprise is $20/seat plus API usage with a 20-seat minimum billed annually. Claude Code is included on Team seats.</p>
+  </section>
+
+  <section class="am-section" aria-label="API rates">
+    <div class="am-sec-head">
+      <h2>API list prices used in this estimate</h2>
+      <p>USD per million tokens. Long prompts on Haiku 5.5 (over 100K input tokens) use $0.50 input / $2.50 output and higher cache rates.</p>
+    </div>
+    <div class="am-table-wrap">
+      <table class="am-table">
+        <thead><tr><th>Model</th><th>Input</th><th>Output</th><th>Cache read</th><th>Cache write (5m)</th></tr></thead>
+        <tbody>
+          {models.map((m) => (
+            <tr>
+              <td><b>{m.name}</b><small>{m.note}</small></td>
+              <td>${m.price.input.toFixed(2)}</td>
+              <td>${m.price.output.toFixed(2)}</td>
+              <td>${m.price.cacheRead.toFixed(2)}</td>
+              <td>${m.price.cacheWrite5m.toFixed(2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="am-source">Sources: claude.com/pricing and platform.claude.com pricing docs, checked December 24, 2026. Estimates exclude tax and assume one cache-write pass per request. Real usage varies with conversation length, tools and model mix.</p>
+  </section>
+
+  <div class="am-mobile-bar" aria-hidden="true">
+    <div><small>API estimate</small><b id="am-m-api">$32.21/mo</b></div>
+    <div><small>Max verdict</small><b id="am-m-verdict">Pro is cheaper</b></div>
+  </div>
+</div>
+
+<style>
+  .am { --ink: #2a1f18; --soft: #6c5b50; --line: #eadfd3; --cream: #fffaf3; --accent: #d95d39; --accent-dark: #a84327; --accent-soft: #fdeee8; --green: #2f8f5b; color: var(--ink); }
+  .am-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .am-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .am-pill { font-size: 11px; font-weight: 700; color: #6c5b50; background: var(--cream); border: 1px solid var(--line); border-radius: 999px; padding: 4px 9px; }
+  .am-reset { border: 0; background: transparent; color: var(--accent-dark); font-weight: 700; font-size: 12.5px; cursor: pointer; padding: 6px 4px; }
+  .am-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .am-preset { text-align: left; background: var(--cream); border: 1px solid var(--line); border-radius: 13px; padding: 10px 12px; cursor: pointer; color: var(--ink); transition: border-color .15s ease, background .15s ease, transform .15s ease; }
+  .am-preset:hover { transform: translateY(-1px); border-color: #d9b9a9; }
+  .am-preset b { display: block; font-size: 13.5px; }
+  .am-preset span { display: block; font-size: 11.5px; color: var(--soft); margin-top: 2px; }
+  .am-preset.is-active { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+
+  .am-grid { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 14px; align-items: stretch; }
+  .am-inputs { background: var(--cream); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 11px; }
+  .am-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .am-field > span { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.045em; color: var(--soft); display: flex; justify-content: space-between; gap: 8px; }
+  .am-field em { font-style: normal; color: var(--accent-dark); }
+  .am-field input, .am-field select { width: 100%; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 9px 10px; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); }
+  .am-field input[type="range"] { padding: 0; height: 24px; accent-color: var(--accent); border: 0; background: transparent; }
+  .am-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .am-hint { margin: -4px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--soft); }
+  .am-toggle { display: grid; grid-template-columns: 1fr 1fr; background: #f2e8dd; border-radius: 10px; padding: 3px; gap: 3px; }
+  .am-toggle button { border: 0; background: transparent; border-radius: 8px; padding: 8px 6px; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--soft); cursor: pointer; }
+  .am-toggle button small { font-size: 10.5px; font-weight: 600; opacity: .8; }
+  .am-toggle button.is-active { background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(42,31,24,.12); }
+
+  .am-result { background: #241a14; color: #fff8f0; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; min-width: 0; box-shadow: 0 16px 36px rgba(42,31,24,.2); }
+  .am-result-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .am-result-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #e7c9b6; }
+  .am-verdict-tag { font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.12); color: #ffe3d4; }
+  .am-verdict-tag.is-max { background: #d95d39; color: #fff; }
+  .am-verdict-tag.is-pro { background: #3b7f63; color: #fff; }
+  .am-verdict-tag.is-ultra { background: #7a5cc4; color: #fff; }
+  .am-verdict-tag.is-api { background: #6b5a4e; color: #fff; }
+  .am-big { font-size: clamp(42px, 7vw, 58px); font-weight: 800; letter-spacing: -2px; line-height: 1; margin: 10px 0 6px; font-variant-numeric: tabular-nums; }
+  .am-sub { margin: 0 0 12px; font-size: 12px; color: #d9bfae; }
+  .am-verdict { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 11px 12px; }
+  .am-verdict b { display: block; font-size: 14px; line-height: 1.35; color: #fff; }
+  .am-verdict p { margin: 5px 0 0; font-size: 12px; line-height: 1.5; color: #e2c8b8; }
+  .am-breakdown { display: grid; gap: 7px; margin: 14px 0 12px; }
+  .am-bd-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; color: #ecd8ca; }
+  .am-bd-row span { display: flex; align-items: center; gap: 7px; }
+  .am-bd-row i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .am-bd-row i.d1 { background: #f59e0b; } .am-bd-row i.d2 { background: #34d399; } .am-bd-row i.d3 { background: #fb923c; } .am-bd-row i.d4 { background: #a78bfa; }
+  .am-bd-row b { font-variant-numeric: tabular-nums; }
+  .am-result-actions { display: flex; align-items: center; gap: 10px; margin-top: auto; }
+  .am-copy { border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1); color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; padding: 8px 13px; border-radius: 999px; cursor: pointer; }
+  .am-copy:hover { background: rgba(255,255,255,.17); }
+  .am-copy-status { font-size: 11.5px; color: #9ee2bd; }
+
+  .am-section { margin-top: 24px; }
+  .am-sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin-bottom: 10px; }
+  .am-sec-head h2 { margin: 0; font-size: 19px; letter-spacing: -0.3px; }
+  .am-sec-head p { margin: 0; font-size: 12.5px; color: var(--soft); }
+  .am-sec-head p b { color: var(--ink); }
+  .am-ladder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .am-plan { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .am-plan.is-max { border-color: #e6b7a5; background: #fffaf6; }
+  .am-plan.is-rec { border-color: var(--accent); box-shadow: 0 8px 24px rgba(217,93,57,.14); }
+  .am-plan-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+  .am-plan-name { font-size: 12.5px; font-weight: 800; }
+  .am-plan-name em { display: block; font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--accent-dark); margin-top: 2px; }
+  .am-rec { display: none; flex: none; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding: 3px 6px; border-radius: 999px; background: var(--accent); color: #fff; white-space: nowrap; }
+  .am-rec.is-on { display: inline-block; }
+  .am-plan-price { font-size: 22px; font-weight: 800; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
+  .am-plan-price span { font-size: 11px; font-weight: 600; color: var(--soft); margin-left: 2px; letter-spacing: 0; }
+  .am-plan-bar { height: 5px; background: #f0e6dc; border-radius: 999px; overflow: hidden; }
+  .am-plan-bar i { display: block; height: 100%; width: 50%; background: var(--accent); border-radius: 999px; transition: width .25s ease; }
+  .am-plan[data-plan-card="api"] .am-plan-bar i { background: #7b6a5d; }
+  .am-plan[data-plan-card="ultra"] .am-plan-bar i { background: #7a5cc4; }
+  .am-plan p { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--soft); }
+  .am-plan p b { color: var(--ink); }
+
+  .am-breakeven { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  .am-stat { background: var(--cream); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .am-stat.is-hot { background: var(--accent-soft); border-color: #efc3b2; }
+  .am-stat small { display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .045em; color: var(--soft); }
+  .am-stat b { display: block; font-size: 20px; letter-spacing: -0.4px; margin: 3px 0 1px; }
+  .am-stat span { font-size: 11.5px; color: var(--soft); }
+
+  .am-credits { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 18px; align-items: center; margin-top: 24px; padding: 18px; background: linear-gradient(135deg, #fff6ee 0%, #fdeee8 100%); border: 1px solid #efd3c4; border-radius: 18px; }
+  .am-kicker { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-dark); }
+  .am-credits h2 { margin: 4px 0 7px; font-size: 21px; letter-spacing: -0.5px; }
+  .am-credits p { margin: 0; font-size: 13px; line-height: 1.58; color: var(--soft); }
+  .am-credit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .am-credit-grid > div { background: rgba(255,255,255,.78); border: 1px solid #edd1c2; border-radius: 12px; padding: 10px; }
+  .am-credit-grid > div.is-feature { background: #fff; border-color: var(--accent); }
+  .am-credit-grid span { display: block; font-size: 11px; font-weight: 800; color: var(--soft); text-transform: uppercase; letter-spacing: .04em; }
+  .am-credit-grid b { display: block; font-size: 21px; letter-spacing: -0.5px; margin: 2px 0; }
+  .am-credit-grid b small { font-size: 11px; color: var(--soft); font-weight: 600; }
+  .am-credit-grid div > small { display: block; font-size: 10.5px; line-height: 1.35; color: var(--soft); }
+
+  .am-feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .am-feature { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .am-feature.is-max { border-color: #e6b7a5; background: #fffaf6; }
+  .am-feature h3 { margin: 0 0 8px; font-size: 16px; }
+  .am-feature h3 span { display: block; font-size: 11.5px; font-weight: 600; color: var(--soft); margin-top: 2px; }
+  .am-feature ul { margin: 0; padding-left: 17px; display: grid; gap: 5px; }
+  .am-feature li { font-size: 12.5px; line-height: 1.5; color: var(--soft); }
+  .am-team-note { margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: var(--soft); }
+  .am-team-note b { color: var(--ink); }
+
+  .am-table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+  .am-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 560px; }
+  .am-table th { text-align: right; color: var(--soft); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding: 11px 12px 8px; border-bottom: 1px solid var(--line); }
+  .am-table th:first-child, .am-table td:first-child { text-align: left; }
+  .am-table td { text-align: right; padding: 10px 12px; border-bottom: 1px solid #f2e9df; font-weight: 700; font-variant-numeric: tabular-nums; vertical-align: top; }
+  .am-table tr:last-child td { border-bottom: 0; }
+  .am-table td b { display: block; font-size: 12.5px; }
+  .am-table td small { display: block; font-size: 10.5px; font-weight: 500; color: var(--soft); line-height: 1.35; margin-top: 2px; }
+  .am-source { margin: 10px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--soft); }
+  .am-mobile-bar { display: none; }
+
+  @media (max-width: 900px) {
+    .am-ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .am-feature-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .am-grid { grid-template-columns: 1fr; }
+    .am-credits { grid-template-columns: 1fr; }
+    .am-mobile-bar { display: flex; position: fixed; z-index: 40; left: 10px; right: 10px; bottom: 10px; background: #241a14; color: #fff8f0; border-radius: 16px; padding: 10px 14px; justify-content: space-between; gap: 12px; box-shadow: 0 10px 28px rgba(0,0,0,.28); }
+    .am-mobile-bar div { min-width: 0; }
+    .am-mobile-bar small { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; color: #dcbfae; }
+    .am-mobile-bar b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .am { padding-bottom: 68px; }
+  }
+  @media (max-width: 560px) {
+    .am-presets { grid-template-columns: 1fr; }
+    .am-preset { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .am-preset span { margin: 0; }
+    .am-breakeven { grid-template-columns: 1fr; }
+    .am-credit-grid { grid-template-columns: 1fr; }
+    .am-ladder { grid-template-columns: 1fr; }
+    .am-top { align-items: flex-start; }
+  }
+</style>
+
+<script>
+  import { CLAUDE_MODELS, assessAnthropicMax } from '../../lib/anthropicmax';
+  import { planPrice, CLAUDE_PLANS, type ClaudeCostInput, type BillingMode } from '../../lib/claudecode';
+
+  const $ = (id: string) => document.getElementById(id)! as HTMLInputElement | HTMLSelectElement | HTMLElement;
+  const modelEl = $('am-model') as HTMLSelectElement;
+  const reqEl = $('am-req') as HTMLInputElement;
+  const daysEl = $('am-days') as HTMLInputElement;
+  const inEl = $('am-in') as HTMLInputElement;
+  const outEl = $('am-out') as HTMLInputElement;
+  const hitEl = $('am-hit') as HTMLInputElement;
+  const writeEl = $('am-write') as HTMLInputElement;
+  const fmt = (n: number) => '$' + n.toFixed(2);
+  const fmt4 = (n: number) => '$' + n.toFixed(4);
+
+  const defaults: Record<string, string> = { 'am-model': 'sonnet-5-5', 'am-req': '40', 'am-days': '22', 'am-in': '30000', 'am-out': '1500', 'am-hit': '70', 'am-write': '10' };
+  const presets: Record<string, Record<string, string>> = {
+    light: { 'am-model': 'sonnet-5-5', 'am-req': '8', 'am-days': '12', 'am-in': '20000', 'am-out': '1000', 'am-hit': '60', 'am-write': '10' },
+    daily: defaults,
+    heavy: { 'am-model': 'opus-5-5', 'am-req': '80', 'am-days': '22', 'am-in': '40000', 'am-out': '2000', 'am-hit': '80', 'am-write': '10' },
+  };
+  let billing: BillingMode = 'monthly';
+
+  function readInput(): ClaudeCostInput {
+    return {
+      modelId: modelEl.value,
+      requestsPerDay: Number(reqEl.value),
+      daysPerMonth: Number(daysEl.value),
+      inputTokens: Number(inEl.value),
+      outputTokens: Number(outEl.value),
+      cacheHitPct: Number(hitEl.value),
+      cacheWritePct: Number(writeEl.value),
+    };
+  }
+
+  function setActivePreset(name: string | null) {
+    document.querySelectorAll<HTMLButtonElement>('.am-preset').forEach((b) => b.classList.toggle('is-active', b.dataset.preset === name));
+  }
+
+  function render() {
+    const input = readInput();
+    const a = assessAnthropicMax(input, billing);
+    const c = a.cost;
+
+    $('am-hit-val').textContent = `${input.cacheHitPct}%`;
+    $('am-write-val').textContent = `${input.cacheWritePct}%`;
+    const model = CLAUDE_MODELS.find((m) => m.id === input.modelId) ?? CLAUDE_MODELS[0];
+    $('am-model-note').textContent = model.note;
+
+    $('am-monthly').textContent = fmt(c.monthly);
+    $('am-sub').textContent = `${fmt4(c.perRequest)} per request · ${fmt(c.perDay)} per day · ${Math.round(c.totalRequests).toLocaleString()} requests`;
+    $('am-bd-in').textContent = fmt(c.breakdown.uncachedInput * c.totalRequests);
+    $('am-bd-hit').textContent = fmt(c.breakdown.cacheReads * c.totalRequests);
+    $('am-bd-write').textContent = fmt(c.breakdown.cacheWrites * c.totalRequests);
+    $('am-bd-out').textContent = fmt(c.breakdown.output * c.totalRequests);
+
+    $('am-verdict-tag').textContent = `Best price fit: ${a.rec.name}`;
+    $('am-verdict-tag').className = `am-verdict-tag is-${a.rec.id}`;
+    $('am-verdict-headline').textContent = a.verdict.headline;
+    $('am-verdict-detail').textContent = a.verdict.detail;
+    $('am-api-label').textContent = fmt(c.monthly);
+
+    const be = a.breakEven;
+    $('am-be-pro').textContent = be.pro == null ? '—' : `${be.pro} req/day`;
+    $('am-be-max').textContent = be.max == null ? '—' : `${be.max} req/day`;
+    $('am-be-ultra').textContent = be.ultra == null ? '—' : `${be.ultra} req/day`;
+
+    const proPlan = CLAUDE_PLANS.find((p) => p.id === 'pro')!;
+    const maxPlan = CLAUDE_PLANS.find((p) => p.id === 'max')!;
+    const ultraPlan = CLAUDE_PLANS.find((p) => p.id === 'ultra')!;
+    const prices = { api: c.monthly, pro: planPrice(proPlan, billing), max: planPrice(maxPlan, billing), ultra: planPrice(ultraPlan, billing) };
+    const top = Math.max(prices.api, prices.pro, prices.max, prices.ultra, 1);
+    (Object.keys(prices) as (keyof typeof prices)[]).forEach((k) => {
+      const priceEl = document.querySelector(`[data-plan-price="${k}"]`);
+      if (priceEl) priceEl.innerHTML = `${fmt(prices[k])}<span>/mo</span>`;
+      const bar = document.querySelector<HTMLElement>(`[data-plan-bar="${k}"]`);
+      if (bar) bar.style.width = `${Math.max(4, Math.round((prices[k] / top) * 100))}%`;
+      document.querySelector(`[data-plan-card="${k}"]`)?.classList.toggle('is-rec', a.rec.id === k);
+      document.querySelector(`[data-rec="${k}"]`)?.classList.toggle('is-on', a.rec.id === k);
+    });
+
+    $('am-m-api').textContent = `${fmt(c.monthly)}/mo`;
+    const shortVerdict: Record<string, string> = { api: 'API is cheaper', pro: 'Pro is cheaper', max: 'Max is the fit', ultra: 'Ultra is the fit' };
+    $('am-m-verdict').textContent = shortVerdict[a.rec.id] ?? a.rec.name;
+  }
+
+  function applyValues(values: Record<string, string>) {
+    (Object.keys(values) as string[]).forEach((id) => {
+      const el = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
+      if (el) el.value = values[id];
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.am-preset').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyValues(presets[btn.dataset.preset!]);
+      setActivePreset(btn.dataset.preset!);
+      render();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-billing]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      billing = btn.dataset.billing as BillingMode;
+      document.querySelectorAll<HTMLButtonElement>('[data-billing]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      render();
+    });
+  });
+
+  ['am-model', 'am-req', 'am-days', 'am-in', 'am-out', 'am-hit', 'am-write'].forEach((id) => {
+    document.getElementById(id)!.addEventListener('input', () => { setActivePreset(null); render(); });
+    document.getElementById(id)!.addEventListener('change', () => { setActivePreset(null); render(); });
+  });
+
+  $('am-reset').addEventListener('click', () => {
+    billing = 'monthly';
+    applyValues(defaults);
+    document.querySelectorAll<HTMLButtonElement>('[data-billing]').forEach((b) => b.classList.toggle('is-active', b.dataset.billing === 'monthly'));
+    setActivePreset('daily');
+    render();
+  });
+
+  let copyTimer: number | undefined;
+  $('am-copy').addEventListener('click', async () => {
+    const input = readInput();
+    const a = assessAnthropicMax(input, billing);
+    const model = CLAUDE_MODELS.find((m) => m.id === input.modelId) ?? CLAUDE_MODELS[0];
+    const text = [
+      `Anthropic Max check — ${model.name}, ${input.requestsPerDay} req/day × ${input.daysPerMonth} days`,
+      `API-equivalent: ${fmt(a.cost.monthly)}/mo (${fmt4(a.cost.perRequest)}/request)`,
+      `Break-even vs API: Pro ${a.breakEven.pro ?? '—'}/day · Max ${a.breakEven.max ?? '—'}/day · Ultra ${a.breakEven.ultra ?? '—'}/day`,
+      `Verdict: ${a.verdict.headline}`,
+      'Prices: claude.com/pricing, checked Dec 24, 2026 · aivista.app/anthropic-max/',
+    ].join('\n');
+    const status = $('am-copy-status');
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = 'Copied';
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      status.textContent = ok ? 'Copied' : 'Copy unavailable';
+    }
+    window.clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(() => { status.textContent = ''; }, 2200);
+  });
+
+  render();
+</script>

@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MoonshotKimiGuide from '../../components/tools/MoonshotKimiGuide.astro';
+import { toolBySlug } from '../../data/tools';
+const tool = toolBySlug('moonshot-kimi')!;
+const title = 'How the Kimi API Pricing Calculator Works — Guide & FAQ';
+const description = 'How the Kimi API pricing calculator works: K3.1 Pro, Highspeed and K3 token rates, cache TTL math, Batch API discounts and how membership differs from API billing.';
+const canonical = 'https://aivista.app/moonshot-kimi/guide/';
+const faqSchema = {
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: tool.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const breadcrumb = {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://aivista.app/' },
+    { '@type': 'ListItem', position: 2, name: 'Kimi API Calculator', item: 'https://aivista.app/moonshot-kimi/' },
+    { '@type': 'ListItem', position: 3, name: 'Guide', item: canonical },
+  ],
+};
+---
+<BaseLayout title={title} description={description} canonical={canonical} jsonLd={[faqSchema, breadcrumb]} hideGuideLink>
+  <MoonshotKimiGuide />
+</BaseLayout>

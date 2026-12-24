@@ -1,10 +1,44 @@
 # Moonshot Kimi pricing & usage calculator
 
-- Status: todo — not built.
-- Planned slug / URL: `/moonshot-kimi` (standalone task page, English).
-- Search task: `kimi pricing`, `moonshot kimi api pricing`, `kimi k2 cost calculator`.
-- Page type: token cost calculator + plan/API comparison.
-- Must verify on build day: Moonshot/Kimi official pricing page for current model IDs (K2 series and any newer models), RMB vs USD rates, context tiers, cache pricing and subscription plan prices; do not reuse stale prices from third-party blogs.
-- Inputs: model, requests/day, input/output tokens, cache hit rate, days/month; output: monthly API estimate, cost per 1M tokens, and comparison with any available subscription plan.
-- Acceptance: official source links + checked date, currency clearly labelled, mobile 390px no overflow, unit tests for the cost math.
-- Guide page: `/<slug>/guide/` — all How it works / FAQ / sources go here; main page keeps only one light guide link and no FAQ/How it works blocks.
+- Status: **done** — live at `/moonshot-kimi`, guide at `/moonshot-kimi/guide/`.
+- Search task: `kimi pricing`, `moonshot kimi api pricing`, `kimi k3 cost calculator`.
+- Page type: token cost calculator with cache TTL/Batch modelling, model comparison and Kimi membership reference (main page = tool only).
+
+## Built
+- Main: `src/components/tools/MoonshotKimiCost.astro`, logic `src/lib/moonshotkimi.ts`, tests `test/moonshotkimi.test.ts` (6).
+- Guide: `src/pages/moonshot-kimi/guide.astro` + `src/components/tools/MoonshotKimiGuide.astro` (method, worked example, cache TTL math, Batch, membership vs API, 6 FAQs, sources, back link).
+- Main page: `guideOnly: true`, one light `Pricing guide →` link, no FAQ / How it works blocks, no FAQPage on main; guide has FAQPage + BreadcrumbList.
+- Interactivity: 3 presets (Chat / Coding agent / Batch documents), 3 models, USD/CNY switch (updates rate table), Standard / Batch −40% switch (disabled for Highspeed), 5m / 1h cache TTL switch, model selector, request/token inputs, cache hit/write sliders, live monthly bill, per-request/per-day cost, cache savings $ and %, blended $/1M, 4-part breakdown, same-usage 3-model compare, TTL & Batch explainer cards, official rate table, K3.2 Flash availability note, 5-tier membership cards with monthly/annual toggle, copy estimate, reset, mobile bottom bar.
+- Default sample: K3.1 Pro, 40 req/day × 22 days, 20K in / 2K out, 70% hit / 15% write, 5m TTL, Standard, USD → **$30.62/mo**, $0.0348/request, cache saves $22.18/mo (42%), blended $1.58/1M.
+
+## Data checked 2026-12-24
+- `https://platform.kimi.ai/docs/pricing/chat` and `https://platform.kimi.com/docs/pricing/chat` — USD/CNY per 1M tokens:
+  - `kimi-k3.1-pro`: $2/$10, hit $0.20, 5m write $2, 1h write $4 (¥13/¥68, ¥1.30, ¥13, ¥26); Batch supported.
+  - `kimi-k3.1-pro-highspeed`: $4/$20, hit $0.20, 5m write $4, 1h write $8 (¥26/¥136, ¥1.30, ¥26, ¥52); no Batch.
+  - `kimi-k3`: $3/$15, hit $0.30, 5m write $3, 1h write $6 (¥20/¥100, ¥2.00, ¥20, ¥40); Batch supported.
+  - `kimi-k3.2-flash`: published $0.30/$1.20, hit $0.006, 5m $0.30, 1h $0.60 (¥2/¥8, ¥0.04, ¥2, ¥4), but as of 2026-12-24 not yet self-serve on the API platform (contact sales). Shown as unavailable, not silently omitted.
+- Cache rules (`platform.kimi.com/docs/guide/use-context-caching-feature-of-kimi-api`): automatic prefix cache, default 5m TTL, optional 1h TTL; 1h write costs more but avoids re-writing after >5m gaps.
+- Membership (`https://www.kimi.ai/help/membership/membership-pricing`): Free $0; Plus $19/mo ($15 annual), Pro $39 ($31), Max $99 ($79), Ultra $199 ($159); separate from API billing, shared credits not fixed token allowances.
+
+## Benchmark before build (3 competitors + 2 directories)
+- **AI//COST Kimi K3.1 Pro calculator** (`aicost.tools/llm-cost/moonshot/kimi-k3-1-pro`): interactive estimate, but tokenizer-based approximation. Borrowed: instant estimate + compact model summary.
+- **ki-ai.chat Kimi API guide** (`ki-ai.chat/pricing/api/`): rate table + cache/batch explanations. Borrowed: concise TTL/Batch callouts.
+- **LiteLLM models** (`models.litellm.ai/models/kimi-k3`): third-party multi-provider rates. Borrowed: multi-model side-by-side structure.
+- **Toolradar / NxCode** rankings: cards, “best for / price”, trust stamps. Structure only; no copied images, code, copy or ratings.
+
+## Why ours is better
+- Exact official USD and CNY rates with a live currency switch, not stale blog numbers.
+- Models cache-hit, cache-write, 5m/1h TTL and Batch together; shows savings $ and % and 3-model same-usage comparison.
+- Flags K3.2 Flash as published-but-not-self-serve instead of pretending it is bookable.
+- Explains membership-vs-API clearly; copies result; mobile bottom summary; main page stays a tool.
+
+## Self-score (100-point task page rubric, target ≥90)
+| A first impression 20 | B interaction 20 | C UI craft 15 | D data trust 15 | E mobile/perf 10 | F SEO/GEO 10 | G next step 10 | Total |
+|---|---|---|---|---|---|---|---|
+| 18 | 19 | 14 | 15 | 9 | 9 | 9 | **93** |
+
+## Acceptance
+- `npm test` 113/113 pass; `npm run build` 281 pages.
+- Main has no `How it works` / `FAQ` / `Questions` / `What it checks` / `Who is it for`; one guide link; main JSON-LD = SoftwareApplication + BreadcrumbList, no FAQPage; guide JSON-LD includes FAQPage + BreadcrumbList; title 56 chars, description 147 chars; both URLs in Astro sitemap and llms.txt.
+- Desktop 1280 and mobile 390 checked: scrollWidth = viewport, no JS exceptions, presets/currency/Batch/Highspeed/TTL/copy verified.
+- Open follow-up: live `https://aivista.app/sitemap.xml` is generated by `aiweb-platform` and does not yet include the new Astro task pages; needs a separate safe platform deploy.

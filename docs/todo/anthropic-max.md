@@ -1,10 +1,40 @@
 # Anthropic Max pricing & usage calculator
 
-- Status: todo — not built.
-- Planned slug / URL: `/anthropic-max` (standalone task page, English).
+- Status: **done** — live at `/anthropic-max`, guide at `/anthropic-max/guide/`.
 - Search task: `anthropic max pricing`, `claude max plan worth it`, `claude max usage limits`.
-- Page type: pricing & usage calculator comparing Max ($100/month, 5x Pro every 5 hours and every week) with Pro ($20) and Ultra ($200, 10x Pro weekly, no 5-hour limit for verified accounts).
-- Must verify on build day: exact plan names (old "Max 20x" now maps to Ultra), included API credits ($100 Max / $200 Ultra), Fable weekly cap, 5-hour and weekly limit wording from claude.com/pricing and support.claude.com.
-- Inputs: requests/day or token volume, model, cache hit rate; output: API-equivalent monthly cost vs Max price, break-even usage, value of included API credits.
-- Acceptance: official sources + checked date, no invented token quotas, clear note that plan limits are not fixed token allowances, mobile 390px no overflow, unit tests for break-even math.
-- Guide page: `/<slug>/guide/` — all How it works / FAQ / sources go here; main page keeps only one light guide link and no FAQ/How it works blocks.
+- Page type: interactive API-equivalent cost calculator + Pro / Max / Ultra / API plan compare (main page = tool only).
+
+## Built
+- Main: `src/components/tools/AnthropicMaxCost.astro`, logic `src/lib/anthropicmax.ts` (reuses `claudecode.ts` rates/helpers), tests `test/anthropicmax.test.ts` (5).
+- Guide: `src/pages/anthropic-max/guide.astro` + `src/components/tools/AnthropicMaxGuide.astro` (method, worked example, plan comparison, API-credit explanation, 6 FAQs, official sources, back link).
+- Main page: `guideOnly: true`, one light `Pricing guide →` link, no FAQ / How it works blocks, no FAQPage on main; guide has FAQPage + BreadcrumbList.
+- Interactivity: 3 presets (Light / Daily coding / All-day agent), 4 models, monthly/annual plan price switch, live API-equivalent bill + per-request/per-day cost, dynamic verdict (API / Pro / Max / Ultra), plan ladder with best-fit highlight, break-even requests/day for Pro/Max/Ultra, $100 Max API-credit comparison, copy estimate, reset, mobile fixed bottom result bar.
+- Default sample: Sonnet 5.5, 40 req/day × 22 days, 30K in / 1.5K out, 70% cache hit / 10% write → **$32.21/mo** API-equivalent, Pro recommended; Max beat API at 125 req/day.
+
+## Data checked 2026-12-24
+- `https://claude.com/pricing` — Pro $20/mo ($17 annual), Max $100/mo (5× Pro every 5 hours and every week, Fable up to half weekly limit, includes $100/mo Claude Platform API credits), Ultra $200/mo (10× Pro weekly, no 5-hour limit for verified accounts, $200/mo API credits); Team Standard $25/seat ($20 annual), Team Premium $125 ($100 annual), Enterprise $20/seat + usage, 20-seat minimum annual.
+- `https://platform.claude.com/docs/en/about-claude/pricing` — Sonnet 5.5 $2/$10, cache read $0.10, 5m write $2.50; Opus 5.5 $4/$20/$0.20/$5; Fable 5.2 $8/$40/$0.20/$10; Haiku 5.5 $0.10/$0.50/$0.01/$0.125 (>100K threshold $0.50/$2.50/$0.05/$0.625).
+- `https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work` — usage pool shared across web/desktop/mobile/Claude Code; included API credits are separate from plan usage, do not roll over, and are not used for interactive Claude Code.
+
+## Benchmark before build (3 competitors + 2 directories)
+- **OverpayingForAI** (`overpayingforai.com/guides/claude-agent-api-cost/`): cached-run cost math, break-even and Pro/Max/Ultra/API/hybrid decision matrix. Borrowed: decision matrix framing + break-even.
+- **AI//COST subscription-vs-API** (`aicost.tools/calculator/subscription-vs-api/`): plan-vs-API table, break-even per day, verdict. Borrowed: plan ladder with dynamic best-fit highlight.
+- **APIPool break-even article** (`dev.to/afreecoder/before-you-renew-claude-max-or-chatgpt-pro-run-this-break-even-math-14hi`) + **SSD Nodes** note on API credits not covering interactive Claude Code: Borrowed: explicit credit-vs-plan-usage explanation.
+- **Toolradar / NxCode / Futurepedia** rankings: card structure, price/“best for” comparison, trust stamps. Structure only; no copied images, code, copy or ratings.
+
+## Why ours is better
+- Live calculator across four Claude models with cache hit/write levers, not static example math.
+- Four-way cost ladder (API vs Pro vs Max vs Ultra) with break-even req/day and dynamic best-fit.
+- Makes the confusing part explicit: Max’s $100 API credits are separate platform credits, not interactive Claude Code usage.
+- Clean tool-first main page; method, examples, FAQ and sources in the guide; copyable result; mobile bottom bar.
+
+## Self-score (100-point task page rubric, target ≥90)
+| A first impression 20 | B interaction 20 | C UI craft 15 | D data trust 15 | E mobile/perf 10 | F SEO/GEO 10 | G next step 10 | Total |
+|---|---|---|---|---|---|---|---|
+| 18 | 19 | 14 | 15 | 9 | 9 | 9 | **93** |
+
+## Acceptance
+- `npm test` 113/113 pass; `npm run build` 281 pages.
+- Main has no `How it works` / `FAQ` / `Questions` / `What it checks` / `Who is it for`; one guide link; main JSON-LD = SoftwareApplication + BreadcrumbList, no FAQPage; guide JSON-LD includes FAQPage + BreadcrumbList; title 56 chars, description 152 chars; both URLs in Astro sitemap and llms.txt.
+- Desktop 1280 and mobile 390 checked: scrollWidth = viewport, no JS exceptions, presets/switch/copy/reset verified.
+- Open follow-up: live `https://aivista.app/sitemap.xml` is generated by `aiweb-platform` and does not yet include the new Astro task pages; needs a separate safe platform deploy (same known item as Claude Code).

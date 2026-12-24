@@ -12,6 +12,9 @@ import TriviaQuiz from './tools/TriviaQuiz.astro';
 import SubtitleConvert from './tools/SubtitleConvert.astro';
 import DateCalculator from './tools/DateCalculator.astro';
 import ClaudeCodeCost from './tools/ClaudeCodeCost.astro';
+import AnthropicMaxCost from './tools/AnthropicMaxCost.astro';
+import AppleVirtPicker from './tools/AppleVirtPicker.astro';
+import MoonshotKimiCost from './tools/MoonshotKimiCost.astro';
 
 interface Props {
   tool: Tool;
@@ -28,6 +31,9 @@ const registry: Record<string, any> = {
   'srt-to-vtt': SubtitleConvert,
   'date-calculator': DateCalculator,
   'claude-code': ClaudeCodeCost,
+  'anthropic-max': AnthropicMaxCost,
+  'apple-virtualization': AppleVirtPicker,
+  'moonshot-kimi': MoonshotKimiCost,
   'bazi-ziwei': BaziZiwei,
   'trivia-quiz': TriviaQuiz,
 };
@@ -36,7 +42,11 @@ const ToolUi = registry[tool.slug];
 const otherTools = toolsForLocale(locale)
   .filter((x) => x.slug !== tool.slug && (!isSingleSite || Boolean(toolDomains[x.slug])))
   .map((x) => localizeTool(x, locale));
-const others = otherTools.slice(0, 6);
+// Task pages cross-link the other task pages first so the 90-point task set forms a small hub.
+const prioritized = tool.guideOnly
+  ? [...otherTools.filter((x) => x.guideOnly), ...otherTools.filter((x) => !x.guideOnly)]
+  : otherTools;
+const others = prioritized.slice(0, 6);
 const lastUpdated = d.toolPage.lastUpdated.replace('{date}', tool.updated);
 ---
 
@@ -44,7 +54,7 @@ const lastUpdated = d.toolPage.lastUpdated.replace('{date}', tool.updated);
   <h1>{tool.h1}</h1>
   <p class="lead">{tool.intro}</p>
   {tool.guideOnly && (
-    <p class="tool-guide-link"><a href={`/${tool.slug}/guide/`}>Pricing guide <span aria-hidden="true">→</span></a></p>
+    <p class="tool-guide-link"><a href={`/${tool.slug}/guide/`}>{tool.guideLabel ?? 'Pricing guide'} <span aria-hidden="true">→</span></a></p>
   )}
 </section>
 
