@@ -125,7 +125,7 @@ const ctaLabel = isSingleSite ? d.nav.moreTools : d.nav.allTools;
       window.__ctPage = { type: pageType, name: pageName };
     </script>
     <script is:inline src="/cookie-consent.js?v=5" defer></script>
-    <script is:inline src="/share.js?v=4" defer></script>
+    <script is:inline src="/share.js?v=5" defer></script>
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     {site.adsEnabled && site.adsenseClientId && (
       <meta name="google-adsense-account" content={site.adsenseClientId} />
