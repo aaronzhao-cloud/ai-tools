@@ -17,8 +17,10 @@ interface Props {
   pathNoLocale?: string;
   /** 当前页面在哪些语种下存在（默认全部语种）。 */
   availableLocales?: string[];
+  /** True on the 404 page: keep it out of the index. */
+  noindex?: boolean;
 }
-const { title, description, locale = 'en', canonical, jsonLd = null } = Astro.props;
+const { title, description, locale = 'en', canonical, jsonLd = null, noindex = false } = Astro.props;
 const d = t(locale);
 const langTag = HTML_LANG[locale] ?? locale;
 const ogImage = `${site.domain}/og.png`;
@@ -63,6 +65,7 @@ const ctaLabel = isSingleSite ? d.nav.moreTools : d.nav.allTools;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
     <link rel="alternate" hreflang="x-default" href={xDefault} />
     <meta property="og:type" content="website" />
