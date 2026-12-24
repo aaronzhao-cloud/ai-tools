@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="128" viewBox="0 0 520 128">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a5cff"/><stop offset="1" stop-color="#4034c9"/></linearGradient></defs>
+  <g transform="translate(18,18) scale(1.5)"><rect width="64" height="64" rx="15" fill="url(#bg)"/>
+    <circle cx="32" cy="14.5" r="5.6" fill="#fff"/>
+    <path d="M14.5 25 32 50l17.5-25" fill="none" stroke="#fff" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <text x="144" y="67" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="56" letter-spacing="-0.02em" fill="#111318">AI Vista</text>
+  <text x="145" y="95" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="28" fill="#6b7280">aivista.app</text>
+</svg>
