@@ -219,11 +219,75 @@ const ctaLabel = isSingleSite ? d.nav.moreTools : d.nav.allTools;
         var mode = root ? root.getAttribute('data-tool-mode') || '' : '';
         var started = false;
 
+        /* 前端事件双写：GA4 + 第一方 /api/events（analytics 同意后每 4s / 12 条批量上报） */
+        var EVENT_NAME_RE = /^[a-z][a-z0-9_]{1,48}$/;
+        var eventQ = [];
+        var eventTimer = null;
+        function consentOk() {
+          try { return !!(window.AvConsent && typeof window.AvConsent.has === 'function' && window.AvConsent.has('analytics')); } catch (e) { return false; }
+        }
+        function cleanProps(p) {
+          var out = {}, n = 0;
+          for (var k in p) {
+            if (!Object.prototype.hasOwnProperty.call(p, k) || k === 'page') continue;
+            var v = p[k];
+            if (v === undefined || v === null || typeof v === 'function') continue;
+            if (typeof v === 'string') out[String(k).slice(0, 40)] = v.slice(0, 180);
+            else if (typeof v === 'number' || typeof v === 'boolean') out[String(k).slice(0, 40)] = v;
+            else continue;
+            if (++n >= 24) break;
+          }
+          return out;
+        }
+        function flushEventQ(useBeacon) {
+          try {
+            if (eventTimer) { clearTimeout(eventTimer); eventTimer = null; }
+            if (!eventQ.length) return;
+            if (!consentOk()) { if (useBeacon) eventQ = []; return; }
+            var batch = eventQ.splice(0, 20);
+            var body = JSON.stringify({ siteId: '', events: batch });
+            var sent = false;
+            if (useBeacon && navigator && typeof navigator.sendBeacon === 'function') {
+              try { sent = navigator.sendBeacon('/api/events', new Blob([body], { type: 'application/json' })); } catch (e) { sent = false; }
+            }
+            if (!sent && typeof fetch === 'function') {
+              fetch('/api/events', { method: 'POST', headers: { 'content-type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
+            }
+            if (eventQ.length) scheduleEventFlush();
+          } catch (e) {}
+        }
+        function scheduleEventFlush() {
+          if (eventTimer) return;
+          eventTimer = setTimeout(function () { eventTimer = null; flushEventQ(false); }, 4000);
+        }
+        function queueEvent(name, p) {
+          if (!EVENT_NAME_RE.test(name)) return;
+          eventQ.push({ name: name, path: page.slice(0, 300), pageType: typeof pageType === 'string' ? pageType : undefined, props: cleanProps(p) });
+          if (eventQ.length > 60) eventQ.shift();
+          if (eventQ.length >= 12) flushEventQ(false);
+          else scheduleEventFlush();
+        }
+        try {
+          document.addEventListener('av:consent', function (e) {
+            var d = e && e.detail;
+            if (d && d.analytics) flushEventQ(false); else eventQ = [];
+          });
+          window.addEventListener('pagehide', function () { flushEventQ(true); });
+          document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushEventQ(true); });
+        } catch (e) {}
+
         function track(name, params) {
-          if (typeof window.gtag !== 'function') return;
-          try { window.gtag('event', name, params || {}); } catch (e) {}
+          try {
+            var p = params || {};
+            if (tool && !p.tool) p.tool = tool;
+            if (typeof pageType === 'string' && pageType && !p.page_group) p.page_group = pageType;
+            p.page = page;
+            if (typeof window.gtag === 'function') window.gtag('event', name, p);
+            queueEvent(name, p);
+          } catch (e) {}
         }
         window.__ctTrack = track;
+        window.AVTrack = window.AVTrack || track;
 
         // Funnel step 1 — landed on a tool page.
         if (tool) track('tool_view', { tool: tool, category: category, mode: mode });
@@ -372,6 +436,22 @@ const ctaLabel = isSingleSite ? d.nav.moreTools : d.nav.allTools;
           var msg = r && r.message ? r.message : r;
           reportError('promise', msg, '', 0);
         });
+
+        document.addEventListener('change', function (e) {
+          var el = e.target;
+          if (!el || !root || !el.closest || !el.closest('[data-tool]')) return;
+          if (el.tagName === 'SELECT' || (el.tagName === 'INPUT' && el.type === 'radio')) {
+            track('option_change', { option_id: String(el.id || el.name || '').slice(0, 48), option: String(el.value || '').slice(0, 80) });
+          }
+        }, true);
+        document.addEventListener('click', function (e) {
+          var el = e.target && e.target.closest ? e.target.closest('[data-tool] button, [data-tool] a[href], [data-tool] [role=button]') : null;
+          if (!el) return;
+          var label = (el.textContent || el.getAttribute('aria-label') || el.getAttribute('title') || '').trim().replace(/\s+/g, ' ');
+          if (/regenerate|try again|another version|remix|retry|再生成|重试/i.test(label)) {
+            track('result_action', { action: 'regenerate', button: label.slice(0, 60) });
+          }
+        }, true);
 
         window.addEventListener('load', function () {
           setTimeout(function () {
