@@ -135,6 +135,7 @@ const ctaLabel = isSingleSite ? d.nav.moreTools : d.nav.allTools;
             <a href={`${site.hubDomain}/`}>{d.nav.allTools}</a>
           ) : (
             <a href={href(locale, '/#tools')}>{d.nav.tools}</a>
+            <a href="/tools/">{d.nav.moreTools}</a>
           )}
           <a href={href(locale, '/#how')}>{d.nav.how}</a>
           <details class="lang-menu">
@@ -190,6 +191,7 @@ const ctaLabel = isSingleSite ? d.nav.moreTools : d.nav.allTools;
             <a href={href(locale, '/privacy/')}>{d.nav.privacy}</a>
             <a href={href(locale, '/terms/')}>{d.nav.terms}</a>
             <a href="/cookies" data-cookie-settings>Cookie settings</a>
+            {!isSingleSite && <a href="/tools/">{d.nav.moreTools}: PDF, calculators & AI Studio</a>}
             {isSingleSite && <a href={`${site.hubDomain}/`}>{d.nav.moreTools}</a>}
           </div>
           <div>© {new Date().getFullYear()} {site.name} · <a href={`mailto:${site.email}`}>{site.email}</a></div>
