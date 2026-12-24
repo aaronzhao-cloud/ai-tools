@@ -28,7 +28,7 @@
   "split-pdf": {
     "name": "Pisahkan PDF",
     "title": "Pisahkan PDF di Browser Anda — Gratis, Tanpa Unggah",
-    "description": "Pisahkan PDF menjadi satu halaman atau ekstrak hanya halaman yang Anda perlukan, tanpa mengunggah apa pun. Berjalan secara lokal di browser Anda, gratis, tanpa pendaftaran.",
+    "description": "Pisahkan PDF satu per satu di browser Anda — pisahkan menjadi satu halaman atau ekstrak hanya halaman yang Anda perlukan, tanpa mengunggah apa pun. Gratis, tanpa pendaftaran.",
     "h1": "Pisahkan PDF tanpa mengunggahnya",
     "intro": "Dua cara untuk memotong: satu PDF per halaman (diunduh sebagai zip), atau mengeluarkan rentang halaman seperti 1-3, 7, 12-15 menjadi satu file baru. Dokumen tetap ada di perangkat Anda.",
     "steps": [
@@ -48,6 +48,10 @@
       {
         "q": "Apakah ada batasan halaman?",
         "a": "Tidak ada batasan keras. Dokumen yang sangat besar (500+ halaman) mungkin memerlukan waktu beberapa detik dan lebih banyak memori."
+      },
+      {
+        "q": "Bisakah saya pisahkan PDF satu satu?",
+        "a": "Bisa. Di alat ini Anda dapat mengekstrak halaman tertentu satu per satu, atau memisahkan seluruh PDF menjadi file terpisah untuk setiap halaman. Semua proses berjalan di browser, tidak ada file yang diunggah."
       }
     ]
   },
@@ -139,9 +143,9 @@
   },
   "date-calculator": {
     "name": "Kalkulator Tanggal",
-    "title": "Kalkulator Tanggal — Hari Antara Tanggal & Tambah atau Kurangi Hari",
-    "description": "Hitung hari, minggu, dan hari kerja di antara dua tanggal, atau tambahkan dan kurangi hari dari tanggal mana pun. Gratis, instan, dan berfungsi langsung di browser Anda — tanpa perlu mendaftar.",
-    "h1": "Hari antara tanggal dan aritmatika tanggal, langsung di browser Anda",
+    "title": "Kalkulator Tanggal Online — Hitung Hari Kalender & Kurangi Hari",
+    "description": "Kalkulator tanggal online gratis: hitung hari kalender, minggu, dan hari kerja antara dua tanggal, atau kurangi hari online dari tanggal mana pun. Langsung di browser, tanpa daftar.",
+    "h1": "Hitung Hari Kalender & Kurangi Hari Online",
     "intro": "Pilih tanggal mulai dan akhir untuk melihat jumlah hari, minggu, dan hari kerja yang tepat di antara keduanya, atau tambahkan dan kurangi hari dari tanggal mana pun. Penghitungan menggunakan tanggal kalender biasa — tanpa zona waktu, tanpa pendaftaran, tidak ada apa pun yang keluar dari perangkat Anda.",
     "steps": [
       "Pilih tanggal mulai dan tanggal akhir.",
@@ -164,6 +168,18 @@
       {
         "q": "Apakah data saya dikirim ke mana saja?",
         "a": "Tidak. Semua penghitungan dilakukan di browser Anda dengan JavaScript; tidak ada yang diunggah."
+      },
+      {
+        "q": "Bagaimana cara kurangi hari online?",
+        "a": "Pilih tanggal awal, lalu masukkan jumlah hari yang ingin dikurangi di kotak kedua. Hasil kurangi hari online langsung muncul di browser Anda — tanpa daftar dan tanpa unggah data."
+      },
+      {
+        "q": "Apa itu kalender kalkulator online?",
+        "a": "Kalender kalkulator online adalah alat untuk menghitung selisih hari kalender antara dua tanggal, termasuk jumlah minggu dan hari kerja (Senin–Jumat). Penghitungan memakai kalender sebenarnya, termasuk tahun kabisat."
+      },
+      {
+        "q": "Juni ke Agustus berapa bulan?",
+        "a": "Dari 1 Juni ke 1 Agustus adalah 2 bulan (62 hari), sedangkan dari awal Juni sampai akhir Agustus adalah 3 bulan kalender. Masukkan tanggal mulai dan akhir di atas untuk melihat jumlah hari dan minggu yang tepat."
       }
     ]
   },

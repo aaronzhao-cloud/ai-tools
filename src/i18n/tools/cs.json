@@ -139,7 +139,7 @@
   },
   "date-calculator": {
     "name": "Kalkulačka data",
-    "title": "Kalkulačka data — Dny mezi daty & Přidat nebo Odečíst dny",
+    "title": "Kalendářní kalkulačka — Kalkulačka data: dny mezi daty",
     "description": "Počítejte dny, týdny a dny v týdnu mezi dvěma daty nebo přidejte a odečtěte dny od libovolného data. Zdarma, okamžitě a funguje přímo ve vašem prohlížeči – bez registrace.",
     "h1": "Dny mezi daty a aritmetika data přímo ve vašem prohlížeči",
     "intro": "Vyberte počáteční a koncové datum, abyste viděli přesný počet dnů, týdnů a dnů v týdnu mezi nimi, nebo přidejte a odečtěte dny od libovolného data. Výpočty používají obyčejná kalendářní data – žádná časová pásma, žádná registrace, nic neopustí vaše zařízení.",
@@ -164,6 +164,14 @@
       {
         "q": "Odesílají se moje data někam?",
         "a": "Ne. Všechny výpočty probíhají ve vašem prohlížeči pomocí JavaScriptu; nic není nahráno."
+      },
+      {
+        "q": "Co dělá kalendářní kalkulačka?",
+        "a": "Kalendářní kalkulačka spočítá, kolik dní, týdnů a pracovních dní je mezi dvěma daty, nebo přičte a odečte dny od zvoleného data. Počítá se skutečným kalendářem včetně přestupných let."
+      },
+      {
+        "q": "Jak použít datovou kalkulačku?",
+        "a": "Zadejte počáteční a koncové datum pro výpočet rozdílu, nebo do druhého pole vložte počet dní, které chcete k datu přičíst nebo od něj odečíst."
       }
     ]
   },

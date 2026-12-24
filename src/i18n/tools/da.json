@@ -164,6 +164,10 @@
       {
         "q": "Sendes mine data nogen steder?",
         "a": "Nej. Alle beregninger sker i din browser med JavaScript; intet er uploadet."
+      },
+      {
+        "q": "Hvordan bruger man en datoberegner?",
+        "a": "Vælg en startdato og en slutdato for at se antal dage, uger og hverdage imellem dem — eller skriv et antal dage i det andet felt for at lægge dage til eller trække dage fra en dato."
       }
     ]
   },
