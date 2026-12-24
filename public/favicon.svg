@@ -1,10 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="aivista logo">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#4b82ff"/>
-      <stop offset="1" stop-color="#2f6bff"/>
-    </linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a5cff"/><stop offset="1" stop-color="#4034c9"/></linearGradient>
   </defs>
-  <rect width="64" height="64" rx="15" fill="url(#g)"/>
-  <path d="M32 12l5.4 14.6L52 32l-14.6 5.4L32 52l-5.4-14.6L12 32l14.6-5.4z" fill="#ffffff"/>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  
+    <circle cx="32" cy="14.5" r="5.6" fill="#fff"/>
+    <path d="M14.5 25 32 50l17.5-25" fill="none" stroke="#fff" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

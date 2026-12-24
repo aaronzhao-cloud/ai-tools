@@ -6,7 +6,7 @@ import { tools } from '../data/tools';
 
 const hub = {
   name: 'Aivista',
-  brandHtml: 'Ai<span>Vista</span>',
+  brandHtml: '<img class="brandmark" src="/favicon.svg" alt="" width="30" height="30">Ai<span>Vista</span>',
   domain: 'https://aivista.app',
   tagline: 'Free, fast tools for documents, text, writing, culture and trivia — no signup, no clutter.',
 };
