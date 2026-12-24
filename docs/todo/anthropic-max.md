@@ -7,3 +7,4 @@
 - Must verify on build day: exact plan names (old "Max 20x" now maps to Ultra), included API credits ($100 Max / $200 Ultra), Fable weekly cap, 5-hour and weekly limit wording from claude.com/pricing and support.claude.com.
 - Inputs: requests/day or token volume, model, cache hit rate; output: API-equivalent monthly cost vs Max price, break-even usage, value of included API credits.
 - Acceptance: official sources + checked date, no invented token quotas, clear note that plan limits are not fixed token allowances, mobile 390px no overflow, unit tests for break-even math.
+- Guide page: `/<slug>/guide/` — all How it works / FAQ / sources go here; main page keeps only one light guide link and no FAQ/How it works blocks.

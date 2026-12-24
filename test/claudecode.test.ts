@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateClaudeCost, effectiveRates, recommendPlan, CLAUDE_MODELS } from '../src/lib/claudecode.ts';
+import { existsSync, readFileSync } from 'node:fs';
+import { calculateClaudeCost, effectiveRates, recommendPlan, breakEvenRequestsPerDay, planPrice, CLAUDE_MODELS, CLAUDE_PLANS } from '../src/lib/claudecode.ts';
+import { toolBySlug } from '../src/data/tools.ts';
 
 const base = {
   modelId: 'sonnet-5-5',
@@ -54,4 +56,37 @@ test('claudecode: recommendation changes by monthly API-equivalent cost', () => 
   assert.equal(recommendPlan(150).id, 'max');
   assert.equal(recommendPlan(350).id, 'ultra');
   assert.match(recommendPlan(50).headline, /\$30\.00/);
+});
+
+
+test('claudecode: annual billing lowers Pro price and changes recommendation', () => {
+  const pro = CLAUDE_PLANS.find((p) => p.id === 'pro')!;
+  assert.equal(planPrice(pro, 'monthly'), 20);
+  assert.equal(planPrice(pro, 'annual'), 17);
+  assert.equal(recommendPlan(18, 'monthly').id, 'api');
+  assert.equal(recommendPlan(18, 'annual').id, 'pro');
+  assert.equal(recommendPlan(18.5, 'monthly').id, 'api');
+  assert.equal(recommendPlan(18.5, 'annual').id, 'pro');
+  assert.match(recommendPlan(50, 'annual').headline, /annual billing/);
+  assert.match(recommendPlan(50, 'annual').headline, /\$33\.00/);
+});
+
+test('claudecode: break-even request per day math', () => {
+  // 20 / (0.0366 * 22) = 24.84 -> 25 requests/day
+  assert.equal(breakEvenRequestsPerDay(20, 0.0366, 22), 25);
+  assert.equal(breakEvenRequestsPerDay(17, 0.0366, 22), 22);
+  assert.equal(breakEvenRequestsPerDay(100, 0.0366, 22), 125);
+  assert.equal(breakEvenRequestsPerDay(20, 0, 22), null);
+  assert.equal(breakEvenRequestsPerDay(20, 0.0366, 0), null);
+});
+
+test('claudecode: main page guideOnly flow and separate guide page exist', () => {
+  const tool = toolBySlug('claude-code')!;
+  assert.equal(tool.guideOnly, true);
+  const toolPage = readFileSync(new URL('../src/components/ToolPage.astro', import.meta.url), 'utf8');
+  assert.ok(toolPage.includes('!tool.guideOnly'));
+  assert.ok(existsSync(new URL('../src/pages/claude-code/guide.astro', import.meta.url)));
+  const guide = readFileSync(new URL('../src/components/tools/ClaudeCodeGuide.astro', import.meta.url), 'utf8');
+  assert.ok(guide.includes('How it works'));
+  assert.ok(guide.includes('cg-faq'));
 });

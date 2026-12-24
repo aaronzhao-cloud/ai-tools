@@ -1,0 +1,335 @@
+---
+import { CLAUDE_MODELS, CLAUDE_PLANS, calculateClaudeCost, planPrice } from '../../lib/claudecode';
+
+interface Props {
+  faq: { q: string; a: string }[];
+}
+const { faq } = Astro.props;
+
+const sample = {
+  modelId: 'sonnet-5-5',
+  requestsPerDay: 40,
+  inputTokens: 30000,
+  outputTokens: 1500,
+  cacheHitPct: 70,
+  cacheWritePct: 10,
+  daysPerMonth: 22,
+};
+const r = calculateClaudeCost(sample);
+const noCache = calculateClaudeCost({ ...sample, cacheHitPct: 0, cacheWritePct: 0 });
+const savings = Math.max(0, noCache.monthly - r.monthly);
+const savingsPct = noCache.monthly > 0 ? Math.round((savings / noCache.monthly) * 100) : 0;
+const totalRequests = r.totalRequests;
+const monthlyParts = {
+  uncached: r.breakdown.uncachedInput * totalRequests,
+  reads: r.breakdown.cacheReads * totalRequests,
+  writes: r.breakdown.cacheWrites * totalRequests,
+  output: r.breakdown.output * totalRequests,
+};
+const pro = CLAUDE_PLANS.find((p) => p.id === 'pro')!;
+const fmt = (n: number) => '$' + n.toFixed(2);
+const fmt4 = (n: number) => '$' + n.toFixed(4);
+const steps = [
+  {
+    title: 'Set your usage',
+    text: 'Pick the model, requests per day, working days, average input and output tokens, and your cache hit and cache write rates. Quick presets on the calculator give you a starting point; Claude Code’s /cost and /status show your real averages.',
+  },
+  {
+    title: 'Split input by how it is billed',
+    text: 'Input tokens are split into uncached input (full input price), cache reads (a much lower rate) and 5-minute cache writes (1.25× the input price). Output tokens bill at the output rate. Add the four pieces to get the cost per request.',
+  },
+  {
+    title: 'Compare with plan prices',
+    text: 'Multiply cost per request by requests per day and working days to get a monthly API-equivalent bill. Compare that with Pro, Max and Ultra list prices, and check the break-even line to see how many requests per day make a plan cheaper than paying per token.',
+  },
+];
+---
+
+<article class="cg">
+  <nav class="cg-crumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span>/</span><a href="/claude-code/">Claude Code calculator</a><span>/</span><span>Guide &amp; FAQ</span>
+  </nav>
+
+  <header class="cg-hero">
+    <span class="cg-eyebrow">Claude Code pricing guide</span>
+    <h1>How the Claude Code cost estimate works</h1>
+    <p class="cg-lead">
+      The calculator turns your usage into a monthly API-equivalent bill, then puts it next to the official Claude plan prices.
+      Here is the exact math, a worked example, and the answers to the questions people ask most.
+    </p>
+    <div class="cg-hero-actions">
+      <a class="cg-btn cg-btn-primary" href="/claude-code/">← Back to the calculator</a>
+      <span class="cg-stamp">Prices checked Dec 24, 2026 · USD, before tax</span>
+    </div>
+  </header>
+
+  <section class="cg-snapshot" aria-label="Default example snapshot">
+    <div class="cg-snap-card cg-snap-main">
+      <span>Default example</span>
+      <b>{fmt(r.monthly)}<small>/ month</small></b>
+      <p>{sample.requestsPerDay} requests/day × {sample.daysPerMonth} days · {fmt4(r.perRequest)} per request</p>
+    </div>
+    <div class="cg-snap-card">
+      <span>Without prompt caching</span>
+      <b>{fmt(noCache.monthly)}<small>/ month</small></b>
+      <p>Caching saves {fmt(savings)}/mo ({savingsPct}%)</p>
+    </div>
+    <div class="cg-snap-card">
+      <span>Cheapest plan at this volume</span>
+      <b>Pro <small>{fmt(planPrice(pro))}/mo</small></b>
+      <p>Break-even at about {Math.ceil(planPrice(pro) / (r.perRequest * sample.daysPerMonth))} requests/day</p>
+    </div>
+  </section>
+
+  <section class="cg-section">
+    <h2>How it works</h2>
+    <div class="cg-steps">
+      {steps.map((s, i) => (
+        <div class="cg-step">
+          <span class="cg-step-num" aria-hidden="true">{i + 1}</span>
+          <div>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="cg-section">
+    <h2>Worked example: {sample.requestsPerDay} Sonnet requests a day</h2>
+    <p class="cg-section-lead">
+      These are the calculator’s starting numbers. Each request sends {sample.inputTokens.toLocaleString('en-US')} input tokens
+      ({sample.cacheHitPct}% cache reads, {sample.cacheWritePct}% cache writes, the rest uncached) and receives
+      {sample.outputTokens.toLocaleString('en-US')} output tokens.
+    </p>
+    <div class="cg-example">
+      <div class="cg-example-math">
+        <div class="cg-math-row">
+          <span>Uncached input <small>{Math.round(sample.inputTokens * 0.2).toLocaleString('en-US')} tok × $2.00/MTok</small></span>
+          <b>{fmt4(r.breakdown.uncachedInput)}</b>
+        </div>
+        <div class="cg-math-row">
+          <span>Cache reads <small>{Math.round(sample.inputTokens * 0.7).toLocaleString('en-US')} tok × $0.10/MTok</small></span>
+          <b>{fmt4(r.breakdown.cacheReads)}</b>
+        </div>
+        <div class="cg-math-row">
+          <span>Cache writes <small>{Math.round(sample.inputTokens * 0.1).toLocaleString('en-US')} tok × $2.50/MTok</small></span>
+          <b>{fmt4(r.breakdown.cacheWrites)}</b>
+        </div>
+        <div class="cg-math-row">
+          <span>Output <small>{sample.outputTokens.toLocaleString('en-US')} tok × $10.00/MTok</small></span>
+          <b>{fmt4(r.breakdown.output)}</b>
+        </div>
+        <div class="cg-math-row cg-math-total">
+          <span>Cost per request</span>
+          <b>{fmt4(r.perRequest)}</b>
+        </div>
+      </div>
+      <div class="cg-example-month">
+        <span>Monthly total</span>
+        <b>{fmt(r.monthly)}</b>
+        <p>{sample.requestsPerDay} requests/day × {sample.daysPerMonth} working days = {totalRequests.toLocaleString('en-US')} requests</p>
+        <div class="cg-mini-bars">
+          <div><span>Uncached input</span><i style={`width:${(monthlyParts.uncached / r.monthly) * 100}%`}></i><b>{fmt(monthlyParts.uncached)}</b></div>
+          <div><span>Cache reads</span><i class="is-teal" style={`width:${(monthlyParts.reads / r.monthly) * 100}%`}></i><b>{fmt(monthlyParts.reads)}</b></div>
+          <div><span>Cache writes</span><i class="is-amber" style={`width:${(monthlyParts.writes / r.monthly) * 100}%`}></i><b>{fmt(monthlyParts.writes)}</b></div>
+          <div><span>Output</span><i class="is-pink" style={`width:${(monthlyParts.output / r.monthly) * 100}%`}></i><b>{fmt(monthlyParts.output)}</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cg-section">
+    <h2>Subscription or API?</h2>
+    <div class="cg-compare-cards">
+      <div class="cg-compare-card">
+        <h3>Pay-as-you-go API</h3>
+        <p>You pay per token with no monthly commitment. Best when your API-equivalent bill is below the cheapest plan, or when your usage is occasional.</p>
+        <span class="cg-tag">No Claude apps included</span>
+      </div>
+      <div class="cg-compare-card">
+        <h3>Pro · ${planPrice(pro)}/month monthly</h3>
+        <p>Includes Claude Code and the Claude apps. ${planPrice(pro, 'annual')}/month with annual billing ($200 up front). Usage is limited on rolling 5-hour and weekly windows.</p>
+        <span class="cg-tag cg-tag-good">Default pick for daily use</span>
+      </div>
+      <div class="cg-compare-card">
+        <h3>Max ${planPrice(CLAUDE_PLANS.find((p) => p.id === 'max')!)} · Ultra ${planPrice(CLAUDE_PLANS.find((p) => p.id === 'ultra')!)}</h3>
+        <p>More usage for heavy sessions: Max gives 5× Pro limits and $100/month in API credits; Ultra gives 10× Pro weekly usage and $200/month in credits.</p>
+        <span class="cg-tag">For parallel or all-day sessions</span>
+      </div>
+    </div>
+    <p class="cg-note">
+      Plan limits are usage windows, not a fixed token allowance. The calculator compares prices only — it cannot know your exact 5-hour or weekly cap.
+      Check the current limits on <a href="https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work" rel="noopener" target="_blank">Anthropic’s usage limits page</a> before upgrading.
+    </p>
+  </section>
+
+  <section class="cg-section">
+    <h2>API rates used (USD per million tokens)</h2>
+    <div class="cg-table-wrap">
+      <table class="cg-table">
+        <thead>
+          <tr><th>Model</th><th>Input</th><th>Output</th><th>Cache read</th><th>Cache write (5m)</th></tr>
+        </thead>
+        <tbody>
+          {CLAUDE_MODELS.map((m) => (
+            <tr>
+              <td><b>{m.name}</b><small>{m.note}</small></td>
+              <td data-label="Input">${m.price.input.toFixed(2)}</td>
+              <td data-label="Output">${m.price.output.toFixed(2)}</td>
+              <td data-label="Cache read">${m.price.cacheRead.toFixed(2)}</td>
+              <td data-label="Cache write (5m)">${m.price.cacheWrite5m.toFixed(3).replace(/0$/, '')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="cg-note">
+      Claude Haiku 5.5 prompts over 100K tokens bill at $0.50 input / $2.50 output / $0.05 cache read / $0.625 cache write per MTok.
+      Not included: fast mode, 1-hour cache writes (2× input), batch discounts, data-residency multipliers and cloud-marketplace pricing.
+    </p>
+  </section>
+
+  <section class="cg-section" id="faq">
+    <h2>Questions &amp; answers</h2>
+    <div class="cg-faq-list">
+      {faq.map((f) => (
+        <details class="cg-faq">
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="cg-sources">
+    <h2>Sources &amp; checked date</h2>
+    <ul>
+      <li><a href="https://claude.com/pricing" rel="noopener" target="_blank">Claude plans &amp; pricing</a> — plan names and monthly prices.</li>
+      <li><a href="https://platform.claude.com/docs/en/about-claude/pricing" rel="noopener" target="_blank">Claude Platform pricing</a> — API token, cache and long-prompt rates.</li>
+      <li><a href="https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work" rel="noopener" target="_blank">How do usage and length limits work</a> — limit behavior.</li>
+    </ul>
+    <p>All numbers were checked on December 24, 2026. Prices and limits can change — confirm on Anthropic’s pages before subscribing.</p>
+  </section>
+
+  <div class="cg-cta">
+    <div>
+      <h2>Run your own numbers</h2>
+      <p>Change model, requests and cache rates, then compare the result with Pro, Max and Ultra in real time.</p>
+    </div>
+    <a class="cg-btn cg-btn-primary" href="/claude-code/">Open the calculator →</a>
+  </div>
+</article>
+
+<style>
+  .cg { max-width: 940px; margin: 0 auto; padding: 34px 0 40px; text-align: left; }
+  .cg-crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12.5px; color: var(--muted); margin-bottom: 18px; }
+  .cg-crumbs a { color: inherit; }
+  .cg-hero { padding: 8px 0 4px; }
+  .cg-eyebrow { display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-dark); background: var(--accent-soft); border-radius: 999px; padding: 4px 10px; }
+  .cg-hero h1 { margin: 12px 0 10px; font-size: clamp(29px, 4.4vw, 43px); line-height: 1.1; letter-spacing: -0.025em; }
+  .cg-lead { margin: 0; color: var(--fg-soft); font-size: 17px; line-height: 1.6; max-width: 720px; }
+  .cg-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+  .cg-stamp { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .cg-btn { display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; border-radius: 999px; padding: 9px 16px; text-decoration: none; }
+  .cg-btn-primary { background: var(--accent, #2f6bff); color: #fff; box-shadow: 0 8px 20px rgba(47, 107, 255, 0.24); }
+  .cg-btn-primary:hover { background: var(--accent-dark, #1f4fd8); }
+
+  .cg-snapshot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }
+  .cg-snap-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 15px 16px; }
+  .cg-snap-card > span { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .cg-snap-card b { display: block; margin: 5px 0 3px; font-size: 26px; letter-spacing: -0.7px; color: var(--fg); }
+  .cg-snap-card b small { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 4px; letter-spacing: 0; }
+  .cg-snap-card p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+  .cg-snap-main { background: linear-gradient(150deg, #1f3d8f 0%, #2f6bff 65%, #4b8dff 100%); border-color: transparent; color: #fff; box-shadow: 0 12px 26px rgba(47, 107, 255, 0.24); }
+  .cg-snap-main > span, .cg-snap-main p { color: #dbe7ff; }
+  .cg-snap-main b { color: #fff; }
+
+  .cg-section { margin-top: 36px; }
+  .cg-section h2, .cg-sources h2 { font-size: 23px; letter-spacing: -0.5px; margin: 0 0 12px; }
+  .cg-section-lead { margin: 0 0 14px; color: var(--fg-soft); font-size: 14.5px; line-height: 1.6; }
+  .cg-steps { display: grid; gap: 10px; }
+  .cg-step { display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+  .cg-step-num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-dark); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
+  .cg-step h3 { margin: 1px 0 5px; font-size: 16px; }
+  .cg-step p { margin: 0; color: var(--fg-soft); font-size: 14px; line-height: 1.6; }
+
+  .cg-example { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); gap: 14px; align-items: stretch; }
+  .cg-example-math, .cg-example-month { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+  .cg-math-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-bottom: 1px solid #eef1f6; font-size: 13px; }
+  .cg-math-row span { color: var(--fg-soft); }
+  .cg-math-row small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .cg-math-row b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cg-math-total { border-bottom: 0; padding-bottom: 0; font-weight: 800; }
+  .cg-math-total span { color: var(--fg); }
+  .cg-example-month { display: flex; flex-direction: column; background: #fbfcfe; }
+  .cg-example-month > span { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .cg-example-month > b { font-size: 34px; letter-spacing: -1px; margin: 4px 0 4px; }
+  .cg-example-month > p { margin: 0 0 12px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .cg-mini-bars { display: grid; gap: 8px; margin-top: auto; }
+  .cg-mini-bars div { display: grid; grid-template-columns: 88px minmax(0, 1fr) 52px; gap: 8px; align-items: center; font-size: 11.5px; color: var(--fg-soft); }
+  .cg-mini-bars i { display: block; height: 6px; min-width: 3px; border-radius: 999px; background: #6b93e8; }
+  .cg-mini-bars i.is-teal { background: #10b981; }
+  .cg-mini-bars i.is-amber { background: #f59e0b; }
+  .cg-mini-bars i.is-pink { background: #d946ef; }
+  .cg-mini-bars b { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .cg-compare-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .cg-compare-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .cg-compare-card h3 { margin: 0; font-size: 16px; }
+  .cg-compare-card p { margin: 0; color: var(--fg-soft); font-size: 13px; line-height: 1.55; flex: 1; }
+  .cg-tag { align-self: flex-start; font-size: 11px; font-weight: 800; color: var(--muted); background: var(--bg-soft); border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px; }
+  .cg-tag-good { color: #0a6b4c; background: #ecfdf5; border-color: #b7ebd2; }
+  .cg-note { margin: 12px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+  .cg-note a, .cg-sources a { color: var(--accent-dark); font-weight: 600; }
+
+  .cg-table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+  .cg-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 540px; }
+  .cg-table th { text-align: right; color: var(--muted); font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 12px 12px 9px; border-bottom: 1px solid var(--line); }
+  .cg-table th:first-child, .cg-table td:first-child { text-align: left; }
+  .cg-table td { text-align: right; padding: 11px 12px; border-bottom: 1px solid #eef1f6; font-variant-numeric: tabular-nums; font-weight: 700; vertical-align: top; }
+  .cg-table tr:last-child td { border-bottom: 0; }
+  .cg-table td b { display: block; font-size: 12.5px; }
+  .cg-table td small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; line-height: 1.35; margin-top: 2px; }
+
+  .cg-faq-list { display: grid; gap: 9px; }
+  .cg-faq { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 0 16px; }
+  .cg-faq summary { cursor: pointer; padding: 14px 0; font-weight: 800; font-size: 14.5px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  .cg-faq summary::-webkit-details-marker { display: none; }
+  .cg-faq summary::after { content: '+'; flex: none; color: var(--accent); font-size: 19px; line-height: 1; }
+  .cg-faq[open] summary::after { content: '−'; }
+  .cg-faq p { margin: 0 0 15px; color: var(--fg-soft); font-size: 14px; line-height: 1.65; }
+
+  .cg-sources { margin-top: 34px; padding: 18px 20px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; }
+  .cg-sources h2 { font-size: 17px; margin-bottom: 8px; }
+  .cg-sources ul { margin: 0 0 8px; padding-left: 18px; }
+  .cg-sources li { font-size: 13px; line-height: 1.7; color: var(--fg-soft); }
+  .cg-sources p { margin: 0; font-size: 12px; color: var(--muted); }
+
+  .cg-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 26px; padding: 20px 22px; background: linear-gradient(150deg, #1f3d8f 0%, #2f6bff 70%, #4b8dff 100%); border-radius: 18px; color: #fff; box-shadow: 0 16px 36px rgba(47, 107, 255, 0.24); }
+  .cg-cta h2 { margin: 0 0 4px; font-size: 20px; color: #fff; }
+  .cg-cta p { margin: 0; font-size: 13px; color: #dbe7ff; max-width: 520px; }
+  .cg-cta .cg-btn-primary { background: #fff; color: var(--accent-dark); box-shadow: none; }
+
+  @media (max-width: 760px) {
+    .cg-snapshot { grid-template-columns: 1fr; }
+    .cg-example { grid-template-columns: 1fr; }
+    .cg-compare-cards { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .cg { padding-top: 24px; }
+    .cg-lead { font-size: 15.5px; }
+    .cg-step { padding: 14px; }
+    .cg-table-wrap { overflow-x: visible; background: transparent; border: 0; border-radius: 0; }
+    .cg-table { min-width: 0; }
+    .cg-table thead { display: none; }
+    .cg-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 12px 14px; margin-bottom: 8px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+    .cg-table td { border: 0; padding: 0; text-align: left; }
+    .cg-table td::before { content: attr(data-label); display: block; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 1px; }
+    .cg-table td:first-child { grid-column: 1 / -1; }
+    .cg-table td:first-child::before { display: none; }
+    .cg-cta { padding: 18px; }
+    .cg-cta .cg-btn { width: 100%; }
+  }
+</style>

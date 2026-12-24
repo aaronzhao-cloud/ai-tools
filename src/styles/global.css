@@ -476,6 +476,17 @@ p { margin: 0 0 14px; }
 .tool-hero { text-align: center; padding: 46px 0 6px; max-width: 880px; margin: 0 auto; }
 .tool-hero h1 { font-size: clamp(28px, 3.6vw, 42px); }
 .tool-hero .lead { max-width: 720px; margin: 0 auto; font-size: 17.5px; }
+.tool-guide-link { margin: 12px 0 0; font-size: 13.5px; font-weight: 700; }
+.tool-guide-link a { color: var(--accent-dark); text-decoration: none; border-bottom: 1px solid transparent; }
+.tool-guide-link a:hover { border-bottom-color: currentColor; }
+.tool-guide-link span { display: inline-block; transition: transform 0.15s ease; }
+.tool-guide-link a:hover span { transform: translateX(3px); }
+@media (max-width: 560px) {
+  .tool-hero.is-guide-only { padding: 24px 0 4px; }
+  .tool-hero.is-guide-only h1 { font-size: 27px; }
+  .tool-hero.is-guide-only .lead { font-size: 15px; line-height: 1.55; }
+  .tool-hero.is-guide-only .tool-guide-link { margin-top: 8px; }
+}
 
 .tool-shell {
   display: grid;
@@ -485,6 +496,8 @@ p { margin: 0 0 14px; }
   margin-top: 28px;
   text-align: left;
 }
+.tool-shell.is-single { grid-template-columns: minmax(0, 1fr); }
+.tool-shell.is-single .tool-main { width: 100%; max-width: 1040px; margin: 0 auto; padding: 26px 30px; }
 .tool-main {
   background: #fff;
   border: 1px solid var(--line);
@@ -714,6 +727,7 @@ footer.site { background: var(--bg-soft); border-top: 1px solid var(--line); mar
   .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-workspace { grid-template-columns: 1fr; }
   .tool-shell { grid-template-columns: 1fr; }
+  .tool-shell.is-single .tool-main { padding: 18px 16px; }
   .band { padding: 52px 24px; }
 }
 @media (max-width: 760px) {

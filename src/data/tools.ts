@@ -17,6 +17,8 @@ export type Tool = {
   updated: string;
   /** 只在这些语种目录下出现（不填 = 所有语种）。例如中文工具 bazi-ziwei 只挂 /zh/。 */
   locales?: string[];
+  /** True = 主页只留工具本体，不渲染侧栏 How it works / FAQ 区块；说明统一放 /<slug>/guide/。 */
+  guideOnly?: boolean;
 };
 
 export const tools: Tool[] = [
@@ -323,9 +325,9 @@ export const tools: Tool[] = [
     title: 'Claude Code Pricing Calculator — Pro vs Max vs Ultra vs API',
     description:
       'Estimate your monthly Claude Code cost from requests, tokens and cache hits, then compare Pro, Max, Ultra and pay-as-you-go API prices. Free, no signup.',
-    h1: 'How much does Claude Code cost? Compare plans and API spend',
+    h1: 'Claude Code pricing calculator: API cost vs Pro, Max & Ultra',
     intro:
-      'Enter your Claude Code usage to estimate the monthly API bill, see which part of it is input, cache and output, and compare that number with the official Pro, Max and Ultra prices. Runs entirely in your browser — no account and nothing uploaded.',
+      'See what Claude Code would cost you each month, then compare that API-equivalent bill with the official Pro, Max and Ultra plans. Everything updates live in your browser — no account and nothing uploaded.',
     steps: [
       'Pick the Claude model you use in Claude Code.',
       'Enter requests per day, average input/output tokens and your cache hit rate.',
@@ -359,6 +361,7 @@ export const tools: Tool[] = [
     ],
     updated: '2026-12-24',
     locales: ['en'],
+    guideOnly: true,
   },
 ];
 

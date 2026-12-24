@@ -84,14 +84,14 @@ if (tool) {
         url: canonical,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       },
-      {
+      ...(tool.guideOnly ? [] : [{
         '@type': 'FAQPage',
         mainEntity: tool.faq.map((f) => ({
           '@type': 'Question',
           name: f.q,
           acceptedAnswer: { '@type': 'Answer', text: f.a },
         })),
-      },
+      }]),
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
@@ -174,6 +174,7 @@ if (tool) {
   pathNoLocale={pathNoLocale}
   availableLocales={availableLocales}
   jsonLd={jsonLd}
+  hideGuideLink={Boolean(tool?.guideOnly)}
 >
   {kind === 'home' ? <Home locale={locale} /> : kind === 'tool' ? <ToolPage tool={tool!} locale={locale} /> : kind === 'guide' ? <GuidePage locale={locale} /> : <LegalPage page={toolSlug === 'privacy' ? 'privacy' : 'terms'} locale={locale} />}
 </BaseLayout>

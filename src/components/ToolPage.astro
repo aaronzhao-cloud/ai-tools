@@ -40,13 +40,16 @@ const others = otherTools.slice(0, 6);
 const lastUpdated = d.toolPage.lastUpdated.replace('{date}', tool.updated);
 ---
 
-<section class="tool-hero">
+<section class:list={['tool-hero', { 'is-guide-only': tool.guideOnly }]}>
   <h1>{tool.h1}</h1>
   <p class="lead">{tool.intro}</p>
+  {tool.guideOnly && (
+    <p class="tool-guide-link"><a href={`/${tool.slug}/guide/`}>Pricing guide <span aria-hidden="true">→</span></a></p>
+  )}
 </section>
 
 <div
-  class="workspace tool-shell"
+  class:list={['workspace tool-shell', { 'is-single': tool.guideOnly }]}
   data-tool={tool.slug}
   data-tool-category={tool.category}
   data-tool-mode={tool.category === 'writing' ? 'server' : 'client'}
@@ -54,33 +57,37 @@ const lastUpdated = d.toolPage.lastUpdated.replace('{date}', tool.updated);
   <div class="tool-main">
     <ToolUi locale={locale} />
   </div>
-  <aside class="tool-side" id="how">
-    <div class="side-card" data-track-section="how">
-      <h2 class="side-title">{d.toolPage.howTitle}</h2>
-      <ol class="side-steps">
-        {tool.steps.map((s, i) => (
-          <li>
-            <span class="step-num" aria-hidden="true">{i + 1}</span>
-            <p>{s}</p>
-          </li>
-        ))}
-      </ol>
-    </div>
-    {tool.category !== 'writing' && (
-      <div class="tip-strip">{d.toolPage.localNote}</div>
-    )}
-  </aside>
+  {!tool.guideOnly && (
+    <aside class="tool-side" id="how">
+      <div class="side-card" data-track-section="how">
+        <h2 class="side-title">{d.toolPage.howTitle}</h2>
+        <ol class="side-steps">
+          {tool.steps.map((s, i) => (
+            <li>
+              <span class="step-num" aria-hidden="true">{i + 1}</span>
+              <p>{s}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+      {tool.category !== 'writing' && (
+        <div class="tip-strip">{d.toolPage.localNote}</div>
+      )}
+    </aside>
+  )}
 </div>
 
-<section class="tool-section" data-track-section="faq">
-  <h2>{d.toolPage.faqTitle}</h2>
-  {tool.faq.map((f) => (
-    <details class="faq">
-      <summary>{f.q}</summary>
-      <p>{f.a}</p>
-    </details>
-  ))}
-</section>
+{!tool.guideOnly && (
+  <section class="tool-section" data-track-section="faq">
+    <h2>{d.toolPage.faqTitle}</h2>
+    {tool.faq.map((f) => (
+      <details class="faq">
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </section>
+)}
 
 {others.length > 0 && (
   <section class="tool-section" data-track-section="related">

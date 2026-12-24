@@ -1,15 +1,22 @@
-# Backlog: standalone task pages to build
+# Task page standard — 90-point gate (2026-12-24)
 
-These are separate, single-task pages planned for aivista.app. Each task gets its own page, its own URL and its own data check before launch.
+Full spec: `/Users/dragon/Documents/AIWeb/shared/任务内页90分规范-20261224.md`
 
-1. [Claude Code pricing calculator](./claude-code.md) — **built** at `/claude-code`
-2. [Anthropic Max pricing & usage calculator](./anthropic-max.md) — planned at `/anthropic-max`
-3. [Apple Virtualization comparison & picker](./apple-virtualization.md) — planned at `/apple-virtualization`
-4. [Moonshot Kimi pricing & usage calculator](./moonshot-kimi.md) — planned at `/moonshot-kimi`
+## Hard rules (any violation = rework)
 
-Rules for every task page:
-- One search task per page; no multi-tool hub inside a single task page.
-- Verify every price, limit and plan name on the vendor's official page on the day of build; record the checked date and source links on the page.
-- Calculator runs client-side; no upload and no login.
-- English-first (`locales: ['en']`), mobile 390px must have no horizontal overflow.
-- Add a data-backed short FAQ, a visible checked date and a clear "how the estimate works" note.
+1. **The main task page is the tool, not an article.** No `How it works`, `Questions`, `FAQ`, `What it checks`, `Who is it for` or similar explanation blocks on the main page — not even the headings. Put all of that in a dedicated inner guide page: `/<slug>/guide/`.
+2. **Main page keeps one light link** to its guide page (`Pricing guide →`). The guide page links back to the tool, is indexable, in the sitemap, and carries Breadcrumb + FAQPage (only because FAQ is visible there). Main page keeps WebApplication + Breadcrumb, **no FAQPage** unless FAQ is visible on that page.
+3. **90-point gate.** Score every task page out of 100 (A first impression 20 / B tool interaction 20 / C UI craft 15 / D data trust & comparison 15 / E mobile & performance 10 / F SEO/GEO 10 / G next-step flow 10). Total ≥90 and no dimension below the floor in the spec; under 90 = not delivered.
+4. **Benchmark before building.** Inspect 3–5 same-keyword competitors (real calculators / comparison pages with subscriptions or traffic) and 2 AI tool directories/ranking sites; write a short "what they have / how we beat it" note. Copy structure and information design only — never images, code, copy or ratings.
+5. **Data from official pages only**, with checked date and source links on the page. No invented numbers, user counts or reviews.
+6. **Main page must have real interactivity**: live calculation/result, quick scenario presets, mode switch (e.g. monthly/annual), comparison bars, copy/share result, reset — at least 3 of these. Not just a few inputs and a number.
+7. English-first (`locales: ['en']`), 390px with no horizontal overflow, real desktop/mobile screenshots checked before delivery.
+
+## Backlog
+
+1. [Claude Code pricing calculator](./claude-code.md) — built at `/claude-code`, guide at `/claude-code/guide/`
+2. [Anthropic Max pricing & usage calculator](./anthropic-max.md) — planned at `/anthropic-max`, guide `/anthropic-max/guide/`
+3. [Apple Virtualization comparison & picker](./apple-virtualization.md) — planned at `/apple-virtualization`, guide `/apple-virtualization/guide/`
+4. [Moonshot Kimi pricing & usage calculator](./moonshot-kimi.md) — planned at `/moonshot-kimi`, guide `/moonshot-kimi/guide/`
+
+Each task = one standalone task page + one guide page. Do not put FAQ / How it works text blocks on the main page.

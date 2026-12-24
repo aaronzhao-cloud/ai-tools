@@ -19,8 +19,10 @@ interface Props {
   availableLocales?: string[];
   /** True on the 404 page: keep it out of the index. */
   noindex?: boolean;
+  /** True on guideOnly task pages: omit the generic How it works nav/footer link (page has its own single guide link). */
+  hideGuideLink?: boolean;
 }
-const { title, description, locale = 'en', canonical, jsonLd = null, noindex = false } = Astro.props;
+const { title, description, locale = 'en', canonical, jsonLd = null, noindex = false, hideGuideLink = false } = Astro.props;
 const d = t(locale);
 const langTag = HTML_LANG[locale] ?? locale;
 const ogImage = `${site.domain}/og.png`;
@@ -142,7 +144,7 @@ const ctaLabel = isSingleSite ? d.nav.moreTools : d.nav.allTools;
             <a href={href(locale, '/#tools')}>{d.nav.tools}</a>
             <a href="/tools/">{d.nav.moreTools}</a>
           )}
-          <a class="nav-how" href={href(locale, '/how-it-works/')}>{d.nav.how}</a>
+          {!hideGuideLink && <a class="nav-how" href={href(locale, '/how-it-works/')}>{d.nav.how}</a>}
           <details class="lang-menu">
             <summary aria-label={d.nav.language} title={d.nav.language}>{LOCALE_SHORT[locale] ?? locale.toUpperCase()}</summary>
             <ul>
@@ -192,7 +194,7 @@ const ctaLabel = isSingleSite ? d.nav.moreTools : d.nav.allTools;
         </div>
         <div class="foot-bottom">
           <div class="foot-bottom-links">
-            <a href={href(locale, '/how-it-works/')}>{d.nav.how}</a>
+            {!hideGuideLink && <a href={href(locale, '/how-it-works/')}>{d.nav.how}</a>}
             <a href={href(locale, '/privacy/')}>{d.nav.privacy}</a>
             <a href={href(locale, '/terms/')}>{d.nav.terms}</a>
             <a href="/cookies" data-cookie-settings>Cookie settings</a>

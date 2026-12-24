@@ -75,6 +75,14 @@ export const CLAUDE_PLANS: ClaudePlan[] = [
   },
 ];
 
+export type BillingMode = 'monthly' | 'annual';
+
+/** Effective monthly price of a plan under the chosen billing mode. */
+export function planPrice(plan: ClaudePlan, billing: BillingMode = 'monthly'): number {
+  if (billing === 'annual' && plan.annualMonthly) return plan.annualMonthly;
+  return plan.monthly;
+}
+
 export const TEAM_PLANS = [
   { name: 'Team Standard', monthly: 25, annualMonthly: 20, note: 'More usage than Pro; Claude Code included' },
   { name: 'Team Premium', monthly: 125, annualMonthly: 100, note: '5x Standard seat usage; Claude Code included' },
@@ -161,9 +169,16 @@ export type Recommendation = {
 };
 
 /** Compare the API-equivalent monthly bill with list plan prices only. Plans have opaque usage caps, not token allowances. */
-export function recommendPlan(monthlyApiCost: number): Recommendation {
+export function recommendPlan(monthlyApiCost: number, billing: BillingMode = 'monthly'): Recommendation {
   const cost = Math.max(0, Number.isFinite(monthlyApiCost) ? monthlyApiCost : 0);
-  if (cost < 20) {
+  const pro = CLAUDE_PLANS.find((p) => p.id === 'pro')!;
+  const max = CLAUDE_PLANS.find((p) => p.id === 'max')!;
+  const ultra = CLAUDE_PLANS.find((p) => p.id === 'ultra')!;
+  const proPrice = planPrice(pro, billing);
+  const maxPrice = planPrice(max, billing);
+  const ultraPrice = planPrice(ultra, billing);
+  const proLabel = billing === 'annual' ? `$${proPrice}/month, annual billing` : `$${proPrice}/month`;
+  if (cost < proPrice) {
     return {
       id: 'api',
       name: 'Pay-as-you-go API',
@@ -172,29 +187,37 @@ export function recommendPlan(monthlyApiCost: number): Recommendation {
       detail: 'No subscription needed. You pay per token, but you do not get the Claude apps or a fixed plan allowance.',
     };
   }
-  if (cost < 100) {
+  if (cost < maxPrice) {
     return {
       id: 'pro',
       name: 'Claude Pro',
-      price: 20,
-      headline: `Pro ($20/month) is cheaper than your API estimate by $${(cost - 20).toFixed(2)}/month`,
+      price: proPrice,
+      headline: `Pro (${proLabel}) is cheaper than your API estimate by $${(cost - proPrice).toFixed(2)}/month`,
       detail: 'Pro includes Claude Code, but has 5-hour and weekly limits shared with Claude apps. Upgrade to Max if you hit those limits.',
     };
   }
-  if (cost < 200) {
+  if (cost < ultraPrice) {
     return {
       id: 'max',
       name: 'Claude Max',
-      price: 100,
-      headline: `Max ($100/month) is cheaper than your API estimate by $${(cost - 100).toFixed(2)}/month`,
+      price: maxPrice,
+      headline: `Max ($${maxPrice}/month) is cheaper than your API estimate by $${(cost - maxPrice).toFixed(2)}/month`,
       detail: 'Max gives 5x Pro usage every 5 hours and every week, plus $100/month in API credits. Heavy parallel sessions can still hit weekly caps.',
     };
   }
   return {
     id: 'ultra',
     name: 'Claude Ultra',
-    price: 200,
-    headline: `Ultra ($200/month) is cheaper than your API estimate by $${(cost - 200).toFixed(2)}/month`,
+    price: ultraPrice,
+    headline: `Ultra ($${ultraPrice}/month) is cheaper than your API estimate by $${(cost - ultraPrice).toFixed(2)}/month`,
     detail: 'Ultra gives 10x Pro weekly usage and no 5-hour limit for verified accounts. Weekly limits still apply; API credits cover overflow.',
   };
+}
+
+/** Requests per day needed for a fixed-price plan to cost less than the API at the current token mix. */
+export function breakEvenRequestsPerDay(planMonthlyPrice: number, perRequest: number, daysPerMonth: number): number | null {
+  if (!Number.isFinite(planMonthlyPrice) || planMonthlyPrice <= 0) return null;
+  if (!Number.isFinite(perRequest) || perRequest <= 0) return null;
+  if (!Number.isFinite(daysPerMonth) || daysPerMonth <= 0) return null;
+  return Math.ceil(planMonthlyPrice / (perRequest * daysPerMonth));
 }
