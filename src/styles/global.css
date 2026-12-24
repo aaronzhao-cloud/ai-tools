@@ -728,9 +728,13 @@ footer.site { background: var(--bg-soft); border-top: 1px solid var(--line); mar
   header.site .wrap { height: 60px; gap: 6px; }
   .brand { font-size: 18px; }
   .brand::before { width: 26px; height: 26px; margin-right: 8px; background-size: 15px 15px; border-radius: 8px; }
-  header.site nav > a { padding: 7px 8px; font-size: 14px; }
+  header.site nav { gap: 0; min-width: 0; }
+  header.site nav > a { padding: 7px 6px; font-size: 14px; }
   header.site nav > a.nav-cta { display: none; }
+  /* 窄屏头屏放不下 4 项：去掉 How it works（页脚/首页仍有入口），避免整页横向溢出 */
+  header.site nav > a.nav-how { display: none; }
   header.site details.lang-menu { margin-left: 4px; }
+  header.site details.lang-menu summary { padding: 6px 10px; }
   .hero { padding: 36px 0 10px; }
   .hero .lead { font-size: 16.5px; }
   .hero-tool { padding: 16px 14px 12px; }
