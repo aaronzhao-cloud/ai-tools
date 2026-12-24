@@ -1,0 +1,191 @@
+---
+import { t, href } from '../i18n/dict';
+import { site, toolHref } from '../config/site';
+import { toolsForLocale, localizeTool } from '../i18n/tools/index';
+
+interface Props {
+  locale: string;
+}
+const { locale } = Astro.props;
+const d = t(locale);
+const listed = toolsForLocale(locale).map((x) => localizeTool(x, locale));
+
+// 真实界面截图（从线上工具页实拍，见 public/guide/）
+const SHOTS: Record<string, string> = {
+  'merge-pdf': '/guide/merge-pdf.jpg',
+  'split-pdf': '/guide/split-pdf.jpg',
+  'jpg-to-pdf': '/guide/jpg-to-pdf.jpg',
+  'speak-to-english': '/guide/speak-to-english.jpg',
+  'srt-to-vtt': '/guide/srt-to-vtt.jpg',
+  'date-calculator': '/guide/date-calculator.jpg',
+  'bazi-ziwei': '/guide/zh-bazi-ziwei.jpg',
+  'trivia-quiz': '/guide/trivia-quiz.jpg',
+};
+const FEATURED = ['merge-pdf', 'speak-to-english', 'date-calculator', 'trivia-quiz'];
+const featured = FEATURED.map((slug) => listed.find((x) => x.slug === slug)).filter(
+  (x): x is (typeof listed)[number] => Boolean(x),
+);
+const LOCK = '<path d="M5 11h14v9H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/>';
+const MIC = '<rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0014 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+const ALERT = '<path d="M12 4l9 16H3L12 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+---
+
+<section class="guide-hero">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={href(locale, '/')}>{d.nav.allTools}</a>
+    <span aria-hidden="true">/</span>
+    <span>{d.nav.how}</span>
+  </nav>
+  <h1>{d.nav.how} <span class="gh-brand">{site.name}</span></h1>
+  <p class="lead">{d.home.tagline}</p>
+  <div class="guide-cta">
+    <a class="btn btn-lg" href={href(locale, '/#tools')}>{d.nav.allTools} <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<section class="band band-soft" data-track-section="guide_live">
+  <div class="section-head">
+    <h2>{d.home.youGet}</h2>
+  </div>
+  <div class="guide-shots">
+    {featured.map((tool) => (
+      <a class="gshot" href={toolHref(tool.slug, locale)}>
+        <span class="gshot-img">
+          <img src={SHOTS[tool.slug]} alt={`${tool.name} — ${tool.h1}`} width="1092" height="560" loading="lazy" decoding="async" />
+        </span>
+        <span class="gshot-body">
+          <span class="tc-cat">{d.cats[tool.category] ?? tool.category}</span>
+          <b>{tool.name}</b>
+          <small>{tool.intro}</small>
+          <span class="gshot-open">{tool.name} <span aria-hidden="true">→</span></span>
+        </span>
+      </a>
+    ))}
+  </div>
+</section>
+
+<section class="band" data-track-section="guide_privacy">
+  <div class="section-head">
+    <h2>{d.home.howTitle}</h2>
+  </div>
+  <div class="honest-grid">
+    <div class="honest-card">
+      <span class="fc-icon"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={LOCK} /></span>
+      <p>{d.home.howP1}</p>
+    </div>
+    <div class="honest-card">
+      <span class="fc-icon"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={MIC} /></span>
+      <p>{d.home.howP2}</p>
+    </div>
+  </div>
+  <div class="callout-warn">
+    <span class="fc-icon warn"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ALERT} /></span>
+    <div>
+      <h3>{d.home.cannot}</h3>
+      <p>{d.home.cannotP}</p>
+    </div>
+  </div>
+</section>
+
+<section class="band band-soft" id="tool-guides" data-track-section="guide_tools">
+  <div class="section-head">
+    <h2>{d.toolPage.howTitle} &amp; {d.toolPage.faqTitle}</h2>
+  </div>
+  <nav class="guide-jump" aria-label={d.toolPage.howTitle}>
+    {listed.map((tool) => (
+      <a href={`#tool-${tool.slug}`}>{tool.emoji} {tool.name}</a>
+    ))}
+  </nav>
+  <div class="guide-tools">
+    {listed.map((tool) => (
+      <article class="guide-tool" id={`tool-${tool.slug}`}>
+        <header class="gt-head">
+          <div class="gt-title">
+            <span class="tc-icon" aria-hidden="true">{tool.emoji}</span>
+            <div>
+              <span class="tc-cat">{d.cats[tool.category] ?? tool.category}</span>
+              <h3>{tool.name}</h3>
+            </div>
+          </div>
+          <a class="btn btn-sm" href={toolHref(tool.slug, locale)}>{tool.name} <span aria-hidden="true">→</span></a>
+        </header>
+        <p class="gt-intro">{tool.intro}</p>
+        <div class="gt-grid">
+          <div class="gt-steps-wrap">
+            <h4>{d.toolPage.howTitle}</h4>
+            <ol class="gt-steps">
+              {tool.steps.map((step, i) => (
+                <li><span class="step-num" aria-hidden="true">{i + 1}</span><p>{step}</p></li>
+              ))}
+            </ol>
+          </div>
+          <div class="gt-faqs">
+            <h4>{d.toolPage.faqTitle}</h4>
+            {tool.faq.map((f) => (
+              <details class="faq">
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+<style>
+  .guide-hero { text-align: center; padding: 34px 0 30px; }
+  .crumbs { display: flex; justify-content: center; gap: 8px; color: var(--muted); font-size: 13.5px; margin-bottom: 14px; }
+  .crumbs a { color: var(--muted); }
+  .crumbs a:hover { color: var(--accent); }
+  .guide-hero h1 { max-width: 860px; margin: 0 auto 12px; }
+  .gh-brand { color: var(--accent); }
+  .guide-hero .lead { max-width: 680px; margin: 0 auto 18px; font-size: 18.5px; }
+  .guide-cta { display: flex; justify-content: center; }
+
+  .guide-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 28px; text-align: left; }
+  .gshot { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; color: var(--fg); box-shadow: var(--shadow-sm); transition: border-color 0.15s, box-shadow 0.2s, transform 0.2s; }
+  .gshot:hover { border-color: #b9cdf7; box-shadow: var(--shadow-md); transform: translateY(-2px); text-decoration: none; }
+  .gshot-img { display: flex; align-items: center; justify-content: center; background: #eef2f8; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .gshot-img img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
+  .gshot-body { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; }
+  .gshot-body .tc-cat { align-self: flex-start; }
+  .gshot-body b { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
+  .gshot-body small { color: var(--muted); font-size: 14px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .gshot-open { margin-top: 4px; color: var(--accent); font-size: 14.5px; font-weight: 800; }
+  .gshot-open span { transition: transform 0.15s; display: inline-block; }
+  .gshot:hover .gshot-open span { transform: translateX(3px); }
+
+  .guide-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 22px auto 0; max-width: 900px; }
+  .guide-jump a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--fg-soft); font-size: 13.5px; font-weight: 600; }
+  .guide-jump a:hover { border-color: #b9cdf7; color: var(--accent-dark); text-decoration: none; }
+
+  .guide-tools { display: flex; flex-direction: column; gap: 18px; margin-top: 26px; text-align: left; }
+  .guide-tool { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 22px 24px 24px; box-shadow: var(--shadow-sm); scroll-margin-top: 86px; }
+  .gt-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .gt-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .gt-title h3 { margin: 3px 0 0; font-size: 19px; letter-spacing: -0.2px; }
+  .gt-title .tc-cat { display: inline-block; }
+  .gt-intro { color: var(--fg-soft); font-size: 15px; line-height: 1.6; margin: 14px 0 0; }
+  .gt-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 26px; margin-top: 18px; padding-top: 18px; border-top: 1px solid #eef1f6; }
+  .gt-grid h4 { margin: 0 0 10px; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-dark); }
+  .gt-steps { list-style: none; margin: 0; padding: 0; }
+  .gt-steps li { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; }
+  .gt-steps p { margin: 0; padding-top: 2px; font-size: 14.5px; color: #374151; line-height: 1.55; }
+  .gt-faqs details.faq { margin-bottom: 8px; }
+  .gt-faqs details.faq:last-child { margin-bottom: 0; }
+
+  @media (max-width: 860px) {
+    .guide-shots { grid-template-columns: minmax(0, 1fr); }
+    .gt-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  }
+  @media (max-width: 640px) {
+    .guide-hero { padding: 22px 0 22px; }
+    .guide-hero h1 { font-size: 30px; }
+    .guide-hero .lead { font-size: 16px; }
+    .guide-tool { padding: 18px 16px 20px; border-radius: 16px; }
+    .gt-head .btn { width: 100%; justify-content: center; }
+    .guide-jump { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; margin-left: -4px; margin-right: -4px; padding-left: 4px; padding-right: 4px; -webkit-overflow-scrolling: touch; }
+    .guide-jump a { flex: none; }
+  }
+</style>

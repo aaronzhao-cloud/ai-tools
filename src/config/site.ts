@@ -49,11 +49,11 @@ export const toolHref = (slug: string, locale = 'en') => {
 export const nav = isSingleSite
   ? [
       { label: 'All tools', href: `${hub.domain}/` },
-      { label: 'How it works', href: '#how' },
+      { label: 'How it works', href: '/how-it-works/' },
     ]
   : [
       { label: 'Tools', href: '/#tools' },
-      { label: 'How it works', href: '/#how' },
+      { label: 'How it works', href: '/how-it-works/' },
     ];
 
 export type Site = typeof site;

@@ -48,7 +48,9 @@ test('analytics: tool pages carry data-tool/category/mode and tracked sections',
   for (const s of ['how', 'faq', 'related']) assert.ok(tp.includes(`data-track-section="${s}"`), `ToolPage section ${s}`);
   const home = read('src/components/Home.astro');
   assert.ok(home.includes('data-track-section="tool_list"'));
-  assert.ok(home.includes('data-track-section="how"'));
+  assert.ok(!home.includes('id="how"'), 'home no longer carries the how section');
+  const guide = read('src/components/GuidePage.astro');
+  for (const s of ['guide_live', 'guide_privacy', 'guide_tools']) assert.ok(guide.includes(`data-track-section="${s}"`), `GuidePage section ${s}`);
 });
 
 test('adsense: aivista.app has consent-gated AdSense, account meta and ads.txt', () => {
