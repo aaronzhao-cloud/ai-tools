@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { tools, toolBySlug, toolSlugs } from '../src/data/tools.ts';
 
-const EXPECTED = ['speak-to-english', 'bazi-ziwei', 'trivia-quiz', 'srt-to-vtt', 'date-calculator'];
+const EXPECTED = ['speak-to-english', 'bazi-ziwei', 'trivia-quiz', 'srt-to-vtt', 'date-calculator', 'claude-code'];
 const zhTools = JSON.parse(
   fs.readFileSync(path.resolve(import.meta.dirname, '../src/i18n/tools/zh.json'), 'utf8')
 );
@@ -61,4 +61,10 @@ test('分类正确、新增工具文案齐全', () => {
   const dc = toolBySlug('date-calculator')!;
   assert.equal(dc.category, 'calc');
   assert.match(dc.title, /Date Calculator/i);
+
+  const cc = toolBySlug('claude-code')!;
+  assert.equal(cc.category, 'calc');
+  assert.deepEqual(cc.locales, ['en']);
+  assert.match(cc.title, /Claude Code/i);
+  assert.ok(cc.faq.some((f) => /Pro/i.test(f.q)));
 });

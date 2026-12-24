@@ -11,6 +11,7 @@ import BaziZiwei from './tools/BaziZiwei.astro';
 import TriviaQuiz from './tools/TriviaQuiz.astro';
 import SubtitleConvert from './tools/SubtitleConvert.astro';
 import DateCalculator from './tools/DateCalculator.astro';
+import ClaudeCodeCost from './tools/ClaudeCodeCost.astro';
 
 interface Props {
   tool: Tool;
@@ -26,6 +27,7 @@ const registry: Record<string, any> = {
   'speak-to-english': SpeakToEnglish,
   'srt-to-vtt': SubtitleConvert,
   'date-calculator': DateCalculator,
+  'claude-code': ClaudeCodeCost,
   'bazi-ziwei': BaziZiwei,
   'trivia-quiz': TriviaQuiz,
 };

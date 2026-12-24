@@ -313,6 +313,53 @@ export const tools: Tool[] = [
     ],
     updated: '2026-12-20',
   },
+  {
+    slug: 'claude-code',
+    category: 'calc',
+    emoji: '🧮',
+    name: 'Claude Code Pricing Calculator',
+    brand: 'Claude Code Cost',
+    brandHtml: 'Claude Code <span>Cost</span>',
+    title: 'Claude Code Pricing Calculator — Pro vs Max vs Ultra vs API',
+    description:
+      'Estimate your monthly Claude Code cost from requests, tokens and cache hits, then compare Pro, Max, Ultra and pay-as-you-go API prices. Free, no signup.',
+    h1: 'How much does Claude Code cost? Compare plans and API spend',
+    intro:
+      'Enter your Claude Code usage to estimate the monthly API bill, see which part of it is input, cache and output, and compare that number with the official Pro, Max and Ultra prices. Runs entirely in your browser — no account and nothing uploaded.',
+    steps: [
+      'Pick the Claude model you use in Claude Code.',
+      'Enter requests per day, average input/output tokens and your cache hit rate.',
+      'Read the estimated monthly API cost, breakdown and cheapest plan by price.',
+    ],
+    faq: [
+      {
+        q: 'Is Claude Code included in Claude Pro?',
+        a: 'Yes. Claude Code is included in every paid Claude plan: Pro ($20/month, or $17/month with annual billing), Max ($100/month), Ultra ($200/month) and Team seats. The Free plan does not include Claude Code.',
+      },
+      {
+        q: 'Does any plan have a fixed token allowance?',
+        a: 'No. Anthropic publishes usage limits rather than a fixed token number: paid plans have limits that reset on a rolling five-hour window plus weekly limits, and the same pool is shared across Claude on web, desktop, mobile and Claude Code. How far a token budget goes depends on the model, your codebase and how much you use auto-accept or parallel sessions.',
+      },
+      {
+        q: 'Should I choose a subscription or pay-as-you-go API?',
+        a: 'Use the estimate above as a price benchmark. If your API-equivalent cost is lower than $20/month, pay-as-you-go is likely cheaper. If it is above a plan price, the plan can be better value — but check the five-hour and weekly limits first, because heavy parallel sessions can hit them even when the average monthly spend looks low.',
+      },
+      {
+        q: 'What is prompt caching and why does it change the cost?',
+        a: 'Claude Code resends conversation history, files and tool output on each request. Prompt caching lets repeated input be read from cache at a much lower rate — for example, Claude Sonnet 5.5 input is $2 per million tokens while a cache read is $0.10 per million. Cache writes cost 1.25x the input price for the 5-minute cache. Raising the cache hit rate in the calculator lowers the estimate.',
+      },
+      {
+        q: 'How accurate is the Claude Code cost estimate?',
+        a: 'It multiplies your assumed requests, input tokens, output tokens and cache percentages by the official API list prices checked on December 24, 2026. Real bills vary with conversation length, tool calls, cache writes, fast mode and taxes. Use /cost and /status in Claude Code to replace the defaults with your real averages.',
+      },
+      {
+        q: 'Does Claude Code send my code or usage data anywhere from this page?',
+        a: 'No. This calculator runs entirely in your browser and does not upload or store any numbers you enter. Links to Anthropic open in a new tab only when you click them.',
+      },
+    ],
+    updated: '2026-12-24',
+    locales: ['en'],
+  },
 ];
 
 export const toolBySlug = (slug: string) => tools.find((t) => t.slug === slug);

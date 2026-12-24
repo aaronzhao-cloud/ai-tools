@@ -1,0 +1,435 @@
+---
+import {
+  CLAUDE_MODELS,
+  CLAUDE_PLANS,
+  TEAM_PLANS,
+  calculateClaudeCost,
+  recommendPlan,
+  type ClaudeCostInput,
+} from '../../lib/claudecode';
+
+interface Props {
+  locale?: string;
+}
+const defaults: ClaudeCostInput = {
+  modelId: 'sonnet-5-5',
+  requestsPerDay: 40,
+  inputTokens: 30000,
+  outputTokens: 1500,
+  cacheHitPct: 70,
+  cacheWritePct: 10,
+  daysPerMonth: 22,
+};
+const initial = calculateClaudeCost(defaults);
+const initialRec = recommendPlan(initial.monthly);
+const initialMax = Math.max(initial.monthly, 200, 1);
+const fmt = (n: number) => '$' + n.toFixed(2);
+const fmt4 = (n: number) => '$' + n.toFixed(4);
+const pct = (part: number, whole: number) => (whole > 0 ? Math.max(1, Math.round((part / whole) * 100)) : 0);
+const bd = initial.breakdown;
+const mb = {
+  uncached: bd.uncachedInput * initial.totalRequests,
+  reads: bd.cacheReads * initial.totalRequests,
+  writes: bd.cacheWrites * initial.totalRequests,
+  output: bd.output * initial.totalRequests,
+};
+const compareRows = [
+  { id: 'api', label: 'API pay-as-you-go (estimate)', cost: initial.monthly },
+  ...CLAUDE_PLANS.map((p) => ({ id: p.id, label: `${p.name} plan`, cost: p.monthly })),
+];
+---
+<div id="cc-root">
+  <div class="cc-top">
+    <span class="cc-pill cc-pill-live"><i></i>Live estimate</span>
+    <span class="cc-pill">Official list prices · Dec 24, 2026</span>
+    <span class="cc-pill">Runs in your browser</span>
+  </div>
+
+  <div class="cc-grid">
+    <section class="cc-inputs" aria-labelledby="cc-title">
+      <div class="cc-head">
+        <div>
+          <h2 id="cc-title">Your Claude Code usage</h2>
+          <p>Change any number — the estimate updates instantly.</p>
+        </div>
+        <button type="button" class="cc-reset" id="cc-reset">Reset</button>
+      </div>
+
+      <label class="cc-field cc-field-wide" for="cc-model">
+        <span>Model</span>
+        <select id="cc-model">
+          {CLAUDE_MODELS.map((m) => (
+            <option value={m.id} data-note={m.note} selected={m.id === defaults.modelId}>{m.name}</option>
+          ))}
+        </select>
+        <small id="cc-model-note">{CLAUDE_MODELS[0].note}</small>
+      </label>
+
+      <div class="cc-fields">
+        <label class="cc-field" for="cc-req">
+          <span>Model requests per day</span>
+          <div class="cc-unit">
+            <input id="cc-req" type="number" min="0" max="100000" step="1" value={defaults.requestsPerDay} inputmode="numeric" />
+            <i>requests</i>
+          </div>
+          <small>One prompt with tool calls can make several requests.</small>
+        </label>
+
+        <label class="cc-field" for="cc-days">
+          <span>Working days per month</span>
+          <div class="cc-unit">
+            <input id="cc-days" type="number" min="0" max="31" step="1" value={defaults.daysPerMonth} inputmode="numeric" />
+            <i>days</i>
+          </div>
+          <small>Use 30 if you code every day.</small>
+        </label>
+
+        <label class="cc-field" for="cc-in">
+          <span>Input tokens per request</span>
+          <div class="cc-unit">
+            <input id="cc-in" type="number" min="0" max="10000000" step="1000" value={defaults.inputTokens} inputmode="numeric" />
+            <i>tokens</i>
+          </div>
+          <small>Conversation, files and tool results sent with each request.</small>
+        </label>
+
+        <label class="cc-field" for="cc-out">
+          <span>Output tokens per request</span>
+          <div class="cc-unit">
+            <input id="cc-out" type="number" min="0" max="10000000" step="100" value={defaults.outputTokens} inputmode="numeric" />
+            <i>tokens</i>
+          </div>
+          <small>Code and explanations the model writes back.</small>
+        </label>
+
+        <label class="cc-field" for="cc-hit">
+          <span>Cache hit rate</span>
+          <div class="cc-unit">
+            <input id="cc-hit" type="number" min="0" max="100" step="1" value={defaults.cacheHitPct} inputmode="decimal" />
+            <i>% of input</i>
+          </div>
+          <small>Share of input tokens read from the prompt cache.</small>
+        </label>
+
+        <label class="cc-field" for="cc-write">
+          <span>Cache write rate</span>
+          <div class="cc-unit">
+            <input id="cc-write" type="number" min="0" max="100" step="1" value={defaults.cacheWritePct} inputmode="decimal" />
+            <i>% of input</i>
+          </div>
+          <small>Share written to the 5-minute cache (1.25× input price).</small>
+        </label>
+      </div>
+
+      <p class="cc-input-note">Tip: Claude Code shows your actual usage with <code>/cost</code> and <code>/status</code>. Start with your average request, then adjust once you see real numbers.</p>
+    </section>
+
+    <div class="cc-output">
+      <section class="cc-result" aria-live="polite" aria-atomic="true">
+        <div class="cc-result-top">
+          <span class="cc-kicker">Estimated API cost</span>
+          <span class="cc-result-tag" id="cc-eff-model">Sonnet 5.5</span>
+        </div>
+        <div class="cc-big"><span id="cc-monthly">{fmt(initial.monthly)}</span><small>/ month</small></div>
+        <div class="cc-sub"><span id="cc-perday">{fmt(initial.perDay)} / day</span><span>·</span><span id="cc-perreq">{fmt4(initial.perRequest)} / request</span></div>
+        <div class="cc-breakdown">
+          <div class="cc-bd-row">
+            <div class="cc-bd-head"><span>Uncached input</span><b id="cc-bd-uncached">{fmt(mb.uncached)}</b></div>
+            <div class="cc-bar"><i class="cc-bd-a" id="cc-bar-uncached" style={`width:${pct(bd.uncachedInput, initial.perRequest)}%`}></i></div>
+          </div>
+          <div class="cc-bd-row">
+            <div class="cc-bd-head"><span>Cache reads</span><b id="cc-bd-reads">{fmt(mb.reads)}</b></div>
+            <div class="cc-bar"><i class="cc-bd-b" id="cc-bar-reads" style={`width:${pct(bd.cacheReads, initial.perRequest)}%`}></i></div>
+          </div>
+          <div class="cc-bd-row">
+            <div class="cc-bd-head"><span>Cache writes</span><b id="cc-bd-writes">{fmt(mb.writes)}</b></div>
+            <div class="cc-bar"><i class="cc-bd-c" id="cc-bar-writes" style={`width:${pct(bd.cacheWrites, initial.perRequest)}%`}></i></div>
+          </div>
+          <div class="cc-bd-row">
+            <div class="cc-bd-head"><span>Output</span><b id="cc-bd-output">{fmt(mb.output)}</b></div>
+            <div class="cc-bar"><i class="cc-bd-d" id="cc-bar-output" style={`width:${pct(bd.output, initial.perRequest)}%`}></i></div>
+          </div>
+        </div>
+        <p class="cc-breakdown-note">Monthly breakdown. Per-request cost is shown above.</p>
+      </section>
+
+      <section class="cc-rec" id="cc-rec">
+        <span class="cc-kicker">Cheapest option by price</span>
+        <h3 id="cc-rec-headline">{initialRec.headline}</h3>
+        <p id="cc-rec-detail">{initialRec.detail}</p>
+      </section>
+
+      <section class="cc-compare">
+        <h3>Monthly cost comparison</h3>
+        <div class="cc-compare-list">
+          {compareRows.map((row) => (
+            <div class:list={['cc-compare-row', { 'is-rec': initialRec.id === row.id }]} data-row={row.id}>
+              <span class="cc-compare-label">{row.label}</span>
+              <div class="cc-bar cc-bar-lg"><i style={`width:${Math.max(2, Math.round((row.cost / initialMax) * 100))}%`}></i></div>
+              <b data-val={row.id}>{fmt(row.cost)}</b>
+            </div>
+          ))}
+        </div>
+        <p class="cc-fine">API cost is an estimate of what the same token volume would cost. Plans are fixed monthly prices with 5-hour and weekly usage limits, not a fixed number of tokens.</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="cc-plans" id="plans">
+    <div class="cc-section-head">
+      <div>
+        <h2>Claude Code plans and prices</h2>
+        <p>Claude Code is included in every paid Claude plan — there is no separate Claude Code subscription. Free does not include it.</p>
+      </div>
+      <span class="cc-stamp">Checked Dec 24, 2026 · USD, before tax</span>
+    </div>
+    <div class="cc-plan-grid">
+      {CLAUDE_PLANS.map((p) => (
+        <article class:list={['cc-plan', { 'is-featured': p.id === 'max' }]}>
+          <div class="cc-plan-top">
+            <h3>{p.name}</h3>
+            {p.id === 'max' && <span class="cc-plan-tag">For heavy daily use</span>}
+          </div>
+          <div class="cc-plan-price"><b>${p.monthly}</b><span>/ month</span></div>
+          {p.annualMonthly ? (
+            <p class="cc-plan-annual">${p.annualMonthly}/month with annual billing ($200 billed up front)</p>
+          ) : (
+            <p class="cc-plan-annual">Billed monthly</p>
+          )}
+          <p class="cc-plan-desc">{p.summary}</p>
+        </article>
+      ))}
+    </div>
+    <div class="cc-team">
+      {TEAM_PLANS.map((t) => (
+        <div class="cc-team-item">
+          <b>{t.name}</b>
+          <span>${t.monthly}/seat/mo{t.annualMonthly && t.annualMonthly !== t.monthly ? ` ($${t.annualMonthly} annual)` : ''}</span>
+          <small>{t.note}</small>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="cc-rates">
+    <h2>API rates used in this calculator</h2>
+    <div class="cc-table-wrap">
+      <table class="cc-table">
+        <thead>
+          <tr><th>Model</th><th>Input / MTok</th><th>Output / MTok</th><th>Cache read / MTok</th><th>Cache write (5m) / MTok</th></tr>
+        </thead>
+        <tbody>
+          {CLAUDE_MODELS.map((m) => (
+            <tr>
+              <td data-label="Model"><b>{m.name}</b><small>{m.note}</small></td>
+              <td data-label="Input / MTok">${m.price.input.toFixed(2)}</td>
+              <td data-label="Output / MTok">${m.price.output.toFixed(2)}</td>
+              <td data-label="Cache read / MTok">${m.price.cacheRead.toFixed(2)}</td>
+              <td data-label="Cache write (5m) / MTok">${m.price.cacheWrite5m.toFixed(3).replace(/0$/, '')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="cc-fine">Claude Haiku 5.5 prompts over 100K tokens bill at $0.50 input / $2.50 output / $0.05 cache read / $0.625 cache write per MTok. Rates shown are for the standard API; fast mode, 1-hour cache writes (2× input), batch discounts, data-residency multipliers and cloud-marketplace pricing are not included.</p>
+    <p class="cc-fine">Sources: <a href="https://claude.com/pricing" rel="noopener" target="_blank">Claude plans &amp; pricing</a> and <a href="https://platform.claude.com/docs/en/about-claude/pricing" rel="noopener" target="_blank">Claude Platform pricing</a>, checked December 24, 2026. Prices can change — verify on Anthropic's pages before subscribing.</p>
+  </section>
+</div>
+
+<style>
+  #cc-root { font-size: 15px; }
+  .cc-top { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .cc-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--fg-soft); background: var(--bg-soft); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; }
+  .cc-pill-live { color: #0a6b4c; background: #ecfdf5; border-color: #b7ebd2; }
+  .cc-pill-live i { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18); }
+  .cc-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+  .cc-inputs { background: #fbfcfe; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  .cc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .cc-head h2 { margin: 0 0 4px !important; font-size: 20px !important; }
+  .cc-head p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .cc-reset { flex: none; border: 1px solid var(--line-strong); background: #fff; color: var(--fg-soft); font: inherit; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+  .cc-reset:hover { border-color: var(--accent); color: var(--accent); }
+  .cc-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .cc-field > span { font-size: 13px; font-weight: 700; color: var(--fg-soft); }
+  .cc-field small { color: var(--muted); font-size: 12px; line-height: 1.45; }
+  .cc-field-wide { margin-bottom: 14px; }
+  .cc-field-wide select { width: 100%; font-weight: 700; }
+  .cc-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .cc-unit { display: flex; align-items: stretch; border: 1px solid var(--line-strong); border-radius: 10px; background: #fff; overflow: hidden; }
+  .cc-unit:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+  .cc-unit input { border: 0 !important; box-shadow: none !important; background: transparent !important; flex: 1; min-width: 0; width: 100%; padding: 9px 10px; font-weight: 700; }
+  .cc-unit i { display: flex; align-items: center; padding: 0 10px; font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--muted); background: var(--bg-soft); border-left: 1px solid var(--line); white-space: nowrap; }
+  .cc-input-note { margin: 16px 0 0; padding-top: 14px; border-top: 1px dashed var(--line); color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+  .cc-input-note code { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 12px; color: var(--fg-soft); }
+  .cc-output { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .cc-result { background: linear-gradient(150deg, #1f3d8f 0%, #2f6bff 58%, #4b8dff 100%); color: #fff; border-radius: 18px; padding: 20px; box-shadow: 0 18px 42px rgba(47, 107, 255, 0.28); }
+  .cc-result-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .cc-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
+  .cc-result .cc-kicker { color: #dbe7ff; opacity: 1; }
+  .cc-result-tag { font-size: 11.5px; font-weight: 700; color: #fff; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+  .cc-big { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; line-height: 1.05; }
+  .cc-big span { font-size: clamp(38px, 5vw, 52px); font-weight: 800; letter-spacing: -1.5px; }
+  .cc-big small { font-size: 14px; font-weight: 600; color: #dbe7ff; }
+  .cc-sub { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; color: #e8f0ff; font-size: 12.5px; font-weight: 600; }
+  .cc-breakdown { margin-top: 18px; display: grid; gap: 10px; }
+  .cc-bd-head { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: #e8f0ff; margin-bottom: 4px; }
+  .cc-bd-head b { color: #fff; font-variant-numeric: tabular-nums; }
+  .cc-bar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+  .cc-bar i { display: block; height: 100%; border-radius: 999px; transition: width 0.18s ease; }
+  .cc-bd-a { background: #9fc2ff; }
+  .cc-bd-b { background: #6ee7d4; }
+  .cc-bd-c { background: #ffd166; }
+  .cc-bd-d { background: #f4a6ff; }
+  .cc-breakdown-note { margin: 12px 0 0; color: #cfe0ff; font-size: 11.5px; }
+  .cc-rec { background: #ecfdf5; border: 1px solid #b7ebd2; border-radius: 16px; padding: 16px 18px; }
+  .cc-rec .cc-kicker { color: #0a6b4c; opacity: 1; }
+  .cc-rec h3 { margin: 6px 0 5px !important; font-size: 17px !important; line-height: 1.35; color: #064e3b; }
+  .cc-rec p { margin: 0; color: #276749; font-size: 13px; line-height: 1.5; }
+  .cc-compare { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+  .cc-compare h3 { margin: 0 0 12px; font-size: 15px; }
+  .cc-compare-list { display: grid; gap: 9px; }
+  .cc-compare-row { display: grid; grid-template-columns: 172px minmax(0, 1fr) 60px; align-items: center; gap: 10px; font-size: 12.5px; color: var(--fg-soft); }
+  .cc-compare-row b { text-align: right; font-variant-numeric: tabular-nums; color: var(--fg); }
+  .cc-compare-row.is-rec { font-weight: 800; color: #0a6b4c; }
+  .cc-compare-row.is-rec b { color: #0a6b4c; }
+  .cc-compare-row .cc-bar { background: #edf1f7; }
+  .cc-compare-row .cc-bar i { background: #b9c9e8; }
+  .cc-compare-row.is-rec .cc-bar i { background: #10b981; }
+  .cc-fine { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+  .cc-plans, .cc-rates { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .cc-section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+  .cc-section-head h2, .cc-rates h2 { margin: 0 0 5px !important; font-size: 20px !important; }
+  .cc-section-head p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .cc-stamp { flex: none; font-size: 11.5px; font-weight: 700; color: var(--muted); background: var(--bg-soft); border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; white-space: nowrap; }
+  .cc-plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .cc-plan { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .cc-plan.is-featured { border-color: #b7d0ff; box-shadow: 0 8px 22px rgba(47, 107, 255, 0.09); }
+  .cc-plan-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .cc-plan h3 { margin: 0; font-size: 17px; }
+  .cc-plan-tag { font-size: 10px; font-weight: 800; color: var(--accent-dark); background: var(--accent-soft); border-radius: 999px; padding: 3px 7px; }
+  .cc-plan-price { display: flex; align-items: baseline; gap: 4px; margin: 10px 0 2px; }
+  .cc-plan-price b { font-size: 30px; letter-spacing: -0.8px; }
+  .cc-plan-price span { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+  .cc-plan-annual { margin: 0 0 9px; color: var(--accent-dark); font-size: 11.5px; font-weight: 700; min-height: 32px; }
+  .cc-plan-desc { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+  .cc-team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  .cc-team-item { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .cc-team-item b { font-size: 12.5px; }
+  .cc-team-item span { color: var(--accent-dark); font-size: 12px; font-weight: 700; }
+  .cc-team-item small { color: var(--muted); font-size: 11px; line-height: 1.4; }
+  .cc-table-wrap { overflow-x: auto; margin-top: 12px; }
+  .cc-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 560px; }
+  .cc-table th { text-align: right; color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--line); padding: 0 8px 8px; }
+  .cc-table th:first-child, .cc-table td:first-child { text-align: left; }
+  .cc-table td { padding: 10px 8px; border-bottom: 1px solid #eef1f6; text-align: right; font-variant-numeric: tabular-nums; }
+  .cc-table td:first-child { min-width: 190px; }
+  .cc-table td b { display: block; font-size: 12.5px; }
+  .cc-table td small { display: block; color: var(--muted); font-size: 11px; line-height: 1.35; margin-top: 2px; text-align: left; }
+  .cc-rates .cc-fine a { font-weight: 700; }
+  @media (max-width: 860px) {
+    .cc-grid { grid-template-columns: 1fr; }
+    .cc-plan-grid { grid-template-columns: 1fr; }
+    .cc-team { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .cc-inputs { padding: 16px; }
+    .cc-fields { grid-template-columns: 1fr; }
+    .cc-compare-row { grid-template-columns: 108px minmax(0, 1fr) 52px; font-size: 11.5px; }
+    .cc-section-head { flex-direction: column; gap: 8px; }
+    .cc-stamp { white-space: normal; }
+    .cc-table-wrap { overflow-x: visible; }
+    .cc-table { min-width: 0; }
+    .cc-table thead { display: none; }
+    .cc-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid #eef1f6; }
+    .cc-table td { border: 0; padding: 0; text-align: left; font-weight: 700; }
+    .cc-table td::before { content: attr(data-label); display: block; margin-bottom: 1px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+    .cc-table td:first-child { grid-column: 1 / -1; min-width: 0; }
+    .cc-table td:first-child::before { display: none; }
+    .cc-table td small { text-align: left; }
+  }
+</style>
+
+<script>
+  import { CLAUDE_MODELS, CLAUDE_PLANS, calculateClaudeCost, recommendPlan } from '../../lib/claudecode';
+
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement | HTMLSelectElement | HTMLElement;
+  const modelEl = $('cc-model') as HTMLSelectElement;
+  const reqEl = $('cc-req') as HTMLInputElement;
+  const daysEl = $('cc-days') as HTMLInputElement;
+  const inEl = $('cc-in') as HTMLInputElement;
+  const outEl = $('cc-out') as HTMLInputElement;
+  const hitEl = $('cc-hit') as HTMLInputElement;
+  const writeEl = $('cc-write') as HTMLInputElement;
+  const noteEl = $('cc-model-note')!;
+  const fmt = (n: number) => '$' + n.toFixed(2);
+  const fmt4 = (n: number) => '$' + n.toFixed(4);
+  const pct = (part: number, whole: number) => (whole > 0 ? Math.max(1, Math.round((part / whole) * 100)) : 0);
+
+  const defaults: Record<string, string> = {
+    'cc-model': 'sonnet-5-5', 'cc-req': '40', 'cc-days': '22', 'cc-in': '30000', 'cc-out': '1500', 'cc-hit': '70', 'cc-write': '10',
+  };
+
+  function setText(id: string, text: string) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  function update() {
+    const selected = CLAUDE_MODELS.find((m) => m.id === modelEl.value) ?? CLAUDE_MODELS[0];
+    noteEl.textContent = selected.note;
+    const r = calculateClaudeCost({
+      modelId: selected.id,
+      requestsPerDay: Number(reqEl.value),
+      inputTokens: Number(inEl.value),
+      outputTokens: Number(outEl.value),
+      cacheHitPct: Number(hitEl.value),
+      cacheWritePct: Number(writeEl.value),
+      daysPerMonth: Number(daysEl.value),
+    });
+    const rec = recommendPlan(r.monthly);
+
+    setText('cc-monthly', fmt(r.monthly));
+    setText('cc-perday', fmt(r.perDay) + ' / day');
+    setText('cc-perreq', fmt4(r.perRequest) + ' / request');
+    setText('cc-eff-model', selected.name.replace('Claude ', ''));
+
+    const b = r.breakdown;
+    const mult = r.totalRequests;
+    setText('cc-bd-uncached', fmt(b.uncachedInput * mult));
+    setText('cc-bd-reads', fmt(b.cacheReads * mult));
+    setText('cc-bd-writes', fmt(b.cacheWrites * mult));
+    setText('cc-bd-output', fmt(b.output * mult));
+    (document.getElementById('cc-bar-uncached') as HTMLElement).style.width = pct(b.uncachedInput, r.perRequest) + '%';
+    (document.getElementById('cc-bar-reads') as HTMLElement).style.width = pct(b.cacheReads, r.perRequest) + '%';
+    (document.getElementById('cc-bar-writes') as HTMLElement).style.width = pct(b.cacheWrites, r.perRequest) + '%';
+    (document.getElementById('cc-bar-output') as HTMLElement).style.width = pct(b.output, r.perRequest) + '%';
+
+    setText('cc-rec-headline', rec.headline);
+    setText('cc-rec-detail', rec.detail);
+
+    const rows: Record<string, number> = { api: r.monthly, pro: 20, max: 100, ultra: 200 };
+    const maxVal = Math.max(r.monthly, 200, 1);
+    for (const key of Object.keys(rows)) {
+      const row = document.querySelector(`.cc-compare-row[data-row="${key}"]`) as HTMLElement | null;
+      if (!row) continue;
+      row.classList.toggle('is-rec', rec.id === key);
+      const val = row.querySelector(`[data-val="${key}"]`);
+      if (val) val.textContent = fmt(rows[key]);
+      const bar = row.querySelector('.cc-bar i') as HTMLElement | null;
+      if (bar) bar.style.width = Math.max(2, Math.round((rows[key] / maxVal) * 100)) + '%';
+    }
+  }
+
+  for (const el of [modelEl, reqEl, daysEl, inEl, outEl, hitEl, writeEl]) {
+    el.addEventListener('input', update);
+    el.addEventListener('change', update);
+  }
+  $('cc-reset').addEventListener('click', () => {
+    for (const [id, value] of Object.entries(defaults)) {
+      const el = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
+      if (el) el.value = value;
+    }
+    update();
+  });
+  update();
+</script>
