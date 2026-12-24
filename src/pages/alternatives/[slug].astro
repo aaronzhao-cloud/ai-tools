@@ -1,0 +1,151 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { alternatives } from '../../data/alternatives';
+import { site } from '../../config/site';
+
+export function getStaticPaths() {
+  return alternatives.map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+const { a } = Astro.props;
+const canonical = `${site.domain}/alternatives/${a.slug}/`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Article',
+      headline: a.h1,
+      description: a.description,
+      datePublished: a.updated,
+      dateModified: a.updated,
+      mainEntityOfPage: canonical,
+      author: { '@type': 'Organization', name: site.name, url: site.domain },
+      publisher: { '@type': 'Organization', name: site.name, url: site.domain },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.domain}/` },
+        { '@type': 'ListItem', position: 2, name: 'Alternatives', item: `${site.domain}/alternatives/` },
+        { '@type': 'ListItem', position: 3, name: a.target + ' alternative', item: canonical },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: a.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+  ],
+};
+---
+<BaseLayout title={a.title} description={a.description} canonical={canonical} jsonLd={jsonLd}>
+  <article class="alt">
+    <nav class="alt-crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span>/</span><a href="/alternatives/">Alternatives</a><span>/</span><span>{a.target} alternative</span>
+    </nav>
+
+    <h1>{a.h1}</h1>
+    <p class="alt-lead">{a.lead}</p>
+    <p class="alt-meta">Updated {a.updated} · by {site.name}</p>
+
+    <div class="alt-verdict">
+      <b>Verdict</b>
+      <p>{a.verdict}</p>
+    </div>
+
+    <h2>{a.target} vs browser-based tools at a glance</h2>
+    <div class="alt-table-wrap">
+      <table class="alt-table">
+        <thead>
+          <tr>{a.table.columns.map((c) => <th>{c}</th>)}</tr>
+        </thead>
+        <tbody>
+          {a.table.rows.map((r) => (
+            <tr><th scope="row">{r[0]}</th><td>{r[1]}</td><td>{r[2]}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    {a.sections.map((s) => (
+      <>
+        {s.h && <h2>{s.h}</h2>}
+        {s.p && s.p.map((t) => <p>{t}</p>)}
+        {s.list && (
+          <ul>
+            {s.list.map((t) => <li>{t}</li>)}
+          </ul>
+        )}
+        {s.steps && (
+          <ol>
+            {s.steps.map((t) => <li>{t}</li>)}
+          </ol>
+        )}
+      </>
+    ))}
+
+    <h2>Try the free browser tools</h2>
+    <div class="alt-tools">
+      {a.tools.map((t) => (
+        <a class="alt-tool" href={t.href}>
+          <b>{t.name} →</b>
+          <span>{t.note}</span>
+        </a>
+      ))}
+    </div>
+
+    <h2>Questions</h2>
+    <div class="alt-faq">
+      {a.faq.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+
+    <h2>More alternatives</h2>
+    <div class="alt-tools">
+      {alternatives.filter((x) => x.slug !== a.slug).map((x) => (
+        <a class="alt-tool" href={`/alternatives/${x.slug}/`}>
+          <b>{x.target} alternative →</b>
+          <span>{x.description}</span>
+        </a>
+      ))}
+      <a class="alt-tool" href="/alternatives/">
+        <b>All alternatives →</b>
+        <span>Free browser tools that replace upload-based services</span>
+      </a>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .alt { max-width: 820px; margin: 0 auto; padding: 36px 0 30px; }
+  .alt-crumbs { display: flex; gap: 8px; font-size: 13px; color: var(--muted, #6b7280); margin-bottom: 14px; flex-wrap: wrap; }
+  .alt-crumbs a { color: inherit; }
+  .alt h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 14px; }
+  .alt h2 { font-size: 22px; margin: 34px 0 10px; letter-spacing: -0.01em; }
+  .alt p, .alt li { color: var(--fg-soft, #374151); line-height: 1.65; font-size: 16px; }
+  .alt-lead { font-size: 18px !important; color: var(--fg, #111827) !important; }
+  .alt-meta { font-size: 13px !important; color: var(--muted, #6b7280) !important; margin-top: -4px; }
+  .alt-verdict { background: #f0f6ff; border: 1px solid #cfe0ff; border-radius: 14px; padding: 14px 18px; margin: 20px 0 6px; }
+  .alt-verdict b { display: block; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #2f6bff; margin-bottom: 4px; }
+  .alt-verdict p { margin: 0; }
+  .alt-table-wrap { overflow-x: auto; margin: 12px 0 6px; }
+  .alt-table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 560px; }
+  .alt-table th, .alt-table td { border: 1px solid #e5e7eb; padding: 9px 11px; text-align: left; vertical-align: top; }
+  .alt-table thead th { background: #f9fafb; font-weight: 600; }
+  .alt-table tbody th { font-weight: 500; width: 30%; }
+  .alt-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; }
+  .alt-tool { display: block; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 14px; text-decoration: none; color: inherit; background: #fff; }
+  .alt-tool:hover { border-color: #2f6bff; }
+  .alt-tool b { display: block; font-size: 15px; margin-bottom: 3px; }
+  .alt-tool span { font-size: 13px; color: var(--muted, #6b7280); line-height: 1.45; display: block; }
+  .alt-faq details { border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; background: #fff; }
+  .alt-faq summary { cursor: pointer; font-weight: 600; font-size: 15.5px; }
+  .alt-faq details p { margin: 8px 0 0; font-size: 14.5px; }
+  @media (max-width: 640px) { .alt { padding: 22px 0 20px; } .alt h2 { font-size: 20px; } }
+</style>
