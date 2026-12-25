@@ -16,6 +16,7 @@ import AnthropicMaxCost from './tools/AnthropicMaxCost.astro';
 import AppleVirtPicker from './tools/AppleVirtPicker.astro';
 import MoonshotKimiCost from './tools/MoonshotKimiCost.astro';
 import Opus56Cost from './tools/Opus56Cost.astro';
+import GvisorSandboxPicker from './tools/GvisorSandboxPicker.astro';
 
 interface Props {
   tool: Tool;
@@ -36,6 +37,7 @@ const registry: Record<string, any> = {
   'apple-virtualization': AppleVirtPicker,
   'moonshot-kimi': MoonshotKimiCost,
   'opus-5-6': Opus56Cost,
+  'gvisor': GvisorSandboxPicker,
   'bazi-ziwei': BaziZiwei,
   'trivia-quiz': TriviaQuiz,
 };

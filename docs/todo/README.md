@@ -19,6 +19,7 @@ Full spec: `/Users/dragon/Documents/AIWeb/shared/任务内页90分规范-2026122
 3. [Apple Virtualization comparison & picker](./apple-virtualization.md) — built at `/apple-virtualization`, guide `/apple-virtualization/guide/` — self-score **91**
 4. [Moonshot Kimi pricing & usage calculator](./moonshot-kimi.md) — built at `/moonshot-kimi`, guide `/moonshot-kimi/guide/` — self-score **93**
 5. [Claude Opus 5.6 pricing calculator](./opus-5-6.md) — built at `/opus-5-6`, guide `/opus-5-6/guide/` — self-score **92**
+6. [AI Agent Sandbox Picker](./gvisor.md) — built at `/gvisor`, guide `/gvisor/guide/` — self-score **94**
 
 Each task = one standalone task page + one guide page. Do not put FAQ / How it works text blocks on the main page.
 
@@ -28,3 +29,4 @@ Each task = one standalone task page + one guide page. Do not put FAQ / How it w
 - **Done — GSC Request indexing / quota:** GSC session is logged in again; all 20 domains' sitemap statuses checked and stale counts resubmitted (haircutstyle 280, virtualoutfit 1062, fridgerecipes 558, glassestryon 206, drawingtutorial 37, clonevoice 13, coloringpal 39, codetiny 138, elwyn 564). Request indexing for the 8 aivista URLs / clonevoice audio-translator URLs could not be queued today because GSC says daily quota exceeded ("超出了配额") — they are in the sitemaps now and will be picked up automatically; retry Request indexing tomorrow if still unindexed.
 
 - **2026-12-25:** `/opus-5-6/` + `/opus-5-6/guide/` built and deployed (Pages `eb56681b`), IndexNow 200, Worker llms/sitemap updated.
+- **2026-12-25:** `/gvisor/` + `/gvisor/guide/` upgraded from the 75-point Worker static page to the Astro interactive sandbox picker (self-score 94); Worker gvisor site disabled; sitemap/llms updated; IndexNow submitted.

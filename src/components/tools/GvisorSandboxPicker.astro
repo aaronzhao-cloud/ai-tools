@@ -1,0 +1,612 @@
+---
+import {
+  CHOICES,
+  DEFAULT_INPUT,
+  SANDBOX_PRESETS,
+  COMPARE_ROWS,
+  SANDBOX_OPTIONS,
+  SANDBOX_SOURCES,
+  pickSandbox,
+  type SandboxInput,
+} from '../../lib/sandbox';
+
+interface Props {
+  locale?: string;
+}
+const initial = pickSandbox(DEFAULT_INPUT);
+const initialPreset = 'llm-vm';
+const options = SANDBOX_OPTIONS;
+---
+
+<div class="sb" id="sb-root">
+  <div class="sb-strip" aria-live="polite">
+    <span class="sb-strip-k">Top pick</span>
+    <b id="sb-strip-name">{initial.top.option.name}</b>
+    <span class="sb-strip-score" id="sb-strip-score">{initial.top.score}/100</span>
+    <span class="sb-strip-run" id="sb-strip-run">Runner-up: {initial.runnerUp.option.name} · {initial.runnerUp.score}</span>
+    <span class="sb-strip-note">updates as you answer</span>
+  </div>
+
+  <div class="sb-topbar">
+    <div class="sb-pills">
+      <span class="sb-pill sb-pill-live"><i></i>Live picker</span>
+      <span class="sb-pill">Official docs checked Dec 25, 2026</span>
+      <span class="sb-pill">Runs in your browser</span>
+    </div>
+    <button type="button" class="sb-reset" id="sb-reset">Reset</button>
+  </div>
+
+  <div class="sb-presets" role="group" aria-label="Quick scenarios">
+    <span class="sb-presets-label">Quick start</span>
+    {SANDBOX_PRESETS.map((p) => (
+      <button type="button" class:list={['sb-preset', { 'is-active': p.id === initialPreset }]} data-preset={p.id}>
+        {p.label} <small>{p.hint}</small>
+      </button>
+    ))}
+  </div>
+
+  <div class="sb-grid">
+    <section class="sb-card sb-inputs" aria-labelledby="sb-q-title">
+      <div class="sb-head">
+        <h2 id="sb-q-title">Describe your agent sandbox</h2>
+        <p>Pick one answer per question. The ranking changes instantly.</p>
+      </div>
+
+      <div class="sb-q">
+        <div class="sb-q-head"><span class="sb-q-num">1</span><h3>Where will it run?</h3></div>
+        <div class="sb-opts sb-opts-3" role="group" aria-label="Where will it run">
+          {CHOICES.host.map((c) => (
+            <button type="button" class="sb-opt" data-field="host" data-value={c.value} aria-pressed={c.value === DEFAULT_INPUT.host}>
+              <b>{c.label}</b><small>{c.hint}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="sb-q">
+        <div class="sb-q-head"><span class="sb-q-num">2</span><h3>Whose code runs inside?</h3></div>
+        <div class="sb-opts sb-opts-3" role="group" aria-label="Whose code runs inside">
+          {CHOICES.trust.map((c) => (
+            <button type="button" class="sb-opt" data-field="trust" data-value={c.value} aria-pressed={c.value === DEFAULT_INPUT.trust}>
+              <b>{c.label}</b><small>{c.hint}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="sb-q">
+        <div class="sb-q-head"><span class="sb-q-num">3</span><h3>What must the agent run?</h3></div>
+        <div class="sb-opts sb-opts-2" role="group" aria-label="What must the agent run">
+          {CHOICES.runtime.map((c) => (
+            <button type="button" class="sb-opt" data-field="runtime" data-value={c.value} aria-pressed={c.value === DEFAULT_INPUT.runtime}>
+              <b>{c.label}</b><small>{c.hint}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="sb-q">
+        <div class="sb-q-head"><span class="sb-q-num">4</span><h3>What matters most?</h3></div>
+        <div class="sb-opts sb-opts-2" role="group" aria-label="What matters most">
+          {CHOICES.priority.map((c) => (
+            <button type="button" class="sb-opt" data-field="priority" data-value={c.value} aria-pressed={c.value === DEFAULT_INPUT.priority}>
+              <b>{c.label}</b><small>{c.hint}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="sb-card sb-result" aria-labelledby="sb-r-title" aria-live="polite">
+      <div class="sb-result-top">
+        <div>
+          <span class="sb-eyebrow">Best fit for your answers</span>
+          <h2 id="sb-r-title">{initial.top.option.name}</h2>
+          <p class="sb-tagline" id="sb-tagline">{initial.top.option.tagline}</p>
+        </div>
+        <div class="sb-score" aria-label="Fit score">
+          <b id="sb-score-num">{initial.top.score}</b><span>/100</span>
+        </div>
+      </div>
+      <div class="sb-badge-row">
+        <span class="sb-badge" id="sb-badge">{initial.top.option.badge}</span>
+        <span class="sb-license" id="sb-license">{initial.top.option.license}</span>
+      </div>
+
+      <div class="sb-block">
+        <h3>Why this pick</h3>
+        <ul class="sb-why" id="sb-why">
+          {initial.reasons.map((r) => <li>{r}</li>)}
+        </ul>
+      </div>
+
+      <div class="sb-runner">
+        <span>Runner-up</span>
+        <b id="sb-runner-name">{initial.runnerUp.option.name}</b>
+        <em id="sb-runner-score">{initial.runnerUp.score}/100</em>
+        <p id="sb-runner-note">Use it if the trade-off below matters more to you.</p>
+      </div>
+
+      <div class="sb-block">
+        <h3>Setup path</h3>
+        <ol class="sb-setup" id="sb-setup">
+          {initial.top.option.setup.map((s) => <li>{s}</li>)}
+        </ol>
+      </div>
+
+      <p class="sb-caution" id="sb-caution"><b>Watch out:</b> <span id="sb-caution-text">{initial.top.option.caution}</span></p>
+
+      <div class="sb-actions">
+        <button type="button" class="sb-btn sb-btn-primary" id="sb-copy">Copy my pick</button>
+        <button type="button" class="sb-btn" id="sb-share">Copy link to these answers</button>
+      </div>
+      <p class="sb-copy-state" id="sb-copy-state" role="status"></p>
+      <p class="sb-srcline" id="sb-srcline">Sources: <a id="sb-src-link" href={initial.top.option.url} target="_blank" rel="noopener">{initial.top.option.urlLabel}</a> + 9 more official docs, checked Dec 25, 2026.</p>
+    </section>
+  </div>
+
+  <section class="sb-rank-card" aria-labelledby="sb-rank-title">
+    <div class="sb-rank-head">
+      <h2 id="sb-rank-title">All five options, scored for your answers</h2>
+      <span>How close each engine is to your answers</span>
+    </div>
+    <div class="sb-rank" id="sb-rank">
+      {initial.ranking.map((r, i) => (
+        <div class:list={['sb-rank-row', { 'is-top': i === 0 }]} data-id={r.id}>
+          <span class="sb-rank-pos">{i + 1}</span>
+          <div class="sb-rank-name"><b>{r.option.name}</b><small>{r.option.badge}</small></div>
+          <div class="sb-rank-bar"><i style={`width:${r.score}%`}></i></div>
+          <span class="sb-rank-score">{r.score}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="sb-matrix" aria-labelledby="sb-matrix-title">
+    <div class="sb-matrix-head">
+      <h2 id="sb-matrix-title">gVisor vs Firecracker vs Kata vs Docker: quick matrix</h2>
+      <span class="sb-scroll-hint">Swipe sideways on mobile →</span>
+    </div>
+    <div class="sb-table-wrap" tabindex="0" aria-label="Sandbox comparison table, scroll horizontally">
+      <table class="sb-table">
+        <thead>
+          <tr>
+            <th scope="col">What matters</th>
+            {options.map((o) => (
+              <th scope="col" class:list={{ 'is-gvisor': o.id === 'gvisor' }}>{o.short}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {COMPARE_ROWS.map((row) => (
+            <tr>
+              <th scope="row">{row.label}</th>
+              {options.map((o) => (
+                <td class:list={{ 'is-gvisor': o.id === 'gvisor' }}>{row.values[o.id]}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="sb-sources">
+    <b>Official sources (checked Dec 25, 2026)</b>
+    <ul>
+      {SANDBOX_SOURCES.slice(0, 4).map((s) => (
+        <li><a href={s.url} target="_blank" rel="noopener">{s.label}</a></li>
+      ))}
+    </ul>
+    <p>Vendor comparison and third-party notes are listed in the <a href="/gvisor/guide/">sandbox guide</a>.</p>
+  </div>
+</div>
+
+<script>
+  import {
+    CHOICES,
+    SANDBOX_PRESETS,
+    pickSandbox,
+    type SandboxInput,
+    type SandboxId,
+    type SandboxResult,
+  } from '../../lib/sandbox';
+
+  const root = document.getElementById('sb-root');
+  if (root) {
+    const DEFAULT: SandboxInput = { host: 'vm', trust: 'llm', runtime: 'simple', priority: 'isolation' };
+    const FIELDS = ['host', 'trust', 'runtime', 'priority'] as const;
+    type Field = (typeof FIELDS)[number];
+
+    const allowed: Record<Field, string[]> = {
+      host: CHOICES.host.map((c) => c.value),
+      trust: CHOICES.trust.map((c) => c.value),
+      runtime: CHOICES.runtime.map((c) => c.value),
+      priority: CHOICES.priority.map((c) => c.value),
+    };
+
+    let state: SandboxInput = { ...DEFAULT };
+    const params = new URLSearchParams(location.search);
+    for (const f of FIELDS) {
+      const v = params.get(f);
+      if (v && allowed[f].includes(v)) (state as unknown as Record<Field, string>)[f] = v;
+    }
+    if (params.get('preset')) {
+      const p = SANDBOX_PRESETS.find((x) => x.id === params.get('preset'));
+      if (p) state = { ...p.input };
+    }
+
+    const $ = (id: string) => document.getElementById(id)!;
+    const stateKey = (s: SandboxInput) => FIELDS.map((f) => s[f]).join('|');
+
+    function currentPresetId() {
+      const k = stateKey(state);
+      return SANDBOX_PRESETS.find((p) => stateKey(p.input) === k)?.id ?? '';
+    }
+
+    function syncButtons() {
+      root!.querySelectorAll<HTMLButtonElement>('.sb-opt').forEach((btn) => {
+        const field = btn.dataset.field as Field;
+        btn.setAttribute('aria-pressed', btn.dataset.value === state[field] ? 'true' : 'false');
+      });
+      const pid = currentPresetId();
+      root!.querySelectorAll<HTMLButtonElement>('.sb-preset').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.preset === pid);
+      });
+    }
+
+    function syncUrl() {
+      const q = new URLSearchParams();
+      for (const f of FIELDS) q.set(f, state[f]);
+      const pid = currentPresetId();
+      if (pid) q.set('preset', pid);
+      history.replaceState(null, '', `${location.pathname}?${q.toString()}${location.hash}`);
+    }
+
+    function render(res: SandboxResult) {
+      $('sb-strip-name').textContent = res.top.option.name;
+      $('sb-strip-score').textContent = `${res.top.score}/100`;
+      $('sb-strip-run').textContent = `Runner-up: ${res.runnerUp.option.name} · ${res.runnerUp.score}`;
+
+      $('sb-r-title').textContent = res.top.option.name;
+      $('sb-tagline').textContent = res.top.option.tagline;
+      $('sb-score-num').textContent = String(res.top.score);
+      $('sb-badge').textContent = res.top.option.badge;
+      $('sb-license').textContent = res.top.option.license;
+      const whyLis = $('sb-why').querySelectorAll('li');
+      res.reasons.forEach((r, i) => { if (whyLis[i]) whyLis[i].textContent = r; });
+      $('sb-runner-name').textContent = res.runnerUp.option.name;
+      $('sb-runner-score').textContent = `${res.runnerUp.score}/100`;
+      $('sb-runner-note').textContent = runnerNote(res);
+      const setupLis = $('sb-setup').querySelectorAll('li');
+      res.top.option.setup.forEach((s, i) => { if (setupLis[i]) setupLis[i].textContent = s; });
+      $('sb-caution-text').textContent = res.top.option.caution;
+      const srcLink = $('sb-src-link') as HTMLAnchorElement;
+      srcLink.href = res.top.option.url;
+      srcLink.textContent = res.top.option.urlLabel;
+      srcLink.target = '_blank';
+      srcLink.rel = 'noopener';
+
+      const rows = new Map<string, HTMLElement>();
+      const rankEl = $('sb-rank');
+      rankEl.querySelectorAll<HTMLElement>('.sb-rank-row').forEach((el) => rows.set(el.dataset.id ?? '', el));
+      res.ranking.forEach((r, i) => {
+        const row = rows.get(r.id);
+        if (!row) return;
+        rankEl.appendChild(row);
+        row.classList.toggle('is-top', i === 0);
+        const pos = row.querySelector('.sb-rank-pos');
+        const score = row.querySelector('.sb-rank-score');
+        const bar = row.querySelector<HTMLElement>('.sb-rank-bar i');
+        if (pos) pos.textContent = String(i + 1);
+        if (score) score.textContent = String(r.score);
+        if (bar) bar.style.width = `${r.score}%`;
+      });
+    }
+
+    function runnerNote(res: SandboxResult): string {
+      const top = res.top.id as SandboxId;
+      const run = res.runnerUp.id as SandboxId;
+      const diff = res.top.score - res.runnerUp.score;
+      const close = diff <= 6 ? 'Almost tied — ' : 'Fallback — ';
+      const map: Record<string, Partial<Record<string, string>>> = {
+        gvisor: {
+          managed: 'pick it if you would rather pay an API than run hosts yourself.',
+          firecracker: 'pick it if you can move to a bare-metal or KVM host.',
+          kata: 'pick it if you are on Kubernetes and want VM isolation per pod.',
+          docker: 'pick it only for trusted code.',
+        },
+        firecracker: {
+          kata: 'pick it if you want OCI/Kubernetes integration and full device support.',
+          gvisor: 'pick it if the host has no KVM or you need GPU/TPU access.',
+          managed: 'pick it if you do not want to run hosts.',
+        },
+        kata: {
+          gvisor: 'pick it if the host lacks KVM or you need faster cold starts.',
+          managed: 'pick it if you do not want to operate nodes.',
+          firecracker: 'pick it if maximum speed and density matter more than Kubernetes tooling.',
+        },
+        docker: {
+          gvisor: 'pick it if the code is untrusted — Docker is only a container boundary.',
+          managed: 'pick it if you want isolation without running containers yourself.',
+        },
+        managed: {
+          gvisor: 'pick it if you need self-hosted control and no per-use billing.',
+          firecracker: 'pick it if you have KVM hosts and want to own the stack.',
+          docker: 'pick it only for trusted code.',
+        },
+      };
+      return close + (map[top]?.[run] ?? 'check the trade-off in the matrix below.');
+    }
+
+    function apply(persist: boolean) {
+      const res = pickSandbox(state);
+      syncButtons();
+      render(res);
+      if (persist) syncUrl();
+    }
+
+    root.querySelectorAll<HTMLButtonElement>('.sb-opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const field = btn.dataset.field as Field;
+        (state as unknown as Record<Field, string>)[field] = btn.dataset.value!;
+        apply(true);
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('.sb-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = SANDBOX_PRESETS.find((x) => x.id === btn.dataset.preset);
+        if (!p) return;
+        state = { ...p.input };
+        apply(true);
+      });
+    });
+
+    $('sb-reset').addEventListener('click', () => {
+      state = { ...DEFAULT };
+      apply(true);
+    });
+
+    async function copyText(text: string): Promise<boolean> {
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch { /* fall through */ }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'absolute';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch { return false; }
+    }
+
+    let timer: number | undefined;
+    function flash(msg: string) {
+      const el = $('sb-copy-state');
+      el.textContent = msg;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => { el.textContent = ''; }, 2400);
+    }
+
+    const labelOf = (field: Field, value: string) =>
+      CHOICES[field].find((c) => c.value === value)?.label ?? value;
+
+    $('sb-copy').addEventListener('click', async () => {
+      const res = pickSandbox(state);
+      const summary = [
+        `AI agent sandbox pick: ${res.top.option.name} (${res.top.score}/100)`,
+        `Setup: ${labelOf('host', state.host)} · ${labelOf('trust', state.trust)} · ${labelOf('runtime', state.runtime)} · priority: ${labelOf('priority', state.priority)}`,
+        `Why: ${res.reasons[0]}`,
+        `Runner-up: ${res.runnerUp.option.name} (${res.runnerUp.score}/100) — ${runnerNote(res)}`,
+        'Official docs checked Dec 25, 2026',
+        `https://aivista.app/gvisor/?${new URLSearchParams({ ...state }).toString()}`,
+      ].join('\n');
+      const ok = await copyText(summary);
+      flash(ok ? 'Pick copied to clipboard' : 'Copy unavailable — select the text instead');
+    });
+
+    $('sb-share').addEventListener('click', async () => {
+      const ok = await copyText(location.href);
+      flash(ok ? 'Link to these answers copied' : 'Copy unavailable — copy the address bar URL');
+    });
+
+    apply(false);
+  }
+</script>
+
+<style>
+  #sb-root {
+    --sb-ink: #0b1f2a;
+    --sb-ink-2: #12333c;
+    --sb-accent: #0f9d76;
+    --sb-accent-dark: #0a6f55;
+    --sb-accent-soft: #e9f8f3;
+    --sb-lime: #8ff0cf;
+    --sb-line: #dbe7e4;
+    --sb-line-strong: #c3d7d2;
+    --sb-card: #ffffff;
+    --sb-soft: #f5faf8;
+    --sb-muted: #5c6f75;
+    font-size: 15px;
+    color: var(--sb-ink);
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  #sb-root h2 { margin: 0 0 4px; font-size: 20px; line-height: 1.25; color: var(--sb-ink); }
+  #sb-root h3 { margin: 0 0 6px; font-size: 13.5px; line-height: 1.3; color: var(--sb-ink); }
+  #sb-root p { margin: 0; }
+
+  .sb-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    background: linear-gradient(120deg, var(--sb-ink), var(--sb-ink-2));
+    color: #fff;
+    border-radius: 16px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 26px rgba(11, 31, 42, 0.22);
+  }
+  .sb-strip-k { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sb-lime); }
+  .sb-strip b { font-size: 16px; }
+  .sb-strip-score { font-size: 12px; font-weight: 800; background: var(--sb-lime); color: #06382c; border-radius: 999px; padding: 2px 9px; }
+  .sb-strip-run { font-size: 12.5px; color: #cfe9e2; }
+  .sb-strip-note { font-size: 11.5px; color: #8fb4ad; margin-left: auto; }
+
+  .sb-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .sb-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sb-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--sb-muted); background: var(--sb-soft); border: 1px solid var(--sb-line); border-radius: 999px; padding: 5px 11px; }
+  .sb-pill-live { color: var(--sb-accent-dark); background: var(--sb-accent-soft); border-color: #b7e6d8; }
+  .sb-pill-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--sb-accent); box-shadow: 0 0 0 3px rgba(15, 157, 118, 0.2); }
+  .sb-reset { flex: none; border: 1px solid var(--sb-line-strong); background: #fff; color: var(--sb-ink); font: inherit; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .sb-reset:hover { border-color: var(--sb-accent); color: var(--sb-accent-dark); }
+
+  .sb-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .sb-presets-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sb-muted); margin-right: 2px; }
+  .sb-preset { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--sb-line-strong); background: #fff; color: var(--sb-ink); font: inherit; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 7px 12px; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease; text-align: left; }
+  .sb-preset small { font-size: 11px; font-weight: 600; color: var(--sb-muted); }
+  .sb-preset:hover { border-color: var(--sb-accent); color: var(--sb-accent-dark); }
+  .sb-preset.is-active { background: var(--sb-ink); border-color: var(--sb-ink); color: #fff; box-shadow: 0 4px 12px rgba(11, 31, 42, 0.2); }
+  .sb-preset.is-active small { color: var(--sb-lime); }
+
+  .sb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .sb-card { border-radius: 20px; padding: 20px; min-width: 0; }
+  .sb-inputs { background: var(--sb-soft); border: 1px solid var(--sb-line); }
+  .sb-head { margin-bottom: 14px; }
+  .sb-head p { color: var(--sb-muted); font-size: 13.5px; }
+
+  .sb-q { padding: 12px 0; border-top: 1px dashed var(--sb-line-strong); }
+  .sb-q:first-of-type { border-top: 0; padding-top: 2px; }
+  .sb-q-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .sb-q-head h3 { margin: 0; font-size: 14px; }
+  .sb-q-num { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--sb-ink); color: var(--sb-lime); font-size: 11.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+  .sb-opts { display: grid; gap: 8px; }
+  .sb-opts-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sb-opts-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sb-opt { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; text-align: left; border: 1px solid var(--sb-line-strong); background: #fff; color: var(--sb-ink); font: inherit; border-radius: 12px; padding: 9px 10px; cursor: pointer; min-width: 0; transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease; }
+  .sb-opt b { font-size: 12.5px; line-height: 1.25; font-weight: 700; }
+  .sb-opt small { font-size: 11px; line-height: 1.25; color: var(--sb-muted); }
+  .sb-opt:hover { border-color: var(--sb-accent); }
+  .sb-opt[aria-pressed='true'] { background: var(--sb-ink); border-color: var(--sb-ink); color: #fff; box-shadow: 0 6px 14px rgba(11, 31, 42, 0.18); }
+  .sb-opt[aria-pressed='true'] small { color: #b9ded5; }
+
+  /* Result panel */
+  .sb-result { background: linear-gradient(165deg, #0b1f2a 0%, #0f2e37 62%, #103f41 100%); border: 1px solid #0d2731; color: #fff; box-shadow: 0 16px 36px rgba(11, 31, 42, 0.22); }
+  #sb-root .sb-result h2 { color: #fff; font-size: 24px; letter-spacing: -0.01em; }
+  #sb-root .sb-result h3 { color: #9fe6d2; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 7px; }
+  .sb-result-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .sb-eyebrow { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sb-lime); margin-bottom: 4px; }
+  .sb-tagline { color: #cfe3de; font-size: 13.5px; line-height: 1.45; margin-top: 4px !important; }
+  .sb-score { flex: none; display: flex; align-items: baseline; gap: 2px; background: rgba(143, 240, 207, 0.12); border: 1px solid rgba(143, 240, 207, 0.4); border-radius: 14px; padding: 6px 10px; }
+  .sb-score b { font-size: 26px; line-height: 1; color: var(--sb-lime); font-variant-numeric: tabular-nums; }
+  .sb-score span { font-size: 11px; color: #b9ded5; }
+  .sb-badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+  .sb-badge, .sb-license { font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 3px 9px; background: rgba(255, 255, 255, 0.08); color: #d7efe8; border: 1px solid rgba(255, 255, 255, 0.14); }
+  .sb-block { margin-top: 12px; }
+  .sb-why { margin: 0; padding: 0 0 0 17px; display: flex; flex-direction: column; gap: 6px; }
+  .sb-why li { font-size: 13px; line-height: 1.45; color: #e3f3ee; }
+  .sb-why li::marker { color: var(--sb-lime); }
+  .sb-runner { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; padding: 9px 12px; }
+  .sb-runner span { font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #8fb4ad; }
+  .sb-runner b { font-size: 13.5px; }
+  .sb-runner em { font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--sb-lime); }
+  .sb-runner p { flex-basis: 100%; font-size: 12px; line-height: 1.4; color: #b9d3cd; }
+  .sb-setup { margin: 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 5px; }
+  .sb-setup li { font-size: 12.5px; line-height: 1.45; color: #e3f3ee; }
+  .sb-caution { margin-top: 12px !important; font-size: 12px; line-height: 1.45; color: #ffe6b3; background: rgba(255, 184, 76, 0.12); border: 1px solid rgba(255, 184, 76, 0.3); border-radius: 10px; padding: 8px 10px; }
+  .sb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .sb-btn { border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08); color: #fff; font: inherit; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+  .sb-btn:hover { border-color: var(--sb-lime); color: var(--sb-lime); }
+  .sb-btn-primary { background: var(--sb-lime); border-color: var(--sb-lime); color: #06382c; }
+  .sb-btn-primary:hover { background: #b3f7e0; color: #06382c; }
+  .sb-copy-state { min-height: 16px; font-size: 12px; font-weight: 700; color: var(--sb-lime); margin-top: 6px !important; }
+  .sb-srcline { font-size: 11px; color: #93aaa5; margin-top: 4px !important; }
+  .sb-srcline a { color: #b9e8da; text-decoration: underline; text-underline-offset: 2px; }
+
+  /* Ranking */
+  .sb-rank-card { margin-top: 16px; background: #fff; border: 1px solid var(--sb-line); border-radius: 20px; padding: 18px 20px; }
+  .sb-rank-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 10px; }
+  .sb-rank-head h2 { font-size: 18px; }
+  .sb-rank-head span { font-size: 12px; color: var(--sb-muted); }
+  .sb-rank { display: flex; flex-direction: column; gap: 7px; }
+  .sb-rank-row { display: grid; grid-template-columns: 20px minmax(0, 1.25fr) minmax(0, 2fr) 34px; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px; }
+  .sb-rank-row.is-top { background: var(--sb-accent-soft); }
+  .sb-rank-pos { font-size: 11.5px; font-weight: 800; color: var(--sb-muted); text-align: center; }
+  .sb-rank-row.is-top .sb-rank-pos { color: var(--sb-accent-dark); }
+  .sb-rank-name { min-width: 0; display: flex; flex-direction: column; }
+  .sb-rank-name b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sb-rank-name small { font-size: 10.5px; color: var(--sb-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sb-rank-bar { height: 8px; border-radius: 999px; background: #edf2f1; overflow: hidden; }
+  .sb-rank-bar i { display: block; height: 100%; border-radius: 999px; background: #9bb0b4; transition: width 0.25s ease; }
+  .sb-rank-row.is-top .sb-rank-bar i { background: linear-gradient(90deg, var(--sb-accent), #3ecfa5); }
+  .sb-rank-score { font-size: 13px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+  .sb-rank-row.is-top .sb-rank-score { color: var(--sb-accent-dark); }
+
+  /* Matrix */
+  .sb-matrix { margin-top: 16px; background: #fff; border: 1px solid var(--sb-line); border-radius: 20px; padding: 18px 20px 14px; }
+  .sb-matrix-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 10px; }
+  .sb-matrix-head h2 { font-size: 18px; }
+  .sb-scroll-hint { font-size: 11.5px; color: var(--sb-muted); }
+  .sb-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--sb-line); border-radius: 12px; max-width: 100%; }
+  .sb-table { border-collapse: collapse; width: 100%; min-width: 820px; font-size: 12px; }
+  .sb-table th, .sb-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--sb-line); vertical-align: top; line-height: 1.35; }
+  .sb-table tbody tr:last-child th, .sb-table tbody tr:last-child td { border-bottom: 0; }
+  .sb-table thead th { font-size: 11.5px; font-weight: 800; color: var(--sb-ink); background: var(--sb-soft); white-space: nowrap; }
+  .sb-table tbody th { font-weight: 700; color: var(--sb-ink); white-space: nowrap; background: #fff; }
+  .sb-table .is-gvisor { background: #f0fbf7; }
+  .sb-table thead .is-gvisor { background: var(--sb-accent-soft); color: var(--sb-accent-dark); }
+
+  .sb-sources { margin-top: 14px; font-size: 11.5px; color: var(--sb-muted); }
+  .sb-sources b { display: block; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--sb-ink); margin-bottom: 4px; }
+  .sb-sources ul { list-style: none; padding: 0; margin: 0 0 4px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .sb-sources a { color: var(--sb-accent-dark); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+  .sb-sources p { margin: 0; }
+
+  @media (max-width: 860px) {
+    .sb-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    #sb-root { font-size: 14px; }
+    .sb-strip { padding: 9px 12px; border-radius: 14px; margin-bottom: 10px; gap: 4px 8px; }
+    .sb-strip-k { font-size: 10px; }
+    .sb-strip b { font-size: 14.5px; }
+    .sb-strip-note { display: none; }
+    .sb-strip-run { flex-basis: 100%; font-size: 12px; }
+    .sb-topbar { flex-wrap: nowrap; margin-bottom: 8px; }
+    .sb-pill:not(.sb-pill-live) { display: none; }
+    .sb-reset { padding: 5px 12px; }
+    .sb-presets { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; gap: 6px; margin-bottom: 10px; padding-bottom: 2px; }
+    .sb-presets-label { display: none; }
+    .sb-preset { flex: none; font-size: 12px; padding: 6px 10px; }
+    .sb-preset small { display: none; }
+    .sb-card { padding: 14px; border-radius: 16px; }
+    .sb-head { margin-bottom: 10px; }
+    .sb-head p { font-size: 12.5px; }
+    .sb-q { padding: 10px 0; }
+    .sb-opts-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .sb-opts-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .sb-opt { padding: 7px 8px; }
+    .sb-opt b { font-size: 11.5px; }
+    .sb-opt small { font-size: 10px; }
+    #sb-root .sb-result h2 { font-size: 20px; }
+    .sb-result-top { gap: 8px; }
+    .sb-tagline { font-size: 12.5px; }
+    .sb-score { padding: 5px 8px; }
+    .sb-score b { font-size: 22px; }
+    .sb-rank-card, .sb-matrix { padding: 14px; border-radius: 16px; }
+    .sb-rank-row { grid-template-columns: 16px minmax(0, 1.3fr) minmax(0, 1.4fr) 28px; gap: 6px; padding: 6px 4px; }
+    .sb-rank-name b { font-size: 11.5px; }
+    .sb-rank-name small { display: none; }
+  }
+</style>

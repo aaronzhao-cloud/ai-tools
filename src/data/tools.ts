@@ -577,6 +577,79 @@ export const tools: Tool[] = [
     guideOnly: true,
     guideLabel: 'Pricing guide',
   },
+  {
+    slug: 'gvisor',
+    category: 'calc',
+    emoji: '🛡️',
+    name: 'AI Agent Sandbox Picker',
+    brand: 'Agent Sandbox Picker',
+    brandHtml: 'Agent Sandbox <span>Picker</span>',
+    title: 'gVisor vs Firecracker vs Kata: AI Agent Sandbox Picker 2026',
+    description:
+      'Pick the best AI agent sandbox in seconds: compare gVisor, Firecracker, Kata Containers, Docker and managed APIs on isolation, KVM, GPU and speed.',
+    h1: 'AI agent sandbox picker: gVisor vs Firecracker vs Kata Containers',
+    intro:
+      'Tell us where your agent runs and whose code it executes. Get a best-fit isolation engine, a score out of 100, a runner-up and a setup path — plus a live matrix of all five options. Official docs checked December 25, 2026.',
+    steps: [
+      'Choose your host: bare metal or a KVM VM, a cloud VM without nested KVM, or API-only with no servers to manage.',
+      'Pick whose code the agent runs, what it must run (packages, Docker, full Linux or GPU), and what matters most.',
+      'Read the top pick, the runner-up and the fit score out of 100, then copy the result or share the link to your answers.',
+    ],
+    faq: [
+      {
+        q: 'Is gVisor or Firecracker better for an AI agent sandbox?',
+        a: 'It depends on your host. Firecracker gives the stronger boundary — a separate Linux kernel behind KVM — and boots a microVM in under 125 ms, so it wins on bare metal or KVM hosts. gVisor does not need KVM: it intercepts syscalls in a user-space kernel called Sentry, which makes it the practical pick on standard cloud VMs, Kubernetes pods and GPU or TPU workloads. Use the picker above for your own setup.',
+      },
+      {
+        q: 'Does gVisor need KVM?',
+        a: 'No. gVisor’s default systrap platform uses seccomp (SECCOMP_RET_TRAP) to intercept system calls and runs on machines without hardware virtualization. The KVM platform is faster and gVisor recommends it on bare metal; ptrace still exists but is no longer supported and is expected to be removed.',
+      },
+      {
+        q: 'Does Firecracker need bare metal?',
+        a: 'Firecracker needs /dev/kvm on a Linux host. That can be bare metal, a VM with nested virtualization, or — on AWS — AWS Nitro Sandboxes, which Firecracker v1.18+ can launch on supported virtualized EC2 instance types without bare metal. Some KVM features such as snapshots, pause/resume and memory overcommit are not available in Nitro Sandboxes.',
+      },
+      {
+        q: 'Does Firecracker support GPUs?',
+        a: 'No. Firecracker uses a minimal virtio device model (network, block, vsock, serial console and a few others) and does not provide GPU or PCI passthrough. For VM-level isolation with GPUs, use Kata Containers with the QEMU or Cloud Hypervisor backend, or use gVisor’s nvproxy GPU support.',
+      },
+      {
+        q: 'Does gVisor support GPUs?',
+        a: 'Yes, for NVIDIA GPUs. nvproxy forwards supported ioctl calls to the NVIDIA kernel-mode driver and officially supports T4, A100, A10G, L4 and H100 (other chips from the same architectures likely work). gVisor says GPU-bound workloads see negligible overhead, but also warns that nvproxy does not isolate bugs inside NVIDIA’s driver, so keep drivers patched.',
+      },
+      {
+        q: 'How much slower is gVisor than Firecracker?',
+        a: 'gVisor pays on system calls because every call goes through the Sentry user-space kernel, while CPU-bound work runs directly. Firecracker runs a real guest kernel on KVM, so syscall-heavy work behaves close to native, but each microVM still has boot and memory overhead. We do not publish one percentage: gVisor points to its Performance Guide, and AWS Builder Center’s July 2026 EKS walkthrough reports a 5–15% overhead for syscall-heavy work on gVisor. Benchmark your own agent tasks.',
+      },
+      {
+        q: 'Can I run Docker inside gVisor or Firecracker?',
+        a: 'gVisor ships an OCI-compatible runtime (runsc) and documents running Docker inside gVisor, so Docker-style tasks usually work, though not every syscall is implemented. Firecracker boots a real Linux kernel, so Docker can run inside the guest; using it as a container runtime usually means firecracker-containerd. Kata Containers is the smoothest fit if you want OCI and Kubernetes-native containers inside VMs.',
+      },
+      {
+        q: 'When should I use Kata Containers instead of Firecracker?',
+        a: 'Kata is built for Kubernetes and containerd: a RuntimeClass puts each pod in a lightweight VM using QEMU, Cloud Hypervisor, Firecracker or Dragonball. Choose Kata when you want VM isolation without changing OCI/CRI workflows, need full Linux compatibility, or need GPU passthrough (QEMU or Cloud Hypervisor). Cold starts are slower than Firecracker for very short tasks.',
+      },
+      {
+        q: 'Is a plain Docker container enough for AI agent code?',
+        a: 'Only for code you trust. Docker and runc share the host kernel; namespaces, cgroups and seccomp limit what a process can reach but are not a hardware boundary. Untrusted LLM-generated code or multi-tenant workloads should run in gVisor, a Firecracker microVM, a Kata VM or a managed sandbox.',
+      },
+      {
+        q: 'Can I use a managed sandbox instead of running hosts?',
+        a: 'Yes. Managed options include E2B, Vercel Sandbox, Modal, Northflank, Fly Machines and AWS Lambda MicroVMs. E2B, Vercel Sandbox and Lambda MicroVMs use Firecracker microVMs; Modal uses gVisor by default, per E2B’s December 2026 vendor comparison. AWS Lambda MicroVMs preserve memory and disk state for up to 8 hours with suspend and resume. We do not list prices because per-second rates change — compare each vendor’s pricing page.',
+      },
+      {
+        q: 'How is the fit score calculated?',
+        a: 'Each of the five options earns up to 120 raw points across your four answers: priority 40, code trust 35, host 20 and runtime 25. The score shown is the raw points scaled to 100. It measures fit to your answers, not overall product quality — a low score for Docker can still be right for trusted code.',
+      },
+      {
+        q: 'Does the picker send my answers anywhere?',
+        a: 'No. All scoring runs in your browser. Your answers are only placed in the page URL so you can copy a link to your result; nothing is uploaded or stored by us.',
+      },
+    ],
+    updated: '2026-12-25',
+    locales: ['en'],
+    guideOnly: true,
+    guideLabel: 'Sandbox guide',
+  },
 ];
 
 export const toolBySlug = (slug: string) => tools.find((t) => t.slug === slug);

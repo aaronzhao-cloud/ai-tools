@@ -1,0 +1,383 @@
+---
+import {
+  CHOICES,
+  SANDBOX_OPTIONS,
+  SANDBOX_SOURCES,
+  SCORE_TABLES,
+  type SandboxId,
+} from '../../lib/sandbox';
+
+interface FaqItem {
+  q: string;
+  a: string;
+}
+interface Props {
+  faq: FaqItem[];
+}
+const { faq } = Astro.props;
+
+const optionIds: SandboxId[] = ['gvisor', 'firecracker', 'kata', 'docker', 'managed'];
+const short: Record<SandboxId, string> = {
+  gvisor: 'gVisor',
+  firecracker: 'FC',
+  kata: 'Kata',
+  docker: 'Docker',
+  managed: 'Managed',
+};
+const label = (field: 'host' | 'trust' | 'runtime' | 'priority', value: string) =>
+  CHOICES[field].find((c) => c.value === value)?.label ?? value;
+
+const scoreGroups: { title: string; note: string; rows: { label: string; values: Record<SandboxId, number> }[] }[] = [
+  {
+    title: 'Priority (max 40 pts)',
+    note: 'What you said matters most.',
+    rows: CHOICES.priority.map((c) => ({ label: c.label, values: SCORE_TABLES.priority[c.value as keyof typeof SCORE_TABLES.priority] })),
+  },
+  {
+    title: 'Code trust (max 35 pts)',
+    note: 'Whose code runs inside the sandbox.',
+    rows: CHOICES.trust.map((c) => ({ label: c.label, values: SCORE_TABLES.trust[c.value as keyof typeof SCORE_TABLES.trust] })),
+  },
+  {
+    title: 'Host (max 20 pts)',
+    note: 'Whether hardware virtualization is available or you want an API.',
+    rows: CHOICES.host.map((c) => ({ label: c.label, values: SCORE_TABLES.host[c.value as keyof typeof SCORE_TABLES.host] })),
+  },
+  {
+    title: 'Runtime (max 25 pts)',
+    note: 'What the agent has to run inside.',
+    rows: CHOICES.runtime.map((c) => ({ label: c.label, values: SCORE_TABLES.runtime[c.value as keyof typeof SCORE_TABLES.runtime] })),
+  },
+];
+
+const thirdParty = [
+  {
+    label: 'AWS Builder Center — Agent Sandboxes on AWS (Jul 15, 2026)',
+    url: 'https://builder.aws.com/content/3GYHqsVIGMjXMUA42dmVe9TJ9eb/agent-sandboxes-on-aws-agentcore-lambda-microvms-and-eks',
+    note: 'Reports gVisor startup around 3 s and a 5–15% hit on syscall-heavy work on EKS; Kata microVMs around 5 s including Kubernetes overhead.',
+  },
+  {
+    label: 'E2B — Best Code Execution Sandboxes for AI Agents in 2026 (Dec 14, 2026)',
+    url: 'https://e2b.dev/resources/best-code-execution-sandboxes-for-ai-agents',
+    note: 'Vendor comparison: E2B and Vercel Sandbox run Firecracker microVMs, Modal uses gVisor by default, Northflank uses Kata for CPU and gVisor for GPU.',
+  },
+  {
+    label: 'Fly.io — Firecracker vs gVisor (Sep 9, 2026)',
+    url: 'https://fly.io/learn/firecracker-vs-gvisor/',
+    note: 'Explains the syscall, file I/O and networking paths of both engines; Fly.io runs its own product on Firecracker.',
+  },
+  {
+    label: 'arXiv 2606.08433 — AI Code Sandboxes: A Comparative Security Study (May 24, 2026, preprint)',
+    url: 'https://arxiv.org/html/2606.08433',
+    note: 'Third-party security study; rates gVisor’s defaults and notes zero escape-class CVEs in its rollup window. A preprint, not a peer-reviewed standard.',
+  },
+];
+---
+
+<article class="gg">
+  <nav class="gg-crumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span>/</span><a href="/gvisor/">Sandbox picker</a><span>/</span><span>Guide</span>
+  </nav>
+
+  <header class="gg-hero">
+    <span class="gg-kicker">Sandbox guide · checked Dec 25, 2026</span>
+    <h1>How the AI agent sandbox picker works</h1>
+    <p>How we score gVisor, Firecracker, Kata Containers, Docker and managed sandboxes, where each fact comes from, and what the numbers do not tell you.</p>
+    <a class="gg-btn gg-btn-primary" href="/gvisor/">← Back to the picker</a>
+  </header>
+
+  <div class="gg-grid">
+    <aside class="gg-toc" aria-label="On this page">
+      <b>On this page</b>
+      <a href="#steps">How to use it</a>
+      <a href="#boundaries">Isolation, drawn out</a>
+      <a href="#engines">The five engines</a>
+      <a href="#score">How the score works</a>
+      <a href="#speed">Speed &amp; overhead</a>
+      <a href="#gpu">GPU &amp; TPU</a>
+      <a href="#k8s">Kubernetes &amp; cloud</a>
+      <a href="#limits">What it does not cover</a>
+      <a href="#faq">FAQ</a>
+      <a href="#sources">Sources</a>
+    </aside>
+
+    <div class="gg-body">
+      <section id="steps">
+        <h2>How to use the picker</h2>
+        <ol>
+          <li><b>Answer four questions.</b> Where the sandbox runs (bare metal/KVM, a cloud VM without nested KVM, or API-only), whose code it runs, what the agent must run, and what matters most.</li>
+          <li><b>Read the top pick and the runner-up.</b> Each option is scored 0–100 for your answers, not for general quality. A 70 can still be the right tool for a narrow job.</li>
+          <li><b>Check the setup path and the warning.</b> They tell you what to install or call, and the one thing most likely to bite.</li>
+          <li><b>Copy the pick or the link.</b> The answers live in the page URL, so a teammate opens the same ranking.</li>
+        </ol>
+        <p>Nothing you select is uploaded; the scoring runs in your browser.</p>
+      </section>
+
+      <section id="boundaries">
+        <h2>Isolation, drawn out</h2>
+        <p>All five approaches stop an agent from hurting other work, but the boundary sits in a different place. Reading from the guest up:</p>
+        <div class="gg-diagrams">
+          <div class="gg-diagram">
+            <h3>Docker / runc</h3>
+            <div class="gg-layer gg-layer-warn">Agent code + libraries</div>
+            <div class="gg-layer gg-layer-warn">Namespaces · cgroups · seccomp</div>
+            <div class="gg-layer gg-layer-host">Host Linux kernel (shared)</div>
+            <p>No hypervisor layer. One kernel bug or bad mount is a host problem.</p>
+          </div>
+          <div class="gg-diagram">
+            <h3>gVisor (runsc)</h3>
+            <div class="gg-layer">Agent code</div>
+            <div class="gg-layer gg-layer-good">Sentry user-space kernel · Gofer files</div>
+            <div class="gg-layer">Linux host kernel</div>
+            <p>Syscalls never reach the host directly; the Sentry re-implements them. No KVM needed.</p>
+          </div>
+          <div class="gg-diagram">
+            <h3>Firecracker microVM</h3>
+            <div class="gg-layer">Agent code + libraries</div>
+            <div class="gg-layer gg-layer-good">Guest Linux kernel + virtio devices</div>
+            <div class="gg-layer gg-layer-good">KVM + minimal VMM + jailer</div>
+            <div class="gg-layer">Host Linux kernel</div>
+            <p>A real kernel per task behind hardware virtualization. Needs /dev/kvm.</p>
+          </div>
+          <div class="gg-diagram">
+            <h3>Kata Containers</h3>
+            <div class="gg-layer">Agent container (OCI)</div>
+            <div class="gg-layer gg-layer-good">Guest kernel per pod (QEMU / CLH / FC / Dragonball)</div>
+            <div class="gg-layer gg-layer-good">KVM</div>
+            <div class="gg-layer">Host Linux kernel</div>
+            <p>Kubernetes-native VM per pod; full syscall compatibility and device passthrough with the right VMM.</p>
+          </div>
+        </div>
+        <p class="gg-fine">Managed sandbox APIs hide one of these engines behind an SDK: E2B, Vercel Sandbox and AWS Lambda MicroVMs use Firecracker microVMs, while Modal uses gVisor by default, per E2B’s December 2026 vendor comparison.</p>
+      </section>
+
+      <section id="engines">
+        <h2>The five engines at a glance</h2>
+        <div class="gg-cards">
+          {SANDBOX_OPTIONS.map((o) => (
+            <div class="gg-card">
+              <div class="gg-card-top"><h3>{o.name}</h3><span>{o.badge}</span></div>
+              <p>{o.tagline}</p>
+              <dl>
+                <dt>Isolation</dt><dd>{o.isolation}</dd>
+                <dt>Host</dt><dd>{o.hostNeed}</dd>
+                <dt>GPU</dt><dd>{o.gpu}</dd>
+                <dt>Docker inside</dt><dd>{o.docker}</dd>
+                <dt>License</dt><dd>{o.license}</dd>
+              </dl>
+              <a href={o.url} target="_blank" rel="noopener">Official source: {o.urlLabel} ↗</a>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="score">
+        <h2>How the score works</h2>
+        <p>Each of the five options earns up to <b>120 raw points</b> from your four answers: priority 40, code trust 35, host 20 and runtime 25. The displayed score is <code>round(raw ÷ 120 × 100)</code>. The tables below are the entire model — there is no hidden weighting. <b>FC</b> = Firecracker.</p>
+        <div class="gg-score-grid">
+          {scoreGroups.map((g) => (
+            <div class="gg-score-table">
+              <h3>{g.title}</h3>
+              <p class="gg-note">{g.note}</p>
+              <div class="gg-table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Your answer</th>{optionIds.map((id) => <th>{short[id]}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {g.rows.map((r) => (
+                      <tr><th>{r.label}</th>{optionIds.map((id) => <td>{r.values[id]}</td>)}</tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+        </div>
+        <h3>Worked example</h3>
+        <p>Default answers — cloud VM without nested KVM, LLM-generated code, Python/Node packages, strongest isolation:</p>
+        <ul>
+          <li><b>gVisor:</b> priority 31 + trust 32 + host 20 + runtime 24 = 107 → <b>89</b>. No KVM required and syscalls are filtered in user space.</li>
+          <li><b>Managed API:</b> 30 + 31 + 17 + 23 = 101 → <b>84</b>. Runner-up if you would rather pay per use than run hosts.</li>
+          <li><b>Firecracker:</b> 39 + 35 + 3 + 22 = 99 → <b>83</b>. Strongest boundary, but capped by the missing KVM on this host.</li>
+        </ul>
+        <p>The host row is deliberately harsh: without KVM, Firecracker and Kata lose 17 of 20 host points, because the answer is about the host you actually have.</p>
+      </section>
+
+      <section id="speed">
+        <h2>Speed and overhead: official numbers vs third-party tests</h2>
+        <ul>
+          <li><b>Firecracker (official):</b> boot a microVM in under 125 ms, create up to 150 microVMs per second per host, and use under 5 MiB of memory overhead per microVM on KVM.</li>
+          <li><b>gVisor (official):</b> process-level startup with no guest kernel boot, plus memory reclamation for density. gVisor’s own Performance Guide notes that syscall-heavy applications can pay a penalty; CPU-bound code runs directly.</li>
+          <li><b>Kata (official):</b> “the speed of containers, the security of VMs” — but each pod still boots a VM, so cold starts are slower than Firecracker or gVisor. Kata’s docs describe Firecracker as the slimmest backend and QEMU as the most feature-complete.</li>
+          <li><b>Third-party, EKS test (AWS Builder Center, Jul 15, 2026):</b> gVisor sandboxes start in roughly 3 seconds and report a 5–15% overhead on syscall-heavy workloads; Kata microVMs take roughly 5 seconds including Kubernetes overhead.</li>
+        </ul>
+        <p class="gg-fine">We keep official figures and third-party figures separate on purpose. Benchmark your own agent tasks before committing: startup time, snapshot restore and syscall mix change the ranking more than any table can.</p>
+      </section>
+
+      <section id="gpu">
+        <h2>GPU and TPU sandboxes</h2>
+        <p>This is where the decision often flips:</p>
+        <ul>
+          <li><b>gVisor:</b> supports NVIDIA GPUs through <code>nvproxy</code>, which forwards supported ioctl calls to the NVIDIA kernel driver. gVisor lists T4, A100, A10G, L4 and H100 as supported and says GPU-bound workloads see negligible overhead. It also supports Google TPUs. Important caveat from gVisor: nvproxy does not emulate the driver and does not isolate bugs inside NVIDIA’s driver, so patch drivers promptly.</li>
+          <li><b>Firecracker:</b> no GPU or PCI passthrough. Its minimal virtio device model (network, block, vsock, serial) deliberately leaves out devices, so GPU work is out unless you move to Kata.</li>
+          <li><b>Kata Containers:</b> GPU passthrough (VFIO) is available with the QEMU and Cloud Hypervisor backends. Kata’s hypervisor documentation notes the Firecracker backend does not support all device types.</li>
+          <li><b>Docker:</b> exposes host GPUs with the NVIDIA container toolkit, but only for code you trust.</li>
+          <li><b>Managed:</b> vendor-dependent — Modal, Northflank and Daytona offer GPU sandboxes; E2B and Lambda MicroVMs are CPU-focused, per E2B’s comparison.</li>
+        </ul>
+      </section>
+
+      <section id="k8s">
+        <h2>Kubernetes and cloud options</h2>
+        <ul>
+          <li><b>EKS / self-managed Kubernetes:</b> AWS’s July 2026 walkthrough lists gVisor and Kata Containers as per-pod isolation runtimes alongside Fargate task isolation; Kata is installed as a RuntimeClass and gVisor via runsc.</li>
+          <li><b>AWS Lambda MicroVMs:</b> the fully managed route built on Firecracker, with near-instant launch and resume, memory and disk state preserved for up to 8 hours, and no hosts to run.</li>
+          <li><b>EC2 without bare metal:</b> Firecracker v1.18+ can launch AWS Nitro Sandboxes on supported virtualized instance types; AWS notes that some KVM features (snapshots, pause/resume, memory overcommit) are unavailable in that mode.</li>
+          <li><b>Managed agent sandboxes:</b> E2B, Vercel Sandbox, Modal, Northflank, Fly Machines and others. Check per-second pricing, GPU availability, egress controls and where your data is stored.</li>
+        </ul>
+      </section>
+
+      <section id="limits">
+        <h2>What this tool does not cover</h2>
+        <ul>
+          <li><b>Prices.</b> We do not show dollar figures for managed sandboxes because per-second rates change and depend on vCPU, memory and GPU. Compare the provider’s pricing page before you commit.</li>
+          <li><b>Your workload’s exact overhead.</b> A single percentage cannot capture syscall mix, snapshot use and I/O. Run a small benchmark with your own agent tasks.</li>
+          <li><b>Security audits.</b> The score is a fit heuristic, not a penetration test. A 2026 arXiv preprint on AI code sandboxes rated gVisor’s defaults well and found zero escape-class CVEs in its rollup window, while noting implementation gaps such as host RAM totals and BIOS strings exposed through /proc and /sys. Read the study and your threat model before choosing.</li>
+          <li><b>Vendor claims.</b> Comparisons published by sandbox vendors (including E2B’s) are labeled as vendor comparisons and may favor their own engine.</li>
+        </ul>
+      </section>
+
+      <section id="faq">
+        <h2>Frequently asked questions</h2>
+        {faq.map((f) => (
+          <details class="gg-faq">
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </section>
+
+      <section id="sources">
+        <h2>Sources &amp; checked date</h2>
+        <p>Official documentation, all checked <b>December 25, 2026</b>:</p>
+        <ul class="gg-sources">
+          {SANDBOX_SOURCES.map((s) => (
+            <li><a href={s.url} target="_blank" rel="noopener">{s.label}</a> — {s.note}</li>
+          ))}
+        </ul>
+        <p>Third-party and vendor comparisons:</p>
+        <ul class="gg-sources">
+          {thirdParty.map((s) => (
+            <li><a href={s.url} target="_blank" rel="noopener">{s.label}</a> — {s.note}</li>
+          ))}
+        </ul>
+        <p class="gg-fine">If an official page changes after this date, the official page wins. We update this guide when we re-check the sources.</p>
+      </section>
+
+      <div class="gg-cta">
+        <div>
+          <b>Run the picker with your own answers</b>
+          <span>Four clicks, instant score, copyable result.</span>
+        </div>
+        <a class="gg-btn gg-btn-primary" href="/gvisor/">Open the sandbox picker →</a>
+      </div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .gg {
+    --gg-ink: #0b1f2a;
+    --gg-accent: #0f9d76;
+    --gg-accent-dark: #0a6f55;
+    --gg-soft: #f2faf7;
+    --gg-line: #dbe7e4;
+    --gg-muted: #5c6f75;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 18px 0 10px;
+    color: var(--gg-ink);
+    font-size: 15px;
+  }
+  .gg a { color: var(--gg-accent-dark); }
+  .gg-crumb { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12.5px; color: var(--gg-muted); margin-bottom: 10px; }
+  .gg-crumb a { color: var(--gg-muted); text-decoration: none; }
+  .gg-crumb a:hover { color: var(--gg-accent-dark); }
+  .gg-hero { background: linear-gradient(140deg, #0b1f2a 0%, #0f2e37 60%, #104144 100%); color: #fff; border-radius: 22px; padding: 28px 28px 24px; margin-bottom: 18px; }
+  .gg-kicker { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #8ff0cf; margin-bottom: 8px; }
+  .gg-hero h1 { margin: 0 0 8px; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.18; color: #fff; }
+  .gg-hero p { margin: 0 0 16px; color: #cfe3de; max-width: 680px; line-height: 1.5; }
+  .gg-btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 9px 16px; font-size: 13.5px; font-weight: 700; text-decoration: none; border: 1px solid var(--gg-line); color: var(--gg-ink); background: #fff; }
+  .gg-btn-primary { background: #8ff0cf; border-color: #8ff0cf; color: #06382c !important; }
+  .gg-btn-primary:hover { background: #b3f7e0; }
+  .gg-grid { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 22px; align-items: start; }
+  .gg-toc { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 4px; background: var(--gg-soft); border: 1px solid var(--gg-line); border-radius: 16px; padding: 14px; font-size: 12.5px; }
+  .gg-toc b { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gg-muted); margin-bottom: 4px; }
+  .gg-toc a { color: var(--gg-ink); text-decoration: none; padding: 3px 0; }
+  .gg-toc a:hover { color: var(--gg-accent-dark); }
+  .gg-body { min-width: 0; }
+  .gg-body section { background: #fff; border: 1px solid var(--gg-line); border-radius: 18px; padding: 20px 22px; margin-bottom: 14px; }
+  .gg-body h2 { margin: 0 0 10px; font-size: 21px; color: var(--gg-ink); }
+  .gg-body h3 { margin: 14px 0 6px; font-size: 15px; color: var(--gg-ink); }
+  .gg-body p { margin: 0 0 10px; line-height: 1.6; color: #2c3d44; }
+  .gg-body ul, .gg-body ol { margin: 0 0 10px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.55; color: #2c3d44; }
+  .gg-body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; background: var(--gg-soft); border: 1px solid var(--gg-line); border-radius: 5px; padding: 1px 5px; }
+  .gg-fine { font-size: 12.5px; color: var(--gg-muted) !important; }
+  .gg-note { font-size: 12px; color: var(--gg-muted); margin-bottom: 6px !important; }
+
+  .gg-diagrams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+  .gg-diagram { background: var(--gg-soft); border: 1px solid var(--gg-line); border-radius: 14px; padding: 12px; }
+  .gg-diagram h3 { margin: 0 0 8px; font-size: 13.5px; }
+  .gg-diagram p { font-size: 12px; color: var(--gg-muted); margin: 8px 0 0; line-height: 1.45; }
+  .gg-layer { font-size: 11.5px; font-weight: 700; text-align: center; border-radius: 8px; padding: 6px 6px; margin-bottom: 5px; background: #eef3f2; border: 1px solid #d5e2df; color: #2e474d; }
+  .gg-layer-good { background: #d9f5ea; border-color: #9fdcc6; color: #075542; }
+  .gg-layer-warn { background: #fff1d9; border-color: #f0cf96; color: #7a4a00; }
+  .gg-layer-host { background: #e7eaee; border-color: #cfd6dd; color: #3b4a57; }
+
+  .gg-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gg-card { border: 1px solid var(--gg-line); border-radius: 14px; padding: 13px; background: #fbfefd; }
+  .gg-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; margin-bottom: 4px; }
+  .gg-card h3 { margin: 0; font-size: 14.5px; }
+  .gg-card-top span { font-size: 10.5px; font-weight: 700; color: var(--gg-accent-dark); background: #e4f7f1; border-radius: 999px; padding: 2px 8px; }
+  .gg-card p { font-size: 12.5px; color: var(--gg-muted); margin-bottom: 8px; line-height: 1.45; }
+  .gg-card dl { margin: 0 0 8px; display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 4px 8px; font-size: 12px; line-height: 1.4; }
+  .gg-card dt { font-weight: 700; color: var(--gg-ink); }
+  .gg-card dd { margin: 0; color: #3c4e54; }
+  .gg-card a { font-size: 12px; font-weight: 700; }
+
+  .gg-score-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0 6px; }
+  .gg-score-table { border: 1px solid var(--gg-line); border-radius: 14px; padding: 12px; background: #fbfefd; min-width: 0; }
+  .gg-score-table h3 { margin: 0 0 2px; font-size: 13.5px; }
+  .gg-table-wrap { overflow-x: auto; max-width: 100%; }
+  .gg-score-table table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 11.5px; }
+  .gg-score-table th, .gg-score-table td { border-bottom: 1px solid var(--gg-line); padding: 4px 5px; text-align: center; }
+  .gg-score-table thead th { background: var(--gg-soft); font-weight: 800; }
+  .gg-score-table th:first-child { text-align: left; font-weight: 600; width: 34%; }
+  .gg-score-table tbody tr:last-child th, .gg-score-table tbody tr:last-child td { border-bottom: 0; }
+
+  .gg-faq { border: 1px solid var(--gg-line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: #fbfefd; }
+  .gg-faq summary { font-weight: 700; cursor: pointer; font-size: 14px; }
+  .gg-faq p { margin: 8px 0 0; font-size: 13.5px; color: #34464c; }
+  .gg-sources li { font-size: 12.5px; }
+  .gg-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; background: linear-gradient(135deg, #0b1f2a, #104144); color: #fff; border-radius: 18px; padding: 18px 22px; }
+  .gg-cta b { display: block; font-size: 16px; }
+  .gg-cta span { font-size: 12.5px; color: #cfe3de; }
+
+  @media (max-width: 860px) {
+    .gg-grid { grid-template-columns: 1fr; }
+    .gg-toc { position: static; flex-direction: row; flex-wrap: wrap; gap: 4px 12px; }
+    .gg-toc b { flex-basis: 100%; }
+  }
+  @media (max-width: 600px) {
+    .gg { padding-top: 8px; }
+    .gg-hero { padding: 20px 16px; border-radius: 16px; }
+    .gg-body section { padding: 16px 14px; border-radius: 14px; }
+    .gg-diagrams, .gg-cards, .gg-score-grid { grid-template-columns: 1fr; }
+    .gg-body h2 { font-size: 18.5px; }
+    .gg-score-table { padding: 10px; }
+    .gg-score-table table { font-size: 10.5px; }
+    .gg-score-table th, .gg-score-table td { padding: 4px 1px; }
+    .gg-score-table thead th { font-size: 9.5px; letter-spacing: -0.02em; }
+    .gg-score-table th:first-child { width: 29%; }
+  }
+</style>
