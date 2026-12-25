@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Opus56Guide from '../../components/tools/Opus56Guide.astro';
+import { toolBySlug } from '../../data/tools';
+import { site } from '../../config/site';
+
+const tool = toolBySlug('opus-5-6')!;
+const canonical = `${site.domain}/opus-5-6/guide/`;
+const title = 'How the Claude Opus 5.6 Cost Estimate Works — Guide & FAQ';
+const description =
+  'How we estimate Claude Opus 5.6 API cost from tokens, cache rates, Batch and Fast mode, how it compares with Opus 5.5 and Sonnet 5.6, plus FAQ.';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: canonical,
+      isPartOf: { '@type': 'WebSite', name: site.name, url: site.domain },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: tool.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.domain}/` },
+        { '@type': 'ListItem', position: 2, name: 'Claude Opus 5.6 Pricing Calculator', item: `${site.domain}/opus-5-6/` },
+        { '@type': 'ListItem', position: 3, name: 'Pricing Guide & FAQ', item: canonical },
+      ],
+    },
+  ],
+};
+---
+<BaseLayout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
+  <Opus56Guide faq={tool.faq} />
+</BaseLayout>

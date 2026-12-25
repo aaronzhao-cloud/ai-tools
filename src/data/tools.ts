@@ -415,6 +415,71 @@ export const tools: Tool[] = [
     guideLabel: 'Pricing guide',
   },
   {
+    slug: 'opus-5-6',
+    category: 'calc',
+    emoji: '🟠',
+    name: 'Claude Opus 5.6 Pricing Calculator',
+    brand: 'Opus 5.6 Cost',
+    brandHtml: 'Opus 5.6 <span>Cost</span>',
+    title: 'Claude Opus 5.6 Pricing Calculator — API Cost & Fast Mode',
+    description:
+      'Calculate Claude Opus 5.6 API cost from tokens, cache hits, Batch or Fast mode, compare it with Opus 5.5 and Sonnet 5.6, and see when Pro or Max pays off.',
+    h1: 'Claude Opus 5.6 pricing calculator: API cost, Fast mode & plan break-even',
+    intro:
+      'See what Claude Opus 5.6 costs each month from your real token and cache mix. Switch between standard, Batch and Fast mode, then compare the bill with Opus 5.5, Sonnet 5.6 and the Pro, Max and Ultra plans — live in your browser.',
+    steps: [
+      'Pick a model and pricing mode: standard, Batch −50% or Fast mode 2×.',
+      'Enter requests per day, tokens per request, cache hit and cache write rates.',
+      'Read the monthly API cost, compare it with other models and see which plan is cheapest.',
+    ],
+    faq: [
+      {
+        q: 'How much does Claude Opus 5.6 cost?',
+        a: 'On the Claude Platform, Opus 5.6 costs $4 per million input tokens and $20 per million output tokens — the same list prices as Opus 5.5. Cache reads are $0.20, 5-minute cache writes $5, 1-hour cache writes $8, and Batch API calls $2 input / $10 output per million tokens.',
+      },
+      {
+        q: 'Is Claude Opus 5.6 more expensive than Opus 5.5?',
+        a: 'No. Both models list at $4 per million input tokens and $20 per million output tokens, with identical cache rates. Anthropic says Opus 5.6 scores higher in its benchmarks at a similar or lower cost per task from medium effort upward.',
+      },
+      {
+        q: 'What is Opus 5.6 Fast mode and what does it cost?',
+        a: 'Fast mode runs Opus 5.6 at up to 2.5× the output speed for $8 per million input tokens and $40 per million output tokens — double the standard rate. It is available on Google Cloud at launch and coming soon to the native Claude Platform, and it cannot be combined with the Batch API.',
+      },
+      {
+        q: 'What is the difference between Opus 5.6 and Sonnet 5.6?',
+        a: 'Sonnet 5.6 costs half as much ($2 input / $10 output per million tokens) and is the default model on Claude’s Free plan. Both have a 1M-token context window, 128K max output and an October 2026 knowledge cutoff. Opus 5.6 is the stronger pick for long-running agentic coding, vision and 3D work; Sonnet 5.6 suits high-volume everyday tasks.',
+      },
+      {
+        q: 'Is Opus 5.6 included in Claude Pro, Max or Ultra?',
+        a: 'Yes. Opus 5.6 is available on all paid Claude plans: Pro at $20/month ($17/month billed annually), Max at $100/month and Ultra at $200/month. The Free plan uses Sonnet 5.6 by default. Eligible paid plans get up to 2× usage limits from Dec 21, 2026 to Jan 3, 2027, 4 p.m. PT.',
+      },
+      {
+        q: 'Does Opus 5.6 cost more for long context?',
+        a: 'No. The full 1M-token context window is billed at standard rates, so a 900K-token request costs the same per token as a 9K-token request. The only add-on multipliers are Fast mode (2×), Batch API (−50%) and US-only inference (+10%).',
+      },
+      {
+        q: 'How does prompt caching change the Opus 5.6 bill?',
+        a: 'Cached input reads cost $0.20 per million tokens instead of $4. Writing to the cache costs $5 per million tokens for a 5-minute cache (1.25× input) or $8 for a 1-hour cache (2× input). In the default example on this page, caching cuts the monthly bill substantially; raise the cache hit rate to see your own savings.',
+      },
+      {
+        q: 'Can Batch API and Fast mode be combined on Opus 5.6?',
+        a: 'No. Batch API takes 50% off asynchronous input and output ($2 / $10 per million tokens) and cannot be combined with Fast mode. Prompt-caching discounts stack with Batch, and US-only inference (+10%) stacks with both modes.',
+      },
+      {
+        q: 'Does thinking cost extra on Opus 5.6?',
+        a: 'Thinking is always on for Opus 5.6, and requests that turn it off return an error. Thinking tokens are billed as output tokens, so raising the effort level or asking for deeper reasoning increases the output part of your bill.',
+      },
+      {
+        q: 'Does this calculator send my usage data anywhere?',
+        a: 'No. Everything runs in your browser; nothing you enter is uploaded or stored. Links to Anthropic open in a new tab only when you click them.',
+      },
+    ],
+    updated: '2026-12-25',
+    locales: ['en'],
+    guideOnly: true,
+    guideLabel: 'Pricing guide',
+  },
+  {
     slug: 'apple-virtualization',
     category: 'calc',
     emoji: '💻',

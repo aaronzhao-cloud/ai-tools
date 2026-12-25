@@ -1,0 +1,437 @@
+---
+import {
+  OPUS_MODELS,
+  CURRENT_LINEUP,
+  CLAUDE_PLANS,
+  calculateOpusCost,
+  planPrice,
+  type OpusCostInput,
+} from '../../lib/opus56';
+
+interface Props {
+  faq: { q: string; a: string }[];
+}
+const { faq } = Astro.props;
+
+const sample: OpusCostInput = {
+  modelId: 'opus-5-6',
+  mode: 'standard',
+  requestsPerDay: 40,
+  inputTokens: 30000,
+  outputTokens: 1500,
+  cacheHitPct: 70,
+  cacheWritePct: 10,
+  cacheTtl: '5m',
+  usOnly: false,
+  daysPerMonth: 22,
+};
+const r = calculateOpusCost(sample);
+const noCache = calculateOpusCost({ ...sample, cacheHitPct: 0, cacheWritePct: 0 });
+const fast = calculateOpusCost({ ...sample, mode: 'fast' });
+const batch = calculateOpusCost({ ...sample, mode: 'batch' });
+const savings = Math.max(0, noCache.monthly - r.monthly);
+const savingsPct = noCache.monthly > 0 ? Math.round((savings / noCache.monthly) * 100) : 0;
+const totalRequests = r.totalRequests;
+const monthlyParts = {
+  uncached: r.breakdown.uncachedInput * totalRequests,
+  reads: r.breakdown.cacheReads * totalRequests,
+  writes: r.breakdown.cacheWrites * totalRequests,
+  output: r.breakdown.output * totalRequests,
+};
+const pro = CLAUDE_PLANS.find((p) => p.id === 'pro')!;
+const proBreakEven = Math.ceil(planPrice(pro) / (r.perRequest * sample.daysPerMonth));
+const fmt = (n: number) => '$' + n.toFixed(2);
+const fmt4 = (n: number) => '$' + n.toFixed(4);
+
+const steps = [
+  {
+    title: 'Pick the model and pricing mode',
+    text: 'Opus 5.6 is the default. Standard uses list price, Batch takes 50% off asynchronous input and output, and Fast mode doubles the rate for up to 2.5× output speed. Fast mode is listed for Opus 5.6 on Google Cloud at launch and cannot be combined with Batch.',
+  },
+  {
+    title: 'Enter real token counts and cache rates',
+    text: 'Requests per day, working days, input tokens and output tokens per request. Then set the share of input that is read from cache and the share written to cache. The 5-minute cache write costs 1.25× input and the 1-hour write costs 2× input; cache reads cost $0.20 per million tokens on Opus 5.6.',
+  },
+  {
+    title: 'Read the API-equivalent monthly bill',
+    text: 'Input is split three ways — uncached input at $4, cache reads at $0.20 and cache writes at $5 — and billed separately from output at $20. Add them, multiply by requests and days, and you get the monthly pay-as-you-go estimate.',
+  },
+  {
+    title: 'Compare plans and other models',
+    text: 'The right column puts that bill next to Pro ($20), Max ($100) and Ultra ($200), with break-even requests per day. The model cards show the same token mix on Sonnet 5.6 (half price), Fable 5.2 (double) and Haiku 5.5 (a fraction).',
+  },
+];
+
+const choices = [
+  {
+    name: 'Opus 5.6',
+    tag: '$4 in / $20 out',
+    points: ['Best pick for long-running coding agents, front-end and 3D work, dense charts and documents.', 'Same price as Opus 5.5, with a newer knowledge cutoff (Oct 2026) and higher benchmark scores.', 'Thinking is always on; default effort is medium, so higher effort means more output tokens.'],
+    highlight: true,
+  },
+  {
+    name: 'Sonnet 5.6',
+    tag: '$2 in / $10 out',
+    points: ['Half the Opus 5.6 price per token and the default model on the Free plan.', 'Right choice for high-volume coding, routine analysis and repetitive document work.', 'Anthropic notes Sonnet 5.6 pulls in more tools and costs about 10% more at default in Claude Code; set effort to Low for cost-sensitive jobs.'],
+    highlight: false,
+  },
+  {
+    name: 'Fable 5.2',
+    tag: '$8 in / $40 out',
+    points: ['Double the Opus 5.6 price; built for demanding reasoning and long-horizon agentic work.', 'Use it when Opus 5.6 at higher effort still falls short on your evals.', 'Included on Max and Ultra plans up to half the weekly limit.'],
+    highlight: false,
+  },
+];
+
+const faqExtra = [
+  {
+    q: 'Is Claude Opus 5.6 priced differently for long context?',
+    a: 'No. Opus 5.6 has a 1M-token context window and a 900K-token request is billed at the same per-token rate as a 9K-token request. The only add-on multipliers are Fast mode (2×), Batch (−50%) and US-only inference (+10%).',
+  },
+  {
+    q: 'Does thinking cost extra on Opus 5.6?',
+    a: 'Thinking is always on for Opus 5.6 and requests that disable it return an error. Thinking tokens are billed as output tokens, so raising the effort level or asking for deeper reasoning increases the output line of your bill.',
+  },
+];
+---
+
+<article class="og">
+  <nav class="og-crumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span>/</span><a href="/opus-5-6/">Opus 5.6 calculator</a><span>/</span><span>Pricing guide</span>
+  </nav>
+
+  <header class="og-hero">
+    <span class="og-eyebrow">Claude Opus 5.6 pricing guide</span>
+    <h1>How the Claude Opus 5.6 cost estimate works</h1>
+    <p class="og-lead">
+      Opus 5.6 keeps Opus 5.5’s list prices — $4 per million input tokens and $20 per million output tokens — and adds Fast mode at double the rate.
+      Here is the exact math, how every multiplier stacks, and which model or plan is cheapest at your volume.
+    </p>
+    <div class="og-hero-actions">
+      <a class="og-btn og-btn-primary" href="/opus-5-6/">← Back to the calculator</a>
+      <span class="og-stamp">Prices checked Dec 25, 2026 · USD, before tax</span>
+    </div>
+  </header>
+
+  <section class="og-snapshot" aria-label="Default example snapshot">
+    <div class="og-snap-card og-snap-main">
+      <span>Default example</span>
+      <b>{fmt(r.monthly)}<small>/ month</small></b>
+      <p>{sample.requestsPerDay} requests/day × {sample.daysPerMonth} days · {fmt4(r.perRequest)} per request</p>
+    </div>
+    <div class="og-snap-card">
+      <span>Without prompt caching</span>
+      <b>{fmt(noCache.monthly)}<small>/ month</small></b>
+      <p>Caching saves {fmt(savings)}/mo ({savingsPct}%)</p>
+    </div>
+    <div class="og-snap-card">
+      <span>Cheapest plan at this volume</span>
+      <b>Pro <small>{fmt(planPrice(pro))}/mo</small></b>
+      <p>Break-even at about {proBreakEven} requests/day</p>
+    </div>
+  </section>
+
+  <section class="og-section">
+    <h2>How it works</h2>
+    <div class="og-steps">
+      {steps.map((s, i) => (
+        <div class="og-step">
+          <span class="og-step-num" aria-hidden="true">{i + 1}</span>
+          <div>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="og-section">
+    <h2>Worked example: {sample.requestsPerDay} Opus 5.6 requests a day</h2>
+    <p class="og-section-lead">
+      These are the calculator’s starting numbers. Each request sends {sample.inputTokens.toLocaleString('en-US')} input tokens
+      ({sample.cacheHitPct}% cache reads, {sample.cacheWritePct}% cache writes, the rest uncached) and receives
+      {sample.outputTokens.toLocaleString('en-US')} output tokens.
+    </p>
+    <div class="og-example">
+      <div class="og-example-math">
+        <div class="og-math-row">
+          <span>Uncached input <small>6,000 tok × $4.00/MTok</small></span>
+          <b>{fmt4(r.breakdown.uncachedInput)}</b>
+        </div>
+        <div class="og-math-row">
+          <span>Cache reads <small>21,000 tok × $0.20/MTok</small></span>
+          <b>{fmt4(r.breakdown.cacheReads)}</b>
+        </div>
+        <div class="og-math-row">
+          <span>Cache writes (5 min) <small>3,000 tok × $5.00/MTok</small></span>
+          <b>{fmt4(r.breakdown.cacheWrites)}</b>
+        </div>
+        <div class="og-math-row">
+          <span>Output <small>1,500 tok × $20.00/MTok</small></span>
+          <b>{fmt4(r.breakdown.output)}</b>
+        </div>
+        <div class="og-math-row og-math-total">
+          <span>Cost per request</span>
+          <b>{fmt4(r.perRequest)}</b>
+        </div>
+      </div>
+      <div class="og-example-month">
+        <span>Monthly total</span>
+        <b>{fmt(r.monthly)}</b>
+        <p>{sample.requestsPerDay} requests/day × {sample.daysPerMonth} working days = {totalRequests.toLocaleString('en-US')} requests</p>
+        <div class="og-mini-bars">
+          <div><span>Uncached input</span><i style={`width:${Math.max(3, (monthlyParts.uncached / r.monthly) * 100)}%`}></i><b>{fmt(monthlyParts.uncached)}</b></div>
+          <div><span>Cache reads</span><i class="is-teal" style={`width:${Math.max(3, (monthlyParts.reads / r.monthly) * 100)}%`}></i><b>{fmt(monthlyParts.reads)}</b></div>
+          <div><span>Cache writes</span><i class="is-amber" style={`width:${Math.max(3, (monthlyParts.writes / r.monthly) * 100)}%`}></i><b>{fmt(monthlyParts.writes)}</b></div>
+          <div><span>Output</span><i class="is-pink" style={`width:${Math.max(3, (monthlyParts.output / r.monthly) * 100)}%`}></i><b>{fmt(monthlyParts.output)}</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="og-section">
+    <h2>How Fast mode, Batch, cache and residency stack</h2>
+    <p class="og-section-lead">
+      Same example, switching only the pricing mode. On this usage ({sample.requestsPerDay} requests/day, {sample.daysPerMonth} days),
+      Opus 5.6 standard costs {fmt(r.monthly)} a month.
+    </p>
+    <div class="og-mode-grid">
+      <div class="og-mode-card">
+        <span>Standard</span>
+        <b>{fmt(r.monthly)}<small>/mo</small></b>
+        <p>$4 in / $20 out. Baseline for every comparison.</p>
+      </div>
+      <div class="og-mode-card">
+        <span>Batch API · −50%</span>
+        <b>{fmt(batch.monthly)}<small>/mo</small></b>
+        <p>$2 in / $10 out, asynchronous. Not available with Fast mode; caching discounts stack.</p>
+      </div>
+      <div class="og-mode-card is-fast">
+        <span>Fast mode · 2×</span>
+        <b>{fmt(fast.monthly)}<small>/mo</small></b>
+        <p>$8 in / $40 out for up to 2.5× faster output. On Google Cloud at launch; coming soon to the native Claude Platform.</p>
+      </div>
+    </div>
+    <div class="og-table-wrap">
+      <table class="og-table">
+        <thead>
+          <tr><th>Modifier</th><th>Effect on Opus 5.6</th><th>Stacks with</th><th>Does not combine with</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>Prompt caching</b></td><td>5-min write 1.25× input ($5); 1-hour write 2× ($8); reads $0.20</td><td>Standard, Batch, US-only</td><td>—</td></tr>
+          <tr><td><b>Batch API</b></td><td>−50% on input and output ($2 / $10)</td><td>Caching, US-only</td><td>Fast mode</td></tr>
+          <tr><td><b>Fast mode</b></td><td>2× all token rates ($8 / $40)</td><td>Caching, US-only</td><td>Batch API</td></tr>
+          <tr><td><b>US-only inference</b></td><td>+10% on every token category (1.1×)</td><td>Everything above</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="og-note">
+      Opus 5.6 has a 1M-token context window at standard rates — there is no long-context surcharge. Cloud marketplaces such as Google Cloud,
+      AWS and Microsoft Foundry set regional prices (US GovCloud cross-region add-ons exist), so compare those invoices with the Claude Platform
+      list prices used here.
+    </p>
+  </section>
+
+  <section class="og-section">
+    <h2>Opus 5.6, Sonnet 5.6 or Fable 5.2?</h2>
+    <div class="og-compare-cards">
+      {choices.map((c) => (
+        <div class:list={['og-compare-card', { 'is-pick': c.highlight }]}>
+          <h3>{c.name}</h3>
+          <span class="og-tag">{c.tag}</span>
+          <ul>
+            {c.points.map((p) => <li>{p}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <p class="og-note">
+      At the default effort, Anthropic reports Opus 5.6 scores 59 on Artificial Analysis Intelligence Index v5.1 versus Opus 5.5’s 45,
+      at a lower estimated cost per task; at Max effort it tops the chart at 65. It also reports FrontierCode 2.0 at 57.6% for Opus 5.6
+      versus 47.3% for Opus 5.5. Source: <a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" rel="noopener" target="_blank">Anthropic launch post</a>, Dec 21, 2026.
+    </p>
+  </section>
+
+  <section class="og-section">
+    <h2>API rates used (USD per million tokens)</h2>
+    <div class="og-table-wrap">
+      <table class="og-table">
+        <thead>
+          <tr><th>Model</th><th>Input</th><th>Output</th><th>Cache read</th><th>Write 5m</th><th>Write 1h</th><th>Batch in / out</th></tr>
+        </thead>
+        <tbody>
+          {OPUS_MODELS.map((m) => (
+            <tr>
+              <td><b>{m.name}</b><small>{m.note}</small></td>
+              <td data-label="Input">${m.input.toFixed(2)}</td>
+              <td data-label="Output">${m.output.toFixed(2)}</td>
+              <td data-label="Cache read">${m.cacheRead.toFixed(2)}</td>
+              <td data-label="Write 5m">${m.cacheWrite5m}</td>
+              <td data-label="Write 1h">${m.cacheWrite1h}</td>
+              <td data-label="Batch in / out">${m.batchInput.toFixed(2)} / ${m.batchOutput.toFixed(2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="og-note">
+      Fast mode: Opus 5.6 $8 in / $40 out; Fable 5.2 $16 in / $80 out. Haiku 5.5 prompts over 100K tokens bill at $0.50 input / $2.50 output /
+      $0.05 cache read / $0.625 write-5m / $1 write-1h per MTok. Claude plans: Pro $20/month ($17 annual), Max $100/month (5× Pro usage),
+      Ultra $200/month (10× Pro weekly usage). Holiday bonus: eligible paid plans get up to 2× usage limits from Dec 21, 2026 to Jan 3, 2027 (4 p.m. PT).
+    </p>
+  </section>
+
+  <section class="og-section" id="faq">
+    <h2>Questions &amp; answers</h2>
+    <div class="og-faq-list">
+      {[...faq, ...faqExtra].map((f) => (
+        <details class="og-faq">
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="og-sources">
+    <h2>Sources &amp; checked date</h2>
+    <ul>
+      <li><a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" rel="noopener" target="_blank">Introducing Claude Opus 5.6 and Claude Sonnet 5.6</a> — launch date, prices, Fast mode, holiday limits and benchmark figures.</li>
+      <li><a href="https://platform.claude.com/docs/en/about-claude/pricing" rel="noopener" target="_blank">Claude Platform pricing</a> — input, output, cache, Batch, Fast-mode and data-residency rates.</li>
+      <li><a href="https://platform.claude.com/docs/en/models/overview" rel="noopener" target="_blank">Models overview</a> — context window, max output, knowledge cutoff and default effort.</li>
+      <li><a href="https://claude.com/pricing" rel="noopener" target="_blank">Claude plans &amp; pricing</a> — Pro, Max and Ultra prices and usage multiples.</li>
+    </ul>
+    <p>All numbers were checked on December 25, 2026. Prices and limits can change — confirm on Anthropic’s pages before subscribing.</p>
+  </section>
+
+  <div class="og-cta">
+    <div>
+      <h2>Run your own numbers</h2>
+      <p>Change tokens, cache rates, pricing mode and plan billing, then see the monthly bill and cheapest option update live.</p>
+    </div>
+    <a class="og-btn og-btn-primary" href="/opus-5-6/">Open the calculator →</a>
+  </div>
+</article>
+
+<style>
+  .og { max-width: 960px; margin: 0 auto; padding: 34px 0 40px; text-align: left; }
+  .og-crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12.5px; color: var(--muted); margin-bottom: 18px; }
+  .og-crumbs a { color: inherit; }
+  .og-hero { padding: 8px 0 4px; }
+  .og-eyebrow { display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #9a4a06; background: #fff4e2; border-radius: 999px; padding: 4px 10px; }
+  .og-hero h1 { margin: 12px 0 10px; font-size: clamp(29px, 4.4vw, 43px); line-height: 1.1; letter-spacing: -0.025em; }
+  .og-lead { margin: 0; color: var(--fg-soft); font-size: 17px; line-height: 1.6; max-width: 760px; }
+  .og-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+  .og-stamp { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .og-btn { display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; border-radius: 999px; padding: 9px 16px; text-decoration: none; }
+  .og-btn-primary { background: #b45309; color: #fff; box-shadow: 0 8px 20px rgba(180, 83, 9, 0.26); }
+  .og-btn-primary:hover { background: #92400e; }
+
+  .og-snapshot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }
+  .og-snap-card { background: #fff; border: 1px solid #ece2d2; border-radius: 16px; padding: 15px 16px; }
+  .og-snap-card > span { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .og-snap-card b { display: block; margin: 5px 0 3px; font-size: 26px; letter-spacing: -0.7px; color: var(--fg); }
+  .og-snap-card b small { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 4px; letter-spacing: 0; }
+  .og-snap-card p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+  .og-snap-main { background: linear-gradient(155deg, #1d1407 0%, #7a3306 62%, #d97706 100%); border-color: transparent; color: #fff; box-shadow: 0 12px 26px rgba(154, 74, 6, 0.26); }
+  .og-snap-main > span, .og-snap-main p { color: #ffe3b8; }
+  .og-snap-main b { color: #fff; }
+
+  .og-section { margin-top: 36px; }
+  .og-section h2, .og-sources h2 { font-size: 23px; letter-spacing: -0.5px; margin: 0 0 12px; }
+  .og-section-lead { margin: 0 0 14px; color: var(--fg-soft); font-size: 14.5px; line-height: 1.6; }
+  .og-steps { display: grid; gap: 10px; }
+  .og-step { display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid #ece2d2; border-radius: 16px; padding: 16px 18px; }
+  .og-step-num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #fff4e2; color: #9a4a06; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
+  .og-step h3 { margin: 1px 0 5px; font-size: 16px; }
+  .og-step p { margin: 0; color: var(--fg-soft); font-size: 14px; line-height: 1.6; }
+
+  .og-example { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); gap: 14px; align-items: stretch; }
+  .og-example-math, .og-example-month { background: #fff; border: 1px solid #ece2d2; border-radius: 16px; padding: 16px 18px; }
+  .og-math-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f3ede3; font-size: 13px; }
+  .og-math-row span { color: var(--fg-soft); }
+  .og-math-row small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .og-math-row b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .og-math-total { border-bottom: 0; padding-bottom: 0; font-weight: 800; }
+  .og-math-total span { color: var(--fg); }
+  .og-example-month { display: flex; flex-direction: column; background: #fffcf6; }
+  .og-example-month > span { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .og-example-month > b { font-size: 34px; letter-spacing: -1px; margin: 4px 0 4px; }
+  .og-example-month > p { margin: 0 0 12px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .og-mini-bars { display: grid; gap: 8px; margin-top: auto; }
+  .og-mini-bars div { display: grid; grid-template-columns: 88px minmax(0, 1fr) 52px; gap: 8px; align-items: center; font-size: 11.5px; color: var(--fg-soft); }
+  .og-mini-bars i { display: block; height: 6px; min-width: 3px; border-radius: 999px; background: #e8a24a; }
+  .og-mini-bars i.is-teal { background: #10b981; }
+  .og-mini-bars i.is-amber { background: #f59e0b; }
+  .og-mini-bars i.is-pink { background: #d946ef; }
+  .og-mini-bars b { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .og-mode-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .og-mode-card { background: #fff; border: 1px solid #ece2d2; border-radius: 16px; padding: 15px 16px; display: flex; flex-direction: column; gap: 3px; }
+  .og-mode-card > span { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .og-mode-card b { font-size: 25px; letter-spacing: -0.6px; margin: 4px 0 3px; }
+  .og-mode-card b small { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 3px; letter-spacing: 0; }
+  .og-mode-card p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  .og-mode-card.is-fast { border-color: #e7b76a; background: #fffcf5; }
+
+  .og-compare-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .og-compare-card { background: #fff; border: 1px solid #ece2d2; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .og-compare-card.is-pick { border-color: #e7b76a; box-shadow: 0 10px 24px rgba(217, 119, 6, 0.12); background: #fffcf5; }
+  .og-compare-card h3 { margin: 0; font-size: 16px; }
+  .og-compare-card ul { margin: 0; padding-left: 17px; display: grid; gap: 6px; }
+  .og-compare-card li { font-size: 12.5px; line-height: 1.5; color: var(--fg-soft); }
+  .og-tag { align-self: flex-start; font-size: 11px; font-weight: 800; color: #9a4a06; background: #fff4e2; border-radius: 999px; padding: 3px 8px; }
+  .og-note { margin: 12px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+  .og-note a, .og-sources a { color: #9a4a06; font-weight: 600; }
+
+  .og-table-wrap { overflow-x: auto; background: #fff; border: 1px solid #ece2d2; border-radius: 16px; margin-top: 10px; }
+  .og-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 620px; }
+  .og-table th { text-align: left; color: var(--muted); font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 12px 12px 9px; border-bottom: 1px solid #ece2d2; white-space: nowrap; }
+  .og-table td { text-align: left; padding: 11px 12px; border-bottom: 1px solid #f3ede3; font-variant-numeric: tabular-nums; font-weight: 700; vertical-align: top; }
+  .og-table tr:last-child td { border-bottom: 0; }
+  .og-table td b { display: block; font-size: 12.5px; }
+  .og-table td small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; line-height: 1.35; margin-top: 2px; min-width: 190px; }
+
+  .og-faq-list { display: grid; gap: 9px; }
+  .og-faq { background: #fff; border: 1px solid #ece2d2; border-radius: 14px; padding: 0 16px; }
+  .og-faq summary { cursor: pointer; padding: 14px 0; font-weight: 800; font-size: 14.5px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  .og-faq summary::-webkit-details-marker { display: none; }
+  .og-faq summary::after { content: '+'; flex: none; color: #b45309; font-size: 19px; line-height: 1; }
+  .og-faq[open] summary::after { content: '−'; }
+  .og-faq p { margin: 0 0 15px; color: var(--fg-soft); font-size: 14px; line-height: 1.65; }
+
+  .og-sources { margin-top: 34px; padding: 18px 20px; background: #faf6ef; border: 1px solid #ece2d2; border-radius: 16px; }
+  .og-sources h2 { font-size: 17px; margin-bottom: 8px; }
+  .og-sources ul { margin: 0 0 8px; padding-left: 18px; }
+  .og-sources li { font-size: 13px; line-height: 1.7; color: var(--fg-soft); }
+  .og-sources p { margin: 0; font-size: 12px; color: var(--muted); }
+
+  .og-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 26px; padding: 20px 22px; background: linear-gradient(155deg, #1d1407 0%, #7a3306 62%, #d97706 100%); border-radius: 18px; color: #fff; box-shadow: 0 16px 36px rgba(154, 74, 6, 0.26); }
+  .og-cta h2 { margin: 0 0 4px; font-size: 20px; color: #fff; }
+  .og-cta p { margin: 0; font-size: 13px; color: #ffe3b8; max-width: 520px; }
+  .og-cta .og-btn-primary { background: #fff; color: #9a4a06; box-shadow: none; }
+
+  @media (max-width: 760px) {
+    .og-snapshot { grid-template-columns: 1fr; }
+    .og-example { grid-template-columns: 1fr; }
+    .og-mode-grid { grid-template-columns: 1fr; }
+    .og-compare-cards { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .og { padding-top: 24px; }
+    .og-lead { font-size: 15.5px; }
+    .og-step { padding: 14px; }
+    .og-table-wrap { overflow-x: visible; background: transparent; border: 0; border-radius: 0; }
+    .og-table { min-width: 0; }
+    .og-table thead { display: none; }
+    .og-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 12px 14px; margin-bottom: 8px; background: #fff; border: 1px solid #ece2d2; border-radius: 14px; }
+    .og-table td { border: 0; padding: 0; }
+    .og-table td::before { content: attr(data-label); display: block; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 1px; }
+    .og-table td:first-child { grid-column: 1 / -1; }
+    .og-table td:first-child::before { display: none; }
+    .og-table td small { min-width: 0; }
+    .og-cta { padding: 18px; }
+    .og-cta .og-btn { width: 100%; }
+  }
+</style>

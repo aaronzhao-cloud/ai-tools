@@ -1,0 +1,821 @@
+---
+import {
+  OPUS_MODELS,
+  OPUS_MODEL_BY_ID,
+  CURRENT_LINEUP,
+  CLAUDE_PLANS,
+  calculateOpusCost,
+  compareModels,
+  recommendPlan,
+  planPrice,
+  breakEvenRequestsPerDay,
+  type OpusCostInput,
+} from '../../lib/opus56';
+
+interface Props {
+  locale?: string;
+}
+const defaults: OpusCostInput = {
+  modelId: 'opus-5-6',
+  mode: 'standard',
+  requestsPerDay: 40,
+  inputTokens: 30000,
+  outputTokens: 1500,
+  cacheHitPct: 70,
+  cacheWritePct: 10,
+  cacheTtl: '5m',
+  usOnly: false,
+  daysPerMonth: 22,
+};
+const fmt = (n: number) => '$' + n.toFixed(2);
+const fmt4 = (n: number) => '$' + n.toFixed(4);
+const pct = (part: number, whole: number) => (whole > 0 ? Math.max(1, Math.round((part / whole) * 100)) : 0);
+const fmtBreak = (n: number | null) => (n == null ? '—' : `${n}/day`);
+
+const initial = calculateOpusCost(defaults);
+const noCacheInitial = calculateOpusCost({ ...defaults, cacheHitPct: 0, cacheWritePct: 0 });
+const initialSavings = Math.max(0, noCacheInitial.monthly - initial.monthly);
+const initialSavingsPct = noCacheInitial.monthly > 0 ? Math.round((initialSavings / noCacheInitial.monthly) * 100) : 0;
+const initialRec = recommendPlan(initial.monthly, 'monthly');
+const initialCompare = compareModels(defaults);
+const initialMax = Math.max(initial.monthly, 200, 1);
+const bd = initial.breakdown;
+const mb = {
+  uncached: bd.uncachedInput * initial.totalRequests,
+  reads: bd.cacheReads * initial.totalRequests,
+  writes: bd.cacheWrites * initial.totalRequests,
+  output: bd.output * initial.totalRequests,
+};
+const proPlan = CLAUDE_PLANS.find((p) => p.id === 'pro')!;
+const maxPlan = CLAUDE_PLANS.find((p) => p.id === 'max')!;
+const ultraPlan = CLAUDE_PLANS.find((p) => p.id === 'ultra')!;
+const compareRows = [
+  { id: 'api', label: 'API pay-as-you-go', cost: initial.monthly },
+  { id: 'pro', label: 'Pro plan', cost: planPrice(proPlan, 'monthly') },
+  { id: 'max', label: 'Max plan', cost: planPrice(maxPlan, 'monthly') },
+  { id: 'ultra', label: 'Ultra plan', cost: planPrice(ultraPlan, 'monthly') },
+];
+const initialBreakEven = {
+  pro: breakEvenRequestsPerDay(planPrice(proPlan, 'monthly'), initial.perRequest, defaults.daysPerMonth),
+  max: breakEvenRequestsPerDay(planPrice(maxPlan, 'monthly'), initial.perRequest, defaults.daysPerMonth),
+  ultra: breakEvenRequestsPerDay(planPrice(ultraPlan, 'monthly'), initial.perRequest, defaults.daysPerMonth),
+};
+const deltaText = (deltaPct: number | null, isSelected: boolean) => {
+  if (isSelected) return 'your current pick';
+  if (deltaPct == null) return '—';
+  if (deltaPct === 0) return 'same price';
+  if (deltaPct > 0) return `+${deltaPct}% vs Opus 5.6`;
+  return `${Math.abs(deltaPct)}% less than Opus 5.6`;
+};
+const bench: { label: string; a: string; b: string | null; delta: string; note: string }[] = [
+  { label: 'FrontierCode 2.0 · agentic coding', a: '57.6%', b: '47.3%', delta: '+10.3 pts', note: 'Opus 5.6 vs Opus 5.5, xhigh effort' },
+  { label: 'AA Intelligence Index v5.1 · Medium effort', a: '59', b: '45', delta: '+14 pts', note: 'Anthropic says Opus 5.6 scores higher at a lower cost per task' },
+  { label: 'AA Intelligence Index v5.1 · Max effort', a: '65', b: null, delta: 'Top of chart', note: 'Highest score in Anthropic’s launch chart; no Opus 5.5 figure shown at this effort' },
+  { label: 'Knowledge cutoff', a: 'Oct 2026', b: 'Jun 2026', delta: '+4 months', note: 'Applies to both Opus 5.6 and Sonnet 5.6' },
+];
+---
+
+<div class="op" id="op-root">
+  <div class="op-topbar">
+    <div class="op-pills">
+      <span class="op-pill op-pill-live"><i></i>Live estimate</span>
+      <span class="op-pill">Official Anthropic list prices · Dec 25, 2026</span>
+      <span class="op-pill">Runs in your browser</span>
+    </div>
+    <button type="button" class="op-reset" id="op-reset">Reset</button>
+  </div>
+
+  <div class="op-presets" role="group" aria-label="Quick usage presets">
+    <span class="op-presets-label">Quick start</span>
+    <button type="button" class="op-preset" data-preset="light">Light <small>10 req/day</small></button>
+    <button type="button" class="op-preset is-active" data-preset="daily">Daily coding <small>40 req/day</small></button>
+    <button type="button" class="op-preset" data-preset="heavy">Heavy agent <small>100 req/day</small></button>
+    <button type="button" class="op-preset" data-preset="fast">Fast mode <small>60 req/day · 2×</small></button>
+  </div>
+
+  <div class="op-grid">
+    <section class="op-card op-inputs" aria-labelledby="op-title">
+      <div class="op-head">
+        <div>
+          <h2 id="op-title">Your Opus 5.6 usage</h2>
+          <p>Change any setting — the estimate updates instantly.</p>
+        </div>
+      </div>
+
+      <label class="op-field op-field-wide" for="op-model">
+        <span>Model</span>
+        <select id="op-model">
+          {OPUS_MODELS.map((m) => (
+            <option value={m.id} data-note={m.note} selected={m.id === defaults.modelId}>{m.name}</option>
+          ))}
+        </select>
+        <small id="op-model-note">{OPUS_MODELS[0].note}</small>
+      </label>
+
+      <div class="op-field op-field-wide">
+        <span>Pricing mode</span>
+        <div class="op-seg" role="group" aria-label="Pricing mode">
+          <button type="button" data-mode="standard" class="is-active">Standard</button>
+          <button type="button" data-mode="batch">Batch <small>−50%</small></button>
+          <button type="button" data-mode="fast" id="op-fast-btn">Fast mode <small>2×</small></button>
+        </div>
+        <small id="op-mode-note">List price. Thinking is always on, and thinking tokens bill as output tokens.</small>
+      </div>
+
+      <div class="op-fields">
+        <label class="op-field" for="op-req">
+          <span>Requests per day</span>
+          <div class="op-unit">
+            <input id="op-req" type="number" min="0" max="100000" step="1" value={defaults.requestsPerDay} inputmode="numeric" />
+            <i>requests</i>
+          </div>
+          <small>A prompt with tool calls can make several requests.</small>
+        </label>
+
+        <label class="op-field" for="op-days">
+          <span>Working days per month</span>
+          <div class="op-unit">
+            <input id="op-days" type="number" min="0" max="31" step="1" value={defaults.daysPerMonth} inputmode="numeric" />
+            <i>days</i>
+          </div>
+          <small>Use 30 if you run agents every day.</small>
+        </label>
+
+        <label class="op-field" for="op-in">
+          <span>Input tokens per request</span>
+          <div class="op-unit">
+            <input id="op-in" type="number" min="0" max="10000000" step="1000" value={defaults.inputTokens} inputmode="numeric" />
+            <i>tokens</i>
+          </div>
+          <small>Conversation, files, tool output and thinking history sent each time.</small>
+        </label>
+
+        <label class="op-field" for="op-out">
+          <span>Output tokens per request</span>
+          <div class="op-unit">
+            <input id="op-out" type="number" min="0" max="10000000" step="100" value={defaults.outputTokens} inputmode="numeric" />
+            <i>tokens</i>
+          </div>
+          <small>Code, answer and thinking tokens the model writes back.</small>
+        </label>
+
+        <label class="op-field" for="op-hit">
+          <span>Cache hit rate</span>
+          <div class="op-unit">
+            <input id="op-hit" type="number" min="0" max="100" step="1" value={defaults.cacheHitPct} inputmode="decimal" />
+            <i>% of input</i>
+          </div>
+          <small>Share of input tokens read from the prompt cache at $0.20 / MTok.</small>
+        </label>
+
+        <label class="op-field" for="op-write">
+          <span>Cache write rate</span>
+          <div class="op-unit">
+            <input id="op-write" type="number" min="0" max="100" step="1" value={defaults.cacheWritePct} inputmode="decimal" />
+            <i>% of input</i>
+          </div>
+          <small>Share written to the prompt cache. The TTL below sets its price.</small>
+        </label>
+      </div>
+
+      <div class="op-options">
+        <div class="op-field">
+          <span>Cache write TTL</span>
+          <div class="op-seg op-seg-sm" role="group" aria-label="Cache write TTL">
+            <button type="button" data-ttl="5m" class="is-active">5 min <small>1.25×</small></button>
+            <button type="button" data-ttl="1h">1 hour <small>2×</small></button>
+          </div>
+        </div>
+        <label class="op-check" for="op-usonly">
+          <input id="op-usonly" type="checkbox" />
+          <span><b>US-only inference</b><small>+10% on every token category (inference_geo = us)</small></span>
+        </label>
+      </div>
+
+      <p class="op-input-note">Tip: the API response reports real token and cache counts; swap your own averages in. Fast mode and Batch cannot be combined. Prices are USD before tax.</p>
+    </section>
+
+    <div class="op-out">
+      <section class="op-result" aria-live="polite" aria-atomic="true">
+        <div class="op-result-top">
+          <span class="op-kicker">Estimated API cost</span>
+          <span class="op-result-tag" id="op-eff-tag">Opus 5.6 · Standard</span>
+        </div>
+        <div class="op-big"><span id="op-monthly">{fmt(initial.monthly)}</span><small>/ month</small></div>
+        <div class="op-sub"><span id="op-perday">{fmt(initial.perDay)} / day</span><span>·</span><span id="op-perreq">{fmt4(initial.perRequest)} / request</span></div>
+        <div class="op-saving">
+          <span class="op-saving-spark" aria-hidden="true">✦</span>
+          <span id="op-savings">Prompt caching saves {fmt(initialSavings)}/mo ({initialSavingsPct}%)</span>
+        </div>
+        <div class="op-breakdown">
+          <div class="op-bd-row">
+            <div class="op-bd-head"><span>Uncached input</span><b id="op-bd-uncached">{fmt(mb.uncached)}</b></div>
+            <div class="op-bar"><i class="op-bd-a" id="op-bar-uncached" style={`width:${pct(bd.uncachedInput, initial.perRequest)}%`}></i></div>
+          </div>
+          <div class="op-bd-row">
+            <div class="op-bd-head"><span>Cache reads</span><b id="op-bd-reads">{fmt(mb.reads)}</b></div>
+            <div class="op-bar"><i class="op-bd-b" id="op-bar-reads" style={`width:${pct(bd.cacheReads, initial.perRequest)}%`}></i></div>
+          </div>
+          <div class="op-bd-row">
+            <div class="op-bd-head"><span>Cache writes</span><b id="op-bd-writes">{fmt(mb.writes)}</b></div>
+            <div class="op-bar"><i class="op-bd-c" id="op-bar-writes" style={`width:${pct(bd.cacheWrites, initial.perRequest)}%`}></i></div>
+          </div>
+          <div class="op-bd-row">
+            <div class="op-bd-head"><span>Output</span><b id="op-bd-output">{fmt(mb.output)}</b></div>
+            <div class="op-bar"><i class="op-bd-d" id="op-bar-output" style={`width:${pct(bd.output, initial.perRequest)}%`}></i></div>
+          </div>
+        </div>
+        <p class="op-breakdown-note">Monthly breakdown by token type. Per-request cost is shown above.</p>
+        <div class="op-result-actions">
+          <button type="button" class="op-copy" id="op-copy">Copy estimate</button>
+          <span class="op-copy-state" id="op-copy-state" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="op-rec" id="op-rec">
+        <span class="op-kicker">Cheapest option by price</span>
+        <h3 id="op-rec-headline">{initialRec.headline}</h3>
+        <p id="op-rec-detail">{initialRec.detail}</p>
+      </section>
+
+      <section class="op-compare">
+        <div class="op-compare-head">
+          <h3>API estimate vs Claude plans</h3>
+          <div class="op-billing" role="group" aria-label="Plan billing period">
+            <button type="button" class="is-active" data-billing="monthly">Monthly</button>
+            <button type="button" data-billing="annual">Annual</button>
+          </div>
+        </div>
+        <div class="op-compare-list">
+          {compareRows.map((row) => (
+            <div class:list={['op-compare-row', { 'is-rec': initialRec.id === row.id }]} data-row={row.id}>
+              <span class="op-compare-label">{row.label}</span>
+              <div class="op-bar op-bar-lg"><i style={`width:${Math.max(2, Math.round((row.cost / initialMax) * 100))}%`}></i></div>
+              <b data-val={row.id}>{fmt(row.cost)}</b>
+            </div>
+          ))}
+        </div>
+        <div class="op-breakeven">
+          <span class="op-breakeven-label">Plan beats API from</span>
+          <b>Pro <em id="op-be-pro">{fmtBreak(initialBreakEven.pro)}</em></b>
+          <b>Max <em id="op-be-max">{fmtBreak(initialBreakEven.max)}</em></b>
+          <b>Ultra <em id="op-be-ultra">{fmtBreak(initialBreakEven.ultra)}</em></b>
+        </div>
+        <p class="op-fine">Annual Pro is $17/mo billed $200/year. Plans use rolling 5-hour and weekly limits, not a fixed token allowance, so the break-even is a price comparison only.</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="op-models" aria-labelledby="op-models-title">
+    <div class="op-section-head">
+      <div>
+        <h2 id="op-models-title">Same usage on other Claude models</h2>
+        <p>Your token and cache mix priced at each model’s standard list rate. Switch the model above to run the full estimate on it.</p>
+      </div>
+      <span class="op-stamp">Standard rates · Dec 25, 2026</span>
+    </div>
+    <div class="op-cmp-grid">
+      {initialCompare.map((m) => (
+        <article class:list={['op-cmp', { 'is-sel': m.isSelected }]} data-cmp={m.id}>
+          <div class="op-cmp-top">
+            <b>{m.short}</b>
+            <span class="op-cmp-delta" data-cmp-delta={m.id}>{deltaText(m.deltaPct, m.isSelected)}</span>
+          </div>
+          <div class="op-cmp-cost" data-cmp-cost={m.id}>{fmt(m.monthly)}<small>/mo</small></div>
+          <small class="op-cmp-note">{OPUS_MODEL_BY_ID[m.id].input} in / {OPUS_MODEL_BY_ID[m.id].output} out per MTok</small>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="op-lineup" aria-labelledby="op-lineup-title">
+    <h2 id="op-lineup-title">Opus 5.6 vs Sonnet 5.6, Fable 5.2 and Haiku 5.5</h2>
+    <div class="op-table-wrap">
+      <table class="op-table">
+        <thead>
+          <tr>
+            <th>Model</th><th>Input / MTok</th><th>Output / MTok</th><th>Fast mode</th><th>Context</th><th>Max output</th><th>Knowledge cutoff</th><th>Default effort</th>
+          </tr>
+        </thead>
+        <tbody>
+          {CURRENT_LINEUP.map((m) => (
+            <tr class:list={{ 'is-hero': m.id === 'opus-5-6' }}>
+              <td data-label="Model"><b>{m.name}</b><small>{m.bestFor}</small></td>
+              <td data-label="Input / MTok">${m.input.toFixed(2)}</td>
+              <td data-label="Output / MTok">${m.output.toFixed(2)}</td>
+              <td data-label="Fast mode">{m.fastInput != null && m.fastOutput != null ? `$${m.fastInput} / $${m.fastOutput}` : '—'}</td>
+              <td data-label="Context">{m.context}</td>
+              <td data-label="Max output">{m.maxOutput}</td>
+              <td data-label="Knowledge cutoff">{m.cutoff}</td>
+              <td data-label="Default effort">{m.effort}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="op-fine">Both Opus 5.6 and Sonnet 5.6 launched Dec 21, 2026 with a 1M-token context window billed at standard rates across the full window. Fast mode for Opus 5.6 is on Google Cloud at launch and coming soon to the native Claude Platform. Sources: <a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" rel="noopener" target="_blank">Anthropic launch post</a> · <a href="https://platform.claude.com/docs/en/models/overview" rel="noopener" target="_blank">models overview</a> — checked Dec 25, 2026.</p>
+  </section>
+
+  <section class="op-bench" aria-labelledby="op-bench-title">
+    <div class="op-section-head">
+      <div>
+        <h2 id="op-bench-title">What changed from Opus 5.5 to Opus 5.6</h2>
+        <p>Same list price, new model. Numbers below are Anthropic’s own launch figures, Opus 5.6 next to Opus 5.5.</p>
+      </div>
+      <span class="op-stamp">Anthropic · Dec 21, 2026</span>
+    </div>
+    <div class="op-bench-grid">
+      {bench.map((b) => (
+        <article class="op-bench-card">
+          <span class="op-bench-label">{b.label}</span>
+          <div class="op-bench-nums"><b>{b.a}</b>{b.b && <em>vs {b.b}</em>}</div>
+          <span class="op-bench-delta">{b.delta}</span>
+          <small>{b.note}</small>
+        </article>
+      ))}
+    </div>
+    <p class="op-fine">At Medium effort Anthropic reports Opus 5.6 scores 59 on Artificial Analysis Intelligence Index v5.1 versus Opus 5.5’s 45, at a lower cost per task; at Max effort it tops the chart at 65. Source: <a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" rel="noopener" target="_blank">Introducing Claude Opus 5.6 and Sonnet 5.6</a> — checked Dec 25, 2026.</p>
+  </section>
+
+  <section class="op-rates" aria-labelledby="op-rates-title">
+    <h2 id="op-rates-title">Opus 5.6 rate card</h2>
+    <div class="op-table-wrap">
+      <table class="op-table op-table-rates">
+        <thead>
+          <tr><th>Charge</th><th>Rate</th><th>How it applies</th></tr>
+        </thead>
+        <tbody>
+          <tr><td data-label="Charge"><b>Standard input</b></td><td data-label="Rate">$4.00 / MTok</td><td data-label="Applies">Full 1M context, no long-context surcharge</td></tr>
+          <tr><td data-label="Charge"><b>Standard output</b></td><td data-label="Rate">$20.00 / MTok</td><td data-label="Applies">Includes thinking tokens — thinking is always on</td></tr>
+          <tr><td data-label="Charge"><b>Cache read</b></td><td data-label="Rate">$0.20 / MTok</td><td data-label="Applies">Prompt-cache hit, 0.05× the input price</td></tr>
+          <tr><td data-label="Charge"><b>Cache write · 5 min</b></td><td data-label="Rate">$5.00 / MTok</td><td data-label="Applies">1.25× input; pays for itself after one cache read</td></tr>
+          <tr><td data-label="Charge"><b>Cache write · 1 hour</b></td><td data-label="Rate">$8.00 / MTok</td><td data-label="Applies">2× input; pays for itself after two cache reads</td></tr>
+          <tr><td data-label="Charge"><b>Batch API</b></td><td data-label="Rate">$2.00 in / $10.00 out</td><td data-label="Applies">50% off, asynchronous; cannot be combined with Fast mode</td></tr>
+          <tr><td data-label="Charge"><b>Fast mode</b></td><td data-label="Rate">$8.00 in / $40.00 out</td><td data-label="Applies">Up to 2.5× speed; Google Cloud at launch, coming soon to the Claude Platform</td></tr>
+          <tr><td data-label="Charge"><b>US-only inference</b></td><td data-label="Rate">+10%</td><td data-label="Applies">1.1× on every token category when inference_geo = us</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="op-fine">Claude 5.6 keeps the 5.5 list prices on the Claude Platform, and all paid Claude plans (Pro $20/mo, Max $100/mo, Ultra $200/mo) include Opus 5.6; the Free plan defaults to Sonnet 5.6. Holiday bonus: eligible paid plans get up to 2× usage limits from Dec 21, 2026 to Jan 3, 2027 (4 p.m. PT) — plan limits, not list prices. Cloud-marketplace regional pricing, volume discounts and taxes are not included. Sources: <a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" rel="noopener" target="_blank">Claude Opus 5.6 launch</a> · <a href="https://platform.claude.com/docs/en/about-claude/pricing" rel="noopener" target="_blank">Claude Platform pricing</a> · <a href="https://claude.com/pricing" rel="noopener" target="_blank">Claude plans</a> — checked Dec 25, 2026.</p>
+  </section>
+
+  <div class="op-mobile-bar" aria-hidden="true">
+    <div><span>Opus 5.6 estimate</span><b id="op-mb-cost">{fmt(initial.monthly)}/mo</b></div>
+    <div><span>Cheapest</span><b id="op-mb-rec">{initialRec.id === 'api' ? 'API' : `${initialRec.name.replace('Claude ', '')} · $${initialRec.price}/mo`}</b></div>
+  </div>
+</div>
+
+<style>
+  #op-root {
+    --op-ink: #1b1408;
+    --op-accent: #d97706;
+    --op-accent-dark: #9a4a06;
+    --op-accent-soft: #fff4e2;
+    --op-line: #ece2d2;
+    --op-line-strong: #dccdb6;
+    --op-card: #fffdfa;
+    --op-soft: #faf6ef;
+    font-size: 15px;
+  }
+  .op-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .op-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .op-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted); background: var(--op-soft); border: 1px solid var(--op-line); border-radius: 999px; padding: 5px 11px; }
+  .op-pill-live { color: #8a4a00; background: #fff7e6; border-color: #f3d187; }
+  .op-pill-live i { width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2); }
+  .op-reset { flex: none; border: 1px solid var(--op-line-strong); background: #fff; color: var(--fg-soft); font: inherit; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .op-reset:hover { border-color: var(--op-accent); color: var(--op-accent-dark); }
+  .op-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .op-presets-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+  .op-preset { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--op-line-strong); background: #fff; color: var(--fg-soft); font: inherit; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 6px 12px; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease; }
+  .op-preset small { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .op-preset:hover { border-color: var(--op-accent); color: var(--op-accent-dark); }
+  .op-preset.is-active { background: var(--op-ink); border-color: var(--op-ink); color: #fff; box-shadow: 0 4px 12px rgba(27, 20, 8, 0.2); }
+  .op-preset.is-active small { color: #f5d9ae; }
+  .op-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 18px; align-items: start; }
+  .op-card { background: var(--op-card); border: 1px solid var(--op-line); border-radius: 20px; padding: 20px; }
+  .op-head { margin-bottom: 16px; }
+  .op-head h2 { margin: 0 0 4px !important; font-size: 20px !important; }
+  .op-head p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .op-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .op-field > span { font-size: 13px; font-weight: 700; color: var(--fg-soft); }
+  .op-field small { color: var(--muted); font-size: 12px; line-height: 1.45; }
+  .op-field-wide { margin-bottom: 14px; }
+  .op-field-wide select { width: 100%; font-weight: 700; }
+  .op-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .op-unit { display: flex; align-items: stretch; border: 1px solid var(--op-line-strong); border-radius: 11px; background: #fff; overflow: hidden; }
+  .op-unit:focus-within { border-color: var(--op-accent); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16); }
+  .op-unit input { border: 0 !important; box-shadow: none !important; background: transparent !important; flex: 1; min-width: 0; width: 100%; padding: 9px 10px; font-weight: 700; }
+  .op-unit i { display: flex; align-items: center; padding: 0 10px; font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--muted); background: var(--op-soft); border-left: 1px solid var(--op-line); white-space: nowrap; }
+  .op-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 4px; background: var(--op-soft); border: 1px solid var(--op-line); border-radius: 13px; }
+  .op-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid transparent; background: transparent; color: var(--fg-soft); font: inherit; font-size: 12.5px; font-weight: 800; border-radius: 9px; padding: 8px 6px; cursor: pointer; white-space: nowrap; }
+  .op-seg button small { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .op-seg button:hover:not(:disabled) { color: var(--op-accent-dark); }
+  .op-seg button.is-active { background: #fff; border-color: #e7c99d; color: var(--op-ink); box-shadow: 0 1px 4px rgba(96, 62, 12, 0.14); }
+  .op-seg button.is-active small { color: var(--op-accent-dark); }
+  .op-seg button:disabled { opacity: 0.42; cursor: not-allowed; }
+  .op-seg-sm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .op-options { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 14px; }
+  .op-check { display: flex; gap: 9px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--op-line); border-radius: 12px; background: var(--op-soft); cursor: pointer; }
+  .op-check input { margin-top: 2px; accent-color: var(--op-accent); width: 16px; height: 16px; }
+  .op-check span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .op-check b { font-size: 12.5px; color: var(--fg-soft); }
+  .op-check small { color: var(--muted); font-size: 11px; line-height: 1.4; }
+  .op-input-note { margin: 16px 0 0; padding-top: 14px; border-top: 1px dashed var(--op-line); color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+  .op-out { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .op-result { background: linear-gradient(155deg, #1d1407 0%, #7a3306 62%, #d97706 100%); color: #fff; border-radius: 20px; padding: 20px; box-shadow: 0 18px 42px rgba(154, 74, 6, 0.28); }
+  .op-result-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .op-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
+  .op-result .op-kicker { color: #ffe3b8; opacity: 1; }
+  .op-result-tag { font-size: 11.5px; font-weight: 700; color: #fff; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+  .op-big { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; line-height: 1.05; }
+  .op-big span { font-size: clamp(38px, 5vw, 52px); font-weight: 800; letter-spacing: -1.5px; }
+  .op-big small { font-size: 14px; font-weight: 600; color: #ffe3b8; }
+  .op-sub { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; color: #fff3df; font-size: 12.5px; font-weight: 600; }
+  .op-saving { display: inline-flex; align-items: center; gap: 6px; margin-top: 11px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.24); color: #fffaf2; font-size: 11.5px; font-weight: 700; }
+  .op-saving-spark { color: #ffd166; }
+  .op-breakdown { margin-top: 16px; display: grid; gap: 10px; }
+  .op-bd-head { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: #fff3df; margin-bottom: 4px; }
+  .op-bd-head b { color: #fff; font-variant-numeric: tabular-nums; }
+  .op-bar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+  .op-bar i { display: block; height: 100%; border-radius: 999px; transition: width 0.18s ease; }
+  .op-bd-a { background: #ffc078; }
+  .op-bd-b { background: #6ee7d4; }
+  .op-bd-c { background: #ffd166; }
+  .op-bd-d { background: #f9a8d4; }
+  .op-breakdown-note { margin: 12px 0 0; color: #ffe3c2; font-size: 11.5px; }
+  .op-result-actions { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .op-copy { border: 1px solid rgba(255, 255, 255, 0.38); background: rgba(255, 255, 255, 0.16); color: #fff; font: inherit; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 6px 14px; cursor: pointer; transition: background 0.15s ease; }
+  .op-copy:hover { background: rgba(255, 255, 255, 0.26); }
+  .op-copy-state { font-size: 11.5px; font-weight: 700; color: #ffe3b8; }
+  .op-rec { background: #ecfdf5; border: 1px solid #b7ebd2; border-radius: 16px; padding: 16px 18px; }
+  .op-rec .op-kicker { color: #0a6b4c; opacity: 1; }
+  .op-rec h3 { margin: 6px 0 5px !important; font-size: 17px !important; line-height: 1.35; color: #064e3b; }
+  .op-rec p { margin: 0; color: #276749; font-size: 13px; line-height: 1.5; }
+  .op-compare { background: #fff; border: 1px solid var(--op-line); border-radius: 16px; padding: 16px 18px; }
+  .op-compare-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .op-compare h3 { margin: 0 !important; font-size: 15px !important; }
+  .op-billing { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--op-soft); border: 1px solid var(--op-line); }
+  .op-billing button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+  .op-billing button.is-active { background: #fff; color: var(--op-accent-dark); box-shadow: 0 1px 4px rgba(16, 24, 40, 0.12); }
+  .op-compare-list { display: grid; gap: 9px; }
+  .op-compare-row { display: grid; grid-template-columns: 172px minmax(0, 1fr) 60px; align-items: center; gap: 10px; font-size: 12.5px; color: var(--fg-soft); }
+  .op-compare-row b { text-align: right; font-variant-numeric: tabular-nums; color: var(--fg); }
+  .op-compare-row.is-rec { font-weight: 800; color: #0a6b4c; }
+  .op-compare-row.is-rec b { color: #0a6b4c; }
+  .op-compare-row .op-bar { background: #f3ece0; }
+  .op-compare-row .op-bar i { background: #dcc09a; }
+  .op-compare-row.is-rec .op-bar i { background: #10b981; }
+  .op-breakeven { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--op-line); font-size: 11.5px; color: var(--muted); }
+  .op-breakeven-label { font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; font-size: 10.5px; }
+  .op-breakeven b { display: inline-flex; align-items: center; gap: 4px; background: var(--op-soft); border: 1px solid var(--op-line); border-radius: 999px; padding: 3px 9px; color: var(--fg-soft); font-weight: 800; }
+  .op-breakeven em { font-style: normal; color: var(--op-accent-dark); font-variant-numeric: tabular-nums; }
+  .op-fine { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+  .op-fine a { font-weight: 700; }
+  .op-models, .op-lineup, .op-bench, .op-rates { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--op-line); }
+  .op-section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+  .op-section-head h2, .op-lineup h2, .op-bench h2, .op-rates h2 { margin: 0 0 5px !important; font-size: 20px !important; }
+  .op-section-head p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .op-stamp { flex: none; font-size: 11.5px; font-weight: 700; color: var(--muted); background: var(--op-soft); border: 1px solid var(--op-line); border-radius: 999px; padding: 5px 10px; white-space: nowrap; }
+  .op-cmp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .op-cmp { background: #fff; border: 1px solid var(--op-line); border-radius: 16px; padding: 14px 16px; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+  .op-cmp.is-sel { border-color: #e7b76a; box-shadow: 0 10px 24px rgba(217, 119, 6, 0.14); background: #fffcf5; }
+  .op-cmp-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .op-cmp-top b { font-size: 14.5px; }
+  .op-cmp-delta { font-size: 10.5px; font-weight: 800; color: var(--op-accent-dark); background: var(--op-accent-soft); border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
+  .op-cmp.is-sel .op-cmp-delta { color: #0a6b4c; background: #ecfdf5; }
+  .op-cmp-cost { font-size: 26px; font-weight: 800; letter-spacing: -0.7px; margin: 8px 0 2px; font-variant-numeric: tabular-nums; }
+  .op-cmp-cost small { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 3px; letter-spacing: 0; }
+  .op-cmp-note { color: var(--muted); font-size: 11.5px; }
+  .op-table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--op-line); border-radius: 16px; margin-top: 10px; }
+  .op-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 720px; }
+  .op-table-rates { min-width: 560px; }
+  .op-table th { text-align: left; color: var(--muted); font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 12px 12px 9px; border-bottom: 1px solid var(--op-line); white-space: nowrap; }
+  .op-table td { padding: 11px 12px; border-bottom: 1px solid #f3ede3; vertical-align: top; font-variant-numeric: tabular-nums; font-weight: 700; text-align: left; }
+  .op-table tr:last-child td { border-bottom: 0; }
+  .op-table tbody tr.is-hero { background: #fffaf2; }
+  .op-table td b { display: block; font-size: 12.5px; }
+  .op-table td small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; line-height: 1.4; margin-top: 2px; }
+  .op-bench-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .op-bench-card { background: #fff; border: 1px solid var(--op-line); border-radius: 16px; padding: 14px 15px; display: flex; flex-direction: column; gap: 4px; }
+  .op-bench-label { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; line-height: 1.4; min-height: 30px; }
+  .op-bench-nums { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .op-bench-nums b { font-size: 25px; letter-spacing: -0.6px; color: var(--op-ink); }
+  .op-bench-nums em { font-style: normal; font-size: 11.5px; color: var(--muted); font-weight: 700; }
+  .op-bench-delta { align-self: flex-start; font-size: 11px; font-weight: 800; color: #0a6b4c; background: #ecfdf5; border-radius: 999px; padding: 2px 8px; }
+  .op-bench-card small { color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+  .op-mobile-bar { display: none; }
+  @media (max-width: 980px) {
+    .op-grid { grid-template-columns: 1fr; }
+    .op-bench-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .op-cmp-grid { grid-template-columns: 1fr 1fr; }
+    .op-options { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .op-card { padding: 16px; }
+    .op-fields { grid-template-columns: 1fr; }
+    .op-compare-row { grid-template-columns: 108px minmax(0, 1fr) 52px; font-size: 11.5px; }
+    .op-section-head { flex-direction: column; gap: 8px; }
+    .op-stamp { white-space: normal; }
+    .op-cmp-grid { grid-template-columns: 1fr; }
+    .op-bench-grid { grid-template-columns: 1fr; }
+    .op-table-wrap { overflow-x: visible; background: transparent; border: 0; border-radius: 0; }
+    .op-table { min-width: 0; }
+    .op-table thead { display: none; }
+    .op-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 12px 14px; margin-bottom: 8px; background: #fff; border: 1px solid var(--op-line); border-radius: 14px; }
+    .op-table td { border: 0; padding: 0; font-weight: 700; }
+    .op-table td::before { content: attr(data-label); display: block; margin-bottom: 1px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+    .op-table td:first-child { grid-column: 1 / -1; }
+    .op-table td:first-child::before { display: none; }
+    .op-table-rates tr { grid-template-columns: 1fr 1fr; }
+    .op-table-rates td:last-child { grid-column: 1 / -1; }
+    #op-root { padding-bottom: 78px; }
+    .op-mobile-bar { display: flex; position: fixed; z-index: 40; left: 10px; right: 10px; bottom: 10px; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 16px; background: rgba(27, 20, 8, 0.94); color: #fff; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.32); backdrop-filter: blur(8px); }
+    .op-mobile-bar div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .op-mobile-bar span { font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #f5c98a; }
+    .op-mobile-bar b { font-size: 14px; font-weight: 800; white-space: nowrap; }
+    .op-mobile-bar div:last-child { text-align: right; }
+    .op-mobile-bar div:last-child b { color: #8ff0c4; }
+    .op-topbar { flex-wrap: nowrap; gap: 8px; }
+    .op-pills { flex-wrap: nowrap; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .op-pills::-webkit-scrollbar { display: none; }
+    .op-pill { flex: none; }
+    .op-presets { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+    .op-presets::-webkit-scrollbar { display: none; }
+    .op-presets-label { display: none; }
+    .op-preset { flex: none; }
+  }
+</style>
+
+<script>
+  import {
+    OPUS_MODELS,
+    OPUS_MODEL_BY_ID,
+    CLAUDE_PLANS,
+    calculateOpusCost,
+    compareModels,
+    recommendPlan,
+    planPrice,
+    breakEvenRequestsPerDay,
+    type PricingMode,
+    type CacheTtl,
+    type BillingMode,
+    type OpusCostInput,
+  } from '../../lib/opus56';
+
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement | HTMLSelectElement | HTMLElement;
+  const modelEl = $('op-model') as HTMLSelectElement;
+  const reqEl = $('op-req') as HTMLInputElement;
+  const daysEl = $('op-days') as HTMLInputElement;
+  const inEl = $('op-in') as HTMLInputElement;
+  const outEl = $('op-out') as HTMLInputElement;
+  const hitEl = $('op-hit') as HTMLInputElement;
+  const writeEl = $('op-write') as HTMLInputElement;
+  const usEl = $('op-usonly') as HTMLInputElement;
+  const fastBtn = $('op-fast-btn') as HTMLButtonElement;
+  const noteEl = $('op-model-note')!;
+  const modeNoteEl = $('op-mode-note')!;
+  const fmt = (n: number) => '$' + n.toFixed(2);
+  const fmt4 = (n: number) => '$' + n.toFixed(4);
+  const pct = (part: number, whole: number) => (whole > 0 ? Math.max(1, Math.round((part / whole) * 100)) : 0);
+  const fmtBreak = (n: number | null) => (n == null ? '—' : `${n}/day`);
+
+  const defaults: OpusCostInput = {
+    modelId: 'opus-5-6', mode: 'standard', requestsPerDay: 40, inputTokens: 30000, outputTokens: 1500,
+    cacheHitPct: 70, cacheWritePct: 10, cacheTtl: '5m', usOnly: false, daysPerMonth: 22,
+  };
+  const presets: Record<string, Partial<OpusCostInput>> = {
+    light: { modelId: 'opus-5-6', mode: 'standard', requestsPerDay: 10, daysPerMonth: 20, inputTokens: 20000, outputTokens: 1000, cacheHitPct: 60, cacheWritePct: 10, cacheTtl: '5m', usOnly: false },
+    daily: defaults,
+    heavy: { modelId: 'opus-5-6', mode: 'standard', requestsPerDay: 100, daysPerMonth: 26, inputTokens: 60000, outputTokens: 2000, cacheHitPct: 80, cacheWritePct: 10, cacheTtl: '5m', usOnly: false },
+    fast: { modelId: 'opus-5-6', mode: 'fast', requestsPerDay: 60, daysPerMonth: 22, inputTokens: 30000, outputTokens: 2000, cacheHitPct: 70, cacheWritePct: 10, cacheTtl: '5m', usOnly: false },
+  };
+
+  let mode: PricingMode = defaults.mode;
+  let ttl: CacheTtl = defaults.cacheTtl;
+  let billing: BillingMode = 'monthly';
+  let copyTimer: number | undefined;
+
+  const MODE_NOTES: Record<PricingMode, string> = {
+    standard: 'List price. Thinking is always on, and thinking tokens bill as output tokens.',
+    batch: 'Batch API: 50% off input and output, asynchronous. Cache discounts stack (estimated at 50% here). Batch cannot be combined with Fast mode.',
+    fast: 'Fast mode: up to 2.5× faster output at $8 in / $40 out per MTok. Available on Google Cloud at launch; coming soon to the native Claude Platform. Not available with Batch.',
+  };
+
+  function setText(id: string, text: string) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  function syncControls() {
+    document.querySelectorAll<HTMLElement>('.op-seg [data-mode]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.mode === mode);
+    });
+    document.querySelectorAll<HTMLElement>('.op-seg [data-ttl]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.ttl === ttl);
+    });
+  }
+
+  function readInput(): OpusCostInput {
+    return {
+      modelId: modelEl.value,
+      mode,
+      requestsPerDay: Number(reqEl.value),
+      inputTokens: Number(inEl.value),
+      outputTokens: Number(outEl.value),
+      cacheHitPct: Number(hitEl.value),
+      cacheWritePct: Number(writeEl.value),
+      cacheTtl: ttl,
+      usOnly: usEl.checked,
+      daysPerMonth: Number(daysEl.value),
+    };
+  }
+
+  function writeInput(p: Partial<OpusCostInput>) {
+    const merged = { ...defaults, ...p };
+    modelEl.value = merged.modelId;
+    reqEl.value = String(merged.requestsPerDay);
+    daysEl.value = String(merged.daysPerMonth);
+    inEl.value = String(merged.inputTokens);
+    outEl.value = String(merged.outputTokens);
+    hitEl.value = String(merged.cacheHitPct);
+    writeEl.value = String(merged.cacheWritePct);
+    usEl.checked = merged.usOnly;
+    mode = merged.mode;
+    ttl = merged.cacheTtl;
+  }
+
+  function setPresetActive(name: string | null) {
+    document.querySelectorAll<HTMLElement>('.op-preset').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.preset === name);
+    });
+  }
+
+  function update() {
+    const selected = OPUS_MODEL_BY_ID[modelEl.value] ?? OPUS_MODELS[0];
+    const hasFast = selected.fastInput != null;
+    fastBtn.disabled = !hasFast;
+    if (!hasFast && mode === 'fast') mode = 'standard';
+    syncControls();
+    noteEl.textContent = selected.note;
+    modeNoteEl.textContent = MODE_NOTES[mode];
+
+    const vals = readInput();
+    const r = calculateOpusCost(vals);
+    const rec = recommendPlan(r.monthly, billing);
+    const noCache = calculateOpusCost({ ...vals, cacheHitPct: 0, cacheWritePct: 0 });
+    const savings = Math.max(0, noCache.monthly - r.monthly);
+    const savingsPct = noCache.monthly > 0 ? Math.round((savings / noCache.monthly) * 100) : 0;
+
+    setText('op-monthly', fmt(r.monthly));
+    setText('op-perday', fmt(r.perDay) + ' / day');
+    setText('op-perreq', fmt4(r.perRequest) + ' / request');
+    const modeLabel = r.rates.appliedMode === 'batch' ? 'Batch −50%' : r.rates.appliedMode === 'fast' ? 'Fast mode 2×' : 'Standard';
+    setText('op-eff-tag', `${selected.short} · ${modeLabel}${usEl.checked ? ' · US +10%' : ''}`);
+    setText('op-savings', savings > 0.005 ? `Prompt caching saves ${fmt(savings)}/mo (${savingsPct}%)` : 'No caching savings at these settings');
+
+    const b = r.breakdown;
+    const mult = r.totalRequests;
+    setText('op-bd-uncached', fmt(b.uncachedInput * mult));
+    setText('op-bd-reads', fmt(b.cacheReads * mult));
+    setText('op-bd-writes', fmt(b.cacheWrites * mult));
+    setText('op-bd-output', fmt(b.output * mult));
+    ($('op-bar-uncached') as HTMLElement).style.width = pct(b.uncachedInput, r.perRequest) + '%';
+    ($('op-bar-reads') as HTMLElement).style.width = pct(b.cacheReads, r.perRequest) + '%';
+    ($('op-bar-writes') as HTMLElement).style.width = pct(b.cacheWrites, r.perRequest) + '%';
+    ($('op-bar-output') as HTMLElement).style.width = pct(b.output, r.perRequest) + '%';
+
+    setText('op-rec-headline', rec.headline);
+    setText('op-rec-detail', rec.detail);
+    setText('op-mb-cost', fmt(r.monthly) + '/mo');
+    setText('op-mb-rec', rec.id === 'api' ? 'API · ' + fmt(r.monthly) + '/mo' : rec.name.replace('Claude ', '') + ' · ' + fmt(rec.price) + '/mo');
+
+    const pro = CLAUDE_PLANS.find((p) => p.id === 'pro')!;
+    const max = CLAUDE_PLANS.find((p) => p.id === 'max')!;
+    const ultra = CLAUDE_PLANS.find((p) => p.id === 'ultra')!;
+    const rows: Record<string, number> = {
+      api: r.monthly,
+      pro: planPrice(pro, billing),
+      max: planPrice(max, billing),
+      ultra: planPrice(ultra, billing),
+    };
+    const maxVal = Math.max(r.monthly, 200, 1);
+    for (const key of Object.keys(rows)) {
+      const row = document.querySelector(`.op-compare-row[data-row="${key}"]`) as HTMLElement | null;
+      if (!row) continue;
+      row.classList.toggle('is-rec', rec.id === key);
+      const val = row.querySelector(`[data-val="${key}"]`);
+      if (val) val.textContent = fmt(rows[key]);
+      const bar = row.querySelector('.op-bar i') as HTMLElement | null;
+      if (bar) bar.style.width = Math.max(2, Math.round((rows[key] / maxVal) * 100)) + '%';
+      if (key === 'pro') {
+        const label = row.querySelector('.op-compare-label');
+        if (label) label.textContent = billing === 'annual' ? 'Pro plan (annual)' : 'Pro plan';
+      }
+    }
+
+    setText('op-be-pro', fmtBreak(breakEvenRequestsPerDay(rows.pro, r.perRequest, vals.daysPerMonth)));
+    setText('op-be-max', fmtBreak(breakEvenRequestsPerDay(rows.max, r.perRequest, vals.daysPerMonth)));
+    setText('op-be-ultra', fmtBreak(breakEvenRequestsPerDay(rows.ultra, r.perRequest, vals.daysPerMonth)));
+
+    const cmp = compareModels(vals);
+    for (const m of cmp) {
+      const costEl = document.querySelector(`[data-cmp-cost="${m.id}"]`);
+      if (costEl) costEl.innerHTML = `${fmt(m.monthly)}<small>/mo</small>`;
+      const deltaEl = document.querySelector(`[data-cmp-delta="${m.id}"]`);
+      if (deltaEl) {
+        if (m.isSelected && m.id !== 'opus-5-6') deltaEl.textContent = 'your current pick';
+        else if (m.deltaPct == null) deltaEl.textContent = '—';
+        else if (m.deltaPct === 0) deltaEl.textContent = m.isSelected ? 'your current pick' : 'same price';
+        else if (m.deltaPct > 0) deltaEl.textContent = `+${m.deltaPct}% vs Opus 5.6`;
+        else deltaEl.textContent = `${Math.abs(m.deltaPct)}% less than Opus 5.6`;
+      }
+      const card = document.querySelector(`.op-cmp[data-cmp="${m.id}"]`);
+      if (card) card.classList.toggle('is-sel', m.isSelected);
+    }
+  }
+
+  for (const el of [reqEl, daysEl, inEl, outEl, hitEl, writeEl]) {
+    el.addEventListener('input', () => { setPresetActive(null); update(); });
+    el.addEventListener('change', () => { setPresetActive(null); update(); });
+  }
+  modelEl.addEventListener('change', () => { setPresetActive(null); update(); });
+  usEl.addEventListener('change', () => { setPresetActive(null); update(); });
+  document.querySelectorAll<HTMLElement>('.op-seg [data-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.mode as PricingMode;
+      if (btn instanceof HTMLButtonElement && btn.disabled) return;
+      mode = next;
+      setPresetActive(null);
+      update();
+    });
+  });
+  document.querySelectorAll<HTMLElement>('.op-seg [data-ttl]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ttl = (btn.dataset.ttl as CacheTtl) ?? '5m';
+      setPresetActive(null);
+      update();
+    });
+  });
+  document.querySelectorAll<HTMLElement>('.op-preset').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const name = btn.dataset.preset ?? 'daily';
+      writeInput(presets[name] ?? defaults);
+      setPresetActive(name);
+      update();
+    });
+  });
+  document.querySelectorAll<HTMLElement>('.op-billing button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      billing = btn.dataset.billing === 'annual' ? 'annual' : 'monthly';
+      document.querySelectorAll<HTMLElement>('.op-billing button').forEach((b) => b.classList.toggle('is-active', b === btn));
+      update();
+    });
+  });
+  $('op-reset').addEventListener('click', () => {
+    writeInput(defaults);
+    billing = 'monthly';
+    document.querySelectorAll<HTMLElement>('.op-billing button').forEach((b) => b.classList.toggle('is-active', b.dataset.billing === 'monthly'));
+    setPresetActive('daily');
+    update();
+  });
+  $('op-copy').addEventListener('click', async () => {
+    const selected = OPUS_MODEL_BY_ID[modelEl.value] ?? OPUS_MODELS[0];
+    const vals = readInput();
+    const r = calculateOpusCost(vals);
+    const rec = recommendPlan(r.monthly, billing);
+    const ttlLabel = ttl === '1h' ? '1-hour cache writes' : '5-minute cache writes';
+    const summary = [
+      `Claude Opus 5.6 estimate: ${fmt(r.monthly)}/month (${fmt4(r.perRequest)}/request)`,
+      `${selected.name} · ${mode === 'fast' ? 'Fast mode 2×' : mode === 'batch' ? 'Batch −50%' : 'Standard'}${usEl.checked ? ' · US-only +10%' : ''} · ${ttlLabel}`,
+      `${reqEl.value} requests/day × ${daysEl.value} days · ${inEl.value} input / ${outEl.value} output tokens · ${hitEl.value}% cache hit / ${writeEl.value}% write`,
+      `Cheapest option by price: ${rec.headline}`,
+      'Official Anthropic list prices checked Dec 25, 2026 — https://aivista.app/opus-5-6/',
+    ].join('\n');
+    let ok = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(summary);
+        ok = true;
+      }
+    } catch { ok = false; }
+    if (!ok) {
+      const ta = document.createElement('textarea');
+      ta.value = summary;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'absolute';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      ta.remove();
+    }
+    const state = $('op-copy-state');
+    state.textContent = ok ? 'Copied to clipboard' : 'Copy unavailable';
+    window.clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(() => { state.textContent = ''; }, 2200);
+  });
+
+  update();
+</script>
