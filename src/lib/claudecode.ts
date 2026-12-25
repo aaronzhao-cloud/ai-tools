@@ -1,4 +1,5 @@
-// Claude Code cost model. Prices checked against Anthropic's public pricing pages on 2026-12-24.
+// Claude Code cost model. Prices checked against Anthropic's public pricing pages on 2026-12-25.
+// Claude Opus 5.6 and Sonnet 5.6 launched 2026-12-21 at the same list prices as 5.5.
 // All rates are USD per million tokens (MTok).
 
 export type PriceRow = {
@@ -18,6 +19,18 @@ export type ClaudeModel = {
 };
 
 export const CLAUDE_MODELS: ClaudeModel[] = [
+  {
+    id: 'sonnet-5-6',
+    name: 'Claude Sonnet 5.6',
+    note: 'Newest default (Dec 21, 2026); same price as 5.5, 1M context, thinking always on',
+    price: { input: 2, output: 10, cacheRead: 0.1, cacheWrite5m: 2.5 },
+  },
+  {
+    id: 'opus-5-6',
+    name: 'Claude Opus 5.6',
+    note: 'Newest flagship for long-running agentic coding (Dec 21, 2026); same price as 5.5',
+    price: { input: 4, output: 20, cacheRead: 0.2, cacheWrite5m: 5 },
+  },
   {
     id: 'sonnet-5-5',
     name: 'Claude Sonnet 5.5',

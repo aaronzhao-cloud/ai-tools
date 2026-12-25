@@ -470,12 +470,12 @@ export const tools: Tool[] = [
     name: 'Kimi API Pricing Calculator',
     brand: 'Kimi API Cost',
     brandHtml: 'Kimi API <span>Cost</span>',
-    title: 'Kimi API Pricing Calculator — K3.1 Pro Cache & Cost 2026',
+    title: 'Kimi API Pricing Calculator — K3.1 Pro & K3.2 Flash Cost 2026',
     description:
-      'Estimate Kimi K3.1 Pro, Highspeed and K3 API costs from tokens, cache hits, TTL and batch mode, in USD or CNY. Compare models and Kimi plans. Free.',
-    h1: 'Kimi API pricing calculator: K3.1 Pro, Highspeed & K3 cost',
+      'Estimate Kimi K3.1 Pro, Highspeed, K3 and K3.2 Flash API costs from tokens, cache hits, TTL and batch mode, in USD or CNY. Compare models and Kimi plans. Free.',
+    h1: 'Kimi API pricing calculator: K3.1 Pro, K3.2 Flash & K3 cost',
     intro:
-      'Estimate your monthly Kimi API bill from requests, tokens and cache behavior, switch between USD and CNY, and compare K3.1 Pro, Highspeed and K3 side by side. Runs entirely in your browser.',
+      'Estimate your monthly Kimi API bill from requests, tokens and cache behavior, switch between USD and CNY, and compare K3.1 Pro, Highspeed and K3 side by side, plus the new K3.2 Flash published rates. Runs entirely in your browser.',
     steps: [
       'Pick a Kimi model, currency and whether the workload can use the Batch API.',
       'Enter requests, tokens, cache hit and cache write rates, then choose a 5-minute or 1-hour cache TTL.',

@@ -57,11 +57,11 @@ export const KIMI_MODELS: KimiModel[] = [
   },
 ];
 
-/** Published rate for the announced K3.2 Flash model. Not yet available on the Kimi API Platform as of 2026-12-24. */
+/** Published rate for K3.2 Flash (released 2026-12-24). API and open weights roll out in the coming weeks; not self-serve as of 2026-12-25. */
 export const KIMI_FLASH: KimiModel = {
   id: 'kimi-k3.2-flash',
   name: 'Kimi K3.2 Flash',
-  note: 'Announced; contact sales for access — not on the self-serve API platform yet',
+  note: 'Released Dec 24, 2026; API opening in coming weeks — contact sales for access',
   usd: { input: 0.3, output: 1.2, cacheHit: 0.006, write5m: 0.3, write1h: 0.6 },
   cny: { input: 2, output: 8, cacheHit: 0.04, write5m: 2, write1h: 4 },
   batch: false,

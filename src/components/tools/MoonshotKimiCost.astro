@@ -6,7 +6,7 @@ import { KIMI_MODELS, KIMI_PLANS } from '../../lib/moonshotkimi';
     <div class="km-pills">
       <span class="km-pill">Runs in your browser</span>
       <span class="km-pill">Official API rates</span>
-      <span class="km-pill">Checked Dec 24, 2026</span>
+      <span class="km-pill">Checked Dec 25, 2026</span>
     </div>
     <button class="km-reset" id="km-reset" type="button">Reset</button>
   </div>
@@ -175,8 +175,8 @@ import { KIMI_MODELS, KIMI_PLANS } from '../../lib/moonshotkimi';
         </tbody>
       </table>
     </div>
-    <p class="km-flash"><b>Kimi K3.2 Flash:</b> published at $0.30 input / $1.20 output, $0.006 cache hit, $0.30 (5m write) / $0.60 (1h write) per 1M tokens. As of December 24, 2026 it is not yet available on the self-serve Kimi API Platform; the pricing page says to contact sales for access.</p>
-    <p class="km-source">Sources: platform.kimi.ai/docs/pricing/chat, platform.kimi.com/docs/pricing/chat and kimi.ai/resources/kimi-k3-1-pro-pricing, checked December 24, 2026. Estimates exclude tax and assume one cache write pass per request.</p>
+    <p class="km-flash"><b>Kimi K3.2 Flash (released Dec 24, 2026):</b> published at $0.30 input / $1.20 output, $0.006 cache hit, $0.30 (5m write) / $0.60 (1h write) per 1M tokens (¥2 / ¥8 in CNY), 1M-token context. Moonshot says the API and open weights roll out in the coming weeks; as of Dec 25, 2026 the pricing page lists it as not yet open on the self-serve API platform — contact sales for access. Use the K3.1 Pro and K3 numbers above until it opens.</p>
+    <p class="km-source">Sources: platform.kimi.ai/docs/pricing/chat, platform.kimi.com/docs/pricing/chat and kimi.ai/resources/kimi-k3-1-pro-pricing, checked December 25, 2026. Estimates exclude tax and assume one cache write pass per request.</p>
   </section>
 
   <section class="km-section" aria-label="Kimi membership">
@@ -201,7 +201,7 @@ import { KIMI_MODELS, KIMI_PLANS } from '../../lib/moonshotkimi';
         </article>
       ))}
     </div>
-    <p class="km-source">Membership prices from kimi.ai/help/membership/membership-pricing, checked December 24, 2026: Plus $19/mo ($15 annual), Pro $39 ($31), Max $99 ($79), Ultra $199 ($159). Use these as a budget comparison, not a token conversion.</p>
+    <p class="km-source">Membership prices from kimi.ai/help/membership/membership-pricing, checked December 25, 2026: Plus $19/mo ($15 annual), Pro $39 ($31), Max $99 ($79), Ultra $199 ($159). Use these as a budget comparison, not a token conversion.</p>
   </section>
 
   <div class="km-mobile-bar" aria-hidden="true">
@@ -567,7 +567,7 @@ import { KIMI_MODELS, KIMI_PLANS } from '../../lib/moonshotkimi';
       `Kimi API estimate — ${model.name}, ${input.requestsPerDay} req/day × ${input.daysPerMonth} days`,
       `Monthly: ${formatKimiMoney(r.monthly, currency)} (${formatKimiMoney4(r.perRequest, currency)}/request, ${input.currency})`,
       `Cache: ${formatKimiMoney(r.cacheSavings, currency)}/mo saved (${r.cacheSavingsPct}%) · TTL ${input.ttl}${r.batchApplied ? ' · Batch −40%' : ''}`,
-      'Rates: platform.kimi.ai/docs/pricing/chat & kimi.ai/resources/kimi-k3-1-pro-pricing, checked Dec 24, 2026 · aivista.app/moonshot-kimi/',
+      'Rates: platform.kimi.ai/docs/pricing/chat & kimi.ai/resources/kimi-k3-1-pro-pricing, checked Dec 25, 2026 · aivista.app/moonshot-kimi/',
     ].join('\n');
     const status = $('km-copy-status');
     try {

@@ -14,7 +14,7 @@ interface Props {
   locale?: string;
 }
 const defaults: ClaudeCostInput = {
-  modelId: 'sonnet-5-5',
+  modelId: 'sonnet-5-6',
   requestsPerDay: 40,
   inputTokens: 30000,
   outputTokens: 1500,
@@ -58,7 +58,7 @@ const fmtBreak = (n: number | null) => (n == null ? '—' : `${n}/day`);
 <div id="cc-root">
   <div class="cc-top">
     <span class="cc-pill cc-pill-live"><i></i>Live estimate</span>
-    <span class="cc-pill">Official list prices · Dec 24, 2026</span>
+    <span class="cc-pill">Official list prices · Dec 25, 2026</span>
     <span class="cc-pill">Runs in your browser</span>
   </div>
 
@@ -152,7 +152,7 @@ const fmtBreak = (n: number | null) => (n == null ? '—' : `${n}/day`);
       <section class="cc-result" aria-live="polite" aria-atomic="true">
         <div class="cc-result-top">
           <span class="cc-kicker">Estimated API cost</span>
-          <span class="cc-result-tag" id="cc-eff-model">Sonnet 5.5</span>
+          <span class="cc-result-tag" id="cc-eff-model">Sonnet 5.6</span>
         </div>
         <div class="cc-big"><span id="cc-monthly">{fmt(initial.monthly)}</span><small>/ month</small></div>
         <div class="cc-sub"><span id="cc-perday">{fmt(initial.perDay)} / day</span><span>·</span><span id="cc-perreq">{fmt4(initial.perRequest)} / request</span></div>
@@ -225,7 +225,7 @@ const fmtBreak = (n: number | null) => (n == null ? '—' : `${n}/day`);
         <h2>Claude Code plans and prices</h2>
         <p>Claude Code is included in every paid Claude plan — there is no separate Claude Code subscription. Free does not include it.</p>
       </div>
-      <span class="cc-stamp">Checked Dec 24, 2026 · USD, before tax</span>
+      <span class="cc-stamp">Checked Dec 25, 2026 · USD, before tax</span>
     </div>
     <div class="cc-plan-grid">
       {CLAUDE_PLANS.map((p) => (
@@ -275,7 +275,7 @@ const fmtBreak = (n: number | null) => (n == null ? '—' : `${n}/day`);
         </tbody>
       </table>
     </div>
-    <p class="cc-fine">Haiku 5.5 over 100K prompt: $0.50 in / $2.50 out per MTok. Fast mode, 1-hour cache writes, batch and cloud-marketplace pricing not included. Sources: <a href="https://claude.com/pricing" rel="noopener" target="_blank">Claude plans</a> · <a href="https://platform.claude.com/docs/en/about-claude/pricing" rel="noopener" target="_blank">Claude API pricing</a> — checked Dec 24, 2026.</p>
+    <p class="cc-fine">Claude 5.6 (Dec 21, 2026) keeps the 5.5 list prices; Sonnet 5.6 is the free-tier default and Opus 5.6 Fast mode ($8 in / $40 out per MTok) is not included. Holiday bonus: eligible paid plans get up to 2× usage limits from Dec 21, 2026 to Jan 3, 2027 (4 p.m. PT) — plan limits, not list prices. Haiku 5.5 over 100K prompt: $0.50 in / $2.50 out per MTok. 1-hour cache writes, batch and cloud-marketplace pricing not included. Sources: <a href="https://claude.com/pricing" rel="noopener" target="_blank">Claude plans</a> · <a href="https://platform.claude.com/docs/en/about-claude/pricing" rel="noopener" target="_blank">Claude API pricing</a> — checked Dec 25, 2026.</p>
   </section>
 
   <div class="cc-mobile-bar" aria-hidden="true">
@@ -456,12 +456,12 @@ const fmtBreak = (n: number | null) => (n == null ? '—' : `${n}/day`);
   const fmtBreak = (n: number | null) => (n == null ? '—' : `${n}/day`);
 
   const defaults: Record<string, string> = {
-    'cc-model': 'sonnet-5-5', 'cc-req': '40', 'cc-days': '22', 'cc-in': '30000', 'cc-out': '1500', 'cc-hit': '70', 'cc-write': '10',
+    'cc-model': 'sonnet-5-6', 'cc-req': '40', 'cc-days': '22', 'cc-in': '30000', 'cc-out': '1500', 'cc-hit': '70', 'cc-write': '10',
   };
   const presets: Record<string, Record<string, string>> = {
-    light: { 'cc-model': 'sonnet-5-5', 'cc-req': '8', 'cc-days': '12', 'cc-in': '20000', 'cc-out': '1000', 'cc-hit': '60', 'cc-write': '10' },
+    light: { 'cc-model': 'sonnet-5-6', 'cc-req': '8', 'cc-days': '12', 'cc-in': '20000', 'cc-out': '1000', 'cc-hit': '60', 'cc-write': '10' },
     daily: defaults,
-    heavy: { 'cc-model': 'opus-5-5', 'cc-req': '80', 'cc-days': '22', 'cc-in': '40000', 'cc-out': '2000', 'cc-hit': '80', 'cc-write': '10' },
+    heavy: { 'cc-model': 'opus-5-6', 'cc-req': '80', 'cc-days': '22', 'cc-in': '40000', 'cc-out': '2000', 'cc-hit': '80', 'cc-write': '10' },
   };
   let billing: BillingMode = 'monthly';
   let copyTimer: number | undefined;
@@ -599,7 +599,7 @@ const fmtBreak = (n: number | null) => (n == null ? '—' : `${n}/day`);
       `Claude Code estimate: ${fmt(r.monthly)}/month (${fmt4(r.perRequest)}/request)`,
       `${selected.name} · ${reqEl.value} requests/day × ${daysEl.value} days · ${inEl.value} input / ${outEl.value} output tokens · ${hitEl.value}% cache hit`,
       `Cheapest option by price: ${rec.headline}`,
-      'Official Anthropic list prices checked Dec 24, 2026 — https://aivista.app/claude-code/',
+      'Official Anthropic list prices checked Dec 25, 2026 — https://aivista.app/claude-code/',
     ].join('\n');
     let ok = false;
     try {

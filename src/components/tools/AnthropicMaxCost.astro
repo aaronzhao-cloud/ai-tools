@@ -7,7 +7,7 @@ const models = CLAUDE_MODELS;
     <div class="am-pills">
       <span class="am-pill">Runs in your browser</span>
       <span class="am-pill">Official list prices</span>
-      <span class="am-pill">Checked Dec 24, 2026</span>
+      <span class="am-pill">Checked Dec 25, 2026</span>
     </div>
     <button class="am-reset" id="am-reset" type="button">Reset</button>
   </div>
@@ -15,7 +15,7 @@ const models = CLAUDE_MODELS;
   <div class="am-presets" role="group" aria-label="Usage presets">
     <button type="button" class="am-preset" data-preset="light"><b>Light</b><span>8 req/day · 12 days</span></button>
     <button type="button" class="am-preset is-active" data-preset="daily"><b>Daily coding</b><span>40 req/day · 22 days</span></button>
-    <button type="button" class="am-preset" data-preset="heavy"><b>All-day agent</b><span>80 req/day · Opus 5.5</span></button>
+    <button type="button" class="am-preset" data-preset="heavy"><b>All-day agent</b><span>80 req/day · Opus 5.6</span></button>
   </div>
 
   <div class="am-grid">
@@ -153,7 +153,7 @@ const models = CLAUDE_MODELS;
   <section class="am-section" aria-label="Plan details">
     <div class="am-sec-head">
       <h2>What each Claude plan actually includes</h2>
-      <p>Official plan features and limits checked December 24, 2026.</p>
+      <p>Official plan features and limits checked December 25, 2026.</p>
     </div>
     <div class="am-feature-grid">
       <article class="am-feature">
@@ -209,7 +209,7 @@ const models = CLAUDE_MODELS;
         </tbody>
       </table>
     </div>
-    <p class="am-source">Sources: claude.com/pricing and platform.claude.com pricing docs, checked December 24, 2026. Estimates exclude tax and assume one cache-write pass per request. Real usage varies with conversation length, tools and model mix.</p>
+    <p class="am-source">Claude Opus 5.6 and Sonnet 5.6 (Dec 21, 2026) keep the same API list prices; Sonnet 5.6 is now the free-tier default. Holiday bonus: eligible paid plans (Pro, Max, Ultra, Team, Enterprise) get up to 2× usage limits from Dec 21, 2026 to Jan 3, 2027 at 4 p.m. PT — that changes how far a plan goes, not the monthly price. Sources: claude.com/pricing, anthropic.com/claude-opus-5-6-and-sonnet-5-6 and platform.claude.com pricing docs, checked December 25, 2026. Estimates exclude tax and assume one cache-write pass per request. Real usage varies with conversation length, tools and model mix.</p>
   </section>
 
   <div class="am-mobile-bar" aria-hidden="true">
@@ -371,11 +371,11 @@ const models = CLAUDE_MODELS;
   const fmt = (n: number) => '$' + n.toFixed(2);
   const fmt4 = (n: number) => '$' + n.toFixed(4);
 
-  const defaults: Record<string, string> = { 'am-model': 'sonnet-5-5', 'am-req': '40', 'am-days': '22', 'am-in': '30000', 'am-out': '1500', 'am-hit': '70', 'am-write': '10' };
+  const defaults: Record<string, string> = { 'am-model': 'sonnet-5-6', 'am-req': '40', 'am-days': '22', 'am-in': '30000', 'am-out': '1500', 'am-hit': '70', 'am-write': '10' };
   const presets: Record<string, Record<string, string>> = {
-    light: { 'am-model': 'sonnet-5-5', 'am-req': '8', 'am-days': '12', 'am-in': '20000', 'am-out': '1000', 'am-hit': '60', 'am-write': '10' },
+    light: { 'am-model': 'sonnet-5-6', 'am-req': '8', 'am-days': '12', 'am-in': '20000', 'am-out': '1000', 'am-hit': '60', 'am-write': '10' },
     daily: defaults,
-    heavy: { 'am-model': 'opus-5-5', 'am-req': '80', 'am-days': '22', 'am-in': '40000', 'am-out': '2000', 'am-hit': '80', 'am-write': '10' },
+    heavy: { 'am-model': 'opus-5-6', 'am-req': '80', 'am-days': '22', 'am-in': '40000', 'am-out': '2000', 'am-hit': '80', 'am-write': '10' },
   };
   let billing: BillingMode = 'monthly';
 
@@ -488,7 +488,7 @@ const models = CLAUDE_MODELS;
       `API-equivalent: ${fmt(a.cost.monthly)}/mo (${fmt4(a.cost.perRequest)}/request)`,
       `Break-even vs API: Pro ${a.breakEven.pro ?? '—'}/day · Max ${a.breakEven.max ?? '—'}/day · Ultra ${a.breakEven.ultra ?? '—'}/day`,
       `Verdict: ${a.verdict.headline}`,
-      'Prices: claude.com/pricing, checked Dec 24, 2026 · aivista.app/anthropic-max/',
+      'Prices: claude.com/pricing, checked Dec 25, 2026 · aivista.app/anthropic-max/',
     ].join('\n');
     const status = $('am-copy-status');
     try {
