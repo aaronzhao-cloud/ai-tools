@@ -39,3 +39,7 @@
 - 2026-12-26：`npm test` 142/142 通过；`npm run build` 287 页。
 - 本地 Chrome 实测 1280×900 / 390×844：4 个白模切换、iframe 内 Walk / Route、提示词输入/预设/Stage 1-全流程/EN-中文、复制/下载/复制链接/重置、hero CTA 跳转均通过；无横向溢出、无 JS 报错。
 - 主页 JSON-LD：SoftwareApplication + BreadcrumbList；guide JSON-LD：WebPage + FAQPage + BreadcrumbList。
+- 2026-12-26 上线：ai-tools commit `2f1122a`（功能）+ `f76da2e`（CSP 放行同源 iframe）；Cloudflare Pages `aivista` 生产部署 `727e75e5-7be0-4b76-acaa-fc2a412554dd`（source `f76da2e`）。
+- 2026-12-26 中台：`aiweb-platform` 补 `/hd2d-world-builder/` 与 `/hd2d-world-builder/guide/` 到 `aivista-sitemap.ts`、同步 `aivista-extra-paths.ts`（286 条 Astro 路径）；Worker 部署版本 `37b4b756-1661-42e6-8f96-85444fc9fca9`；`v113-aivista-sitemap.test.ts` 3/3 通过。
+- 2026-12-26 线上验收：主页、guide、4 个 demo 全 200；sitemap.xml 与 llms.txt 均包含主页和 guide；桌面 1280×900 / 手机 390×844 实测白模切换、Walk/Route、复制 835 字符提示词、预设、全流程中文、复制链接、重置均通过；第三方面板仅 AdSense 脚本有报错，页面自身无报错；IndexNow 提交主页 + guide 返回 200。
+
