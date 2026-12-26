@@ -18,6 +18,7 @@ import MoonshotKimiCost from './tools/MoonshotKimiCost.astro';
 import Opus56Cost from './tools/Opus56Cost.astro';
 import GvisorSandboxPicker from './tools/GvisorSandboxPicker.astro';
 import Hd2dWorldBuilderTool from './tools/Hd2dWorldBuilderTool.astro';
+import GsqRcoTool from './tools/GsqRcoTool.astro';
 
 interface Props {
   tool: Tool;
@@ -40,6 +41,7 @@ const registry: Record<string, any> = {
   'opus-5-6': Opus56Cost,
   'gvisor': GvisorSandboxPicker,
   'hd2d-world-builder': Hd2dWorldBuilderTool,
+  'gsq-rco': GsqRcoTool,
   'bazi-ziwei': BaziZiwei,
   'trivia-quiz': TriviaQuiz,
 };

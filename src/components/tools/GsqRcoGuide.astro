@@ -1,0 +1,386 @@
+---
+import {
+  GSQ_MODELS,
+  GSQ_VERIFIED,
+  buildGsqCommand,
+  fmtGB,
+  fmtPct,
+  pickGsqBuilds,
+  type GsqBuild,
+  type GsqCandidate,
+  type GsqModel,
+} from '../../lib/gsqrco';
+
+interface FaqItem { q: string; a: string }
+interface Props { faq: FaqItem[] }
+const { faq } = Astro.props;
+
+const totalBuilds = GSQ_MODELS.reduce((sum, m) => sum + m.builds.length, 0);
+const maxRetention = Math.max(...GSQ_MODELS.flatMap((m) => m.builds.map((b) => b.recoveryPct)));
+const gpuCaps = [8, 12, 16, 24, 32, 48, 64, 96, 128];
+
+function bestFor(cap: number, sort: 'recovery' | 'largest') {
+  return pickGsqBuilds({ vramGB: cap, headroomGB: 0, includeVision: false, sort, family: 'all' }).fits[0] ?? null;
+}
+const fitRows = gpuCaps.map((cap) => ({
+  cap,
+  best: bestFor(cap, 'recovery'),
+  largest: bestFor(cap, 'largest'),
+  none: pickGsqBuilds({ vramGB: cap, headroomGB: 0, includeVision: false, sort: 'smallest', family: 'all' }).fits.length === 0,
+}));
+
+const defaultPick = pickGsqBuilds({ vramGB: 16, headroomGB: 2, includeVision: false, sort: 'recovery', family: 'all' }).fits[0];
+const qwen4 = GSQ_MODELS.find((m) => m.id === 'qwen4-35b-a3b') as GsqModel;
+const qwen4Pick = qwen4.builds.find((b) => b.id === 'IQ3_XXS') as GsqBuild;
+
+const toc = [
+  ['card', 'Read the card in 30 seconds'],
+  ['formula', 'How the selector decides'],
+  ['fit-table', 'Which build fits which GPU?'],
+  ['all-builds', 'All 33 builds compared'],
+  ['run', 'Run them: commands and flags'],
+  ['limits', 'Limits and honest notes'],
+  ['faq', 'FAQ'],
+  ['sources', 'Sources'],
+];
+
+function pickCell(c: GsqCandidate | null) {
+  if (!c) return '—';
+  return `${c.model.name} · ${c.build.id}`;
+}
+function shortModel(name: string): string {
+  return name
+    .replace('Qwen3.8-Flash-Next Coder', 'Flash-Next Coder')
+    .replace('Qwen3.8-Flash-Next', 'Flash-Next')
+    .replace('DeepSeek-V4.1-Flash-1214', 'DeepSeek 1214')
+    .replace('NemoChonk-Nano-95B-A7B', 'NemoChonk 95B')
+    .replace('Muse-Glimmer-1.5-30B', 'Muse 30B')
+    .replace('Qwen4-35B-A3B', 'Qwen4 35B')
+    .replace('Qwen3.8-27B', 'Qwen3.8 27B');
+}
+---
+
+<article class="gsg">
+  <nav class="gsg-crumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span>/</span><a href="/gsq-rco/">GSQ RCO GGUF Selector</a><span>/</span><span>Guide</span>
+  </nav>
+
+  <header class="gsg-hero">
+    <span class="gsg-kicker">Model-card guide · checked {GSQ_VERIFIED}</span>
+    <h1>GSQ-RCO GGUF guide: sizes, retention scores and how to pick a build</h1>
+    <p>What “On GPU”, file size and retention actually mean on ISTA-DASLab’s official GSQ-RCO cards, why a bigger bit-width does not always score higher, and how the selector turns your VRAM into one recommended build.</p>
+    <div class="gsg-hero-cta">
+      <a class="gsg-btn gsg-btn-primary" href="/gsq-rco/">← Open the GPU selector</a>
+      <a class="gsg-btn" href="#fit-table">Jump to GPU table</a>
+    </div>
+  </header>
+
+  <div class="gsg-layout">
+    <aside class="gsg-toc" aria-label="On this page">
+      <b>On this page</b>
+      {toc.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+    </aside>
+
+    <div class="gsg-body">
+      <section id="card">
+        <h2>Read the card in 30 seconds</h2>
+        <p>GSQ-RCO is a mixed-precision quantization pipeline from ISTA DASLab: <b>GSQ</b> (Gumbel-Softmax Quantization) learns low-bit grids and group scales, and <b>RCO</b> (Riemannian Constrained Optimization) assigns a bit-width to each tensor under an exact size budget. The released GGUF files are official reference conversions built with that pipeline, not ordinary round-to-nearest quants.</p>
+        <p>Three numbers on the card decide whether a build is useful to you. They are not interchangeable:</p>
+        <div class="gsg-cards">
+          <div class="gsg-card">
+            <h3>1 · On GPU vs file size</h3>
+            <p><b>On GPU</b> is llama.cpp VRAM with <code>-ngl 99</code>: transformer weights only. It excludes the token-embedding lookup (kept in system RAM), shared n-gram or Engram tables (kept on SSD) and the KV cache. <b>File size</b> is the download on disk; when there is a shared table, total download is file + shared size.</p>
+            <p>Where a card has no “On GPU” column, the selector uses the whole-file size, the resident shard or the backbone size, and labels the basis on every result and card.</p>
+          </div>
+          <div class="gsg-card">
+            <h3>2 · Retention</h3>
+            <p><b>Retention</b> = the build’s benchmark average ÷ its base model’s average on the same tasks. Higher is better <i>within one model</i>. It is not an absolute quality score across model sizes: a 27B build at 99.8% and a 177B build at 95.7% are relative to different bases.</p>
+            <p>Base checkpoints also differ: Qwen cards compare against BF16, Inkling against its released NVFP4/MXFP8 model, and NemoChonk and DeepSeek against FP8/FP4 checkpoints. Read the footer on each model card before comparing rows.</p>
+          </div>
+          <div class="gsg-card">
+            <h3>3 · IQ vs scalar K builds</h3>
+            <p>Qwen4-35B-A3B now ships <b>eight</b> builds: four IQ builds and four scalar K builds (Q3_K_XXS to Q4_K_S). IQ uses learned codebooks; scalar K uses standard llama.cpp K-quants and usually runs faster on the same GPU.</p>
+            <p>The two Qwen4 families use different benchmark sets (five tasks vs four tasks), so a 99.8% K score and a 100.2% IQ score are not measured on identical averages. Scores are also noisy: Qwen3.8-27B IQ3_S beats IQ3_XXS by 0.6 points; Muse IQ3_XXS beats IQ3_S by 0.9 points.</p>
+          </div>
+        </div>
+        <p class="gsg-fine">On cards where On GPU is missing, that is stated explicitly. We do not invent KV-cache numbers, context-length VRAM estimates or performance-per-watt figures.</p>
+      </section>
+
+      <section id="formula">
+        <h2>How the selector decides</h2>
+        <div class="gsg-formula" aria-label="Fit formula">
+          <div><span>Weight budget</span><b>GPU VRAM − headroom</b></div>
+          <div><span>Needed</span><b>listed GPU size + optional mmproj</b></div>
+          <div><span>Fit</span><b>needed ≤ budget</b></div>
+        </div>
+        <ol>
+          <li><b>Pick your GPU and headroom.</b> Headroom is money set aside for the KV cache, display and runtime overhead. A 16 GB card with 2 GB headroom has a <b>14.00 GB</b> weight budget.</li>
+          <li><b>We compare listed sizes, not extrapolated ones.</b> Qwen3.8-27B IQ3_S needs 11.8 GB and fits; Qwen4 IQ3_XXS needs 14.03 GB, which is 0.03 GB over that default budget — one notch of headroom changes the answer.</li>
+          <li><b>Sort by what you care about.</b> <i>Best retention</i> maximises recovery vs the model’s own base; <i>Smaller fit</i> minimises the listed GPU size; <i>Largest model</i> maximises parameter count, then retention.</li>
+          <li><b>Optional vision projector.</b> Tick the box and the selector adds each card’s BF16 <code>mmproj</code> size for models that list one (for example Qwen4 +0.90 GB, Muse +3.85 GB, DeepSeek +0.97 GB).</li>
+        </ol>
+        <p>The selector does <b>not</b> count KV cache, operating-system use, shared tables on SSD or token embeddings in system RAM. Add 2–4 GB headroom on a desktop and more for long contexts: a 1M-token context can need far more KV cache than model weights alone. Offload engines such as Strata are mentioned on cards that support them, but are not part of the fit test.</p>
+      </section>
+
+      <section id="fit-table">
+        <h2>Which build fits which GPU?</h2>
+        <p>Weights only, no headroom and no vision projector. <b>Highest retention</b> is the best recovery score that fits; it is not always the most capable model — the <b>largest model</b> column sorts by parameter count to show that trade-off.</p>
+        <div class="gsg-table-wrap">
+          <table class="gsg-table">
+            <thead>
+              <tr><th>GPU</th><th>Highest retention that fits</th><th>On GPU</th><th>Largest model that fits</th><th>On GPU</th></tr>
+            </thead>
+            <tbody>
+              {fitRows.map((row) => (
+                <tr>
+                  <td><b>{row.cap} GB</b></td>
+                  <td>
+                    {row.best ? (
+                      <><span class="gsg-pick-name">{shortModel(row.best.model.name)} · {row.best.build.id}</span><span class="gsg-pill gsg-pill-green">{fmtPct(row.best.build.recoveryPct)}</span></>
+                    ) : (
+                      <span class="gsg-muted">None — smallest is Inkling-2-Mini IQ2_S at 8.05 GB</span>
+                    )}
+                  </td>
+                  <td class="gsg-num">{row.best ? fmtGB(row.best.neededGB) : '—'}</td>
+                  <td>
+                    {row.largest ? (
+                      <><span class="gsg-pick-name">{shortModel(row.largest.model.name)} · {row.largest.build.id}</span><span class="gsg-pill">{fmtPct(row.largest.build.recoveryPct)}</span></>
+                    ) : '—'}
+                  </td>
+                  <td class="gsg-num">{row.largest ? fmtGB(row.largest.neededGB) : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="gsg-fine">Rows are computed from the same data as the selector. Add headroom on the main page for a realistic budget. At 8 GB no official build fits the weights alone; Inkling-2-Mini IQ2_S is 8.05 GB on GPU and Muse IQ3_XXS is 9.94 GB.</p>
+      </section>
+
+      <section id="all-builds">
+        <h2>All {totalBuilds} builds compared</h2>
+        <p>Every row below comes from the official ISTA-DASLab model card. “GPU” uses the card’s On GPU column where published; otherwise it is the labelled file, resident-shard or backbone size. “Shared” is the extra lookup table on SSD, shared across builds of that model.</p>
+        <div class="gsg-table-wrap">
+          <table class="gsg-table gsg-table-all">
+            <thead>
+              <tr><th>Model</th><th>Build</th><th>bpw</th><th>GPU / resident</th><th>File</th><th>Shared</th><th>Retention</th><th>Bench set</th></tr>
+            </thead>
+            <tbody>
+              {GSQ_MODELS.map((model) => model.builds.map((build, i) => (
+                <tr class:list={[i === 0 ? 'gsg-group-start' : '']}>
+                  {i === 0 && <td rowspan={model.builds.length} class="gsg-model-cell"><b>{model.name}</b><br /><span class="gsg-muted">{model.paramsLabel}</span></td>}
+                  <td><code>{build.id}</code>{build.recommended && <span class="gsg-pick-tag">Card pick</span>}</td>
+                  <td class="gsg-num">{build.bpw.toFixed(2)}</td>
+                  <td class="gsg-num">{fmtGB(build.gpuGB)}<br /><span class="gsg-muted">{model.gpuLabel}</span></td>
+                  <td class="gsg-num">{fmtGB(build.fileGB)}</td>
+                  <td class="gsg-num">{model.extraDiskGB ? fmtGB(model.extraDiskGB) : '—'}</td>
+                  <td class="gsg-num"><b>{fmtPct(build.recoveryPct)}</b></td>
+                  <td>{build.benchSet}</td>
+                </tr>
+              )))}
+            </tbody>
+          </table>
+        </div>
+        <p class="gsg-fine">The highest retention in the table is {fmtPct(maxRetention)} (Qwen4-35B-A3B Q4_K_S, 4 tasks). A perfect or above-100% score means the quantized build matched or beat its own base within benchmark noise; it does not mean the build is better than a larger base model.</p>
+      </section>
+
+      <section id="run">
+        <h2>Run them: commands and flags</h2>
+        <p>All GGUF builds target llama.cpp; the official cards also show LM Studio and, for some families, Strata. Qwen4-35B-A3B needs a llama.cpp build with Qwen4 support (the card links <a href="https://github.com/ggml-org/llama.cpp/pull/33626" target="_blank" rel="noopener">PR #33626</a>). Check that your binary is new enough before downloading 15–50 GB.</p>
+        <div class="gsg-two">
+          <div class="gsg-code-card">
+            <h3>Default pick for 16 GB (2 GB headroom): Qwen3.8-27B IQ3_S</h3>
+            <pre><code>{buildGsqCommand(GSQ_MODELS.find((m) => m.id === 'qwen3.8-27b')!, GSQ_MODELS.find((m) => m.id === 'qwen3.8-27b')!.builds.find((b) => b.id === 'IQ3_S')!)}</code></pre>
+            <p>Needs 11.8 GB, retains 99.8% of the BF16 task average. Add <code>--mmproj mmproj-Qwen3.8-27B-BF16.gguf</code> for vision.</p>
+          </div>
+          <div class="gsg-code-card">
+            <h3>Qwen4-35B-A3B IQ3_XXS: link the shared n-gram table</h3>
+            <pre><code>{buildGsqCommand(qwen4, qwen4Pick)}</code></pre>
+            <p>Needs 14.03 GB on GPU; the n-gram table (40.96 GB BF16, or 21.76 GB Q8_0) lives on SSD. If your build predates Qwen4 support, it will fail to load.</p>
+          </div>
+        </div>
+        <div class="gsg-table-wrap">
+          <table class="gsg-table">
+            <thead><tr><th>Model</th><th>Special flag / file</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><td>Qwen4-35B-A3B</td><td><code>ln -s ngram/…-00002-of-00002.gguf</code></td><td>The second shard is the shared n-gram table; llama.cpp expects it beside the weights under the build’s second-shard name.</td></tr>
+              <tr><td>Qwen3.8-Flash-Next (all builds)</td><td><code>-lm mmap --lazy-mode on</code></td><td>Keeps the 28.8 GB n-gram shard memory-mapped on SSD instead of loading it into RAM.</td></tr>
+              <tr><td>DeepSeek-V4.1-Flash-1214</td><td><code>--ple …Engram-IQ4_NL.gguf</code></td><td>Points at the required 110.60 GB Engram lookup table; pass <code>--spec-type draft-mtp --spec-draft-n-max 3</code> separately for the optional 1.73 GB MTP head.</td></tr>
+              <tr><td>Vision models</td><td><code>--mmproj &lt;projector&gt;.gguf</code></td><td>Loads the multimodal projector. The selector adds its BF16 size to the budget when you tick “Add vision projector”.</td></tr>
+              <tr><td>Strata (offload)</td><td>Card-specific</td><td>Cards report Strata running Flash-Next from 8 GB and DeepSeek 1214 from a 12 GB GPU with system-memory offload. That trades speed and RAM for VRAM; not counted in the selector’s fit test.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Generic run pattern after downloading:</p>
+        <pre class="gsg-code-single"><code>llama-cli -m &lt;model.gguf&gt; -ngl 99 -c 32768 -p "Explain mixed-precision quantization."</code></pre>
+        <p>Start with a 32K context, then raise <code>-c</code> only after you see free VRAM. Ollama and LM Studio import varies with the runtime version; the official cards document llama.cpp, LM Studio and (where noted) Strata.</p>
+      </section>
+
+      <section id="limits">
+        <h2>Limits and honest notes</h2>
+        <div class="gsg-two">
+          <div class="gsg-card gsg-card-good">
+            <h3>What this guide can tell you</h3>
+            <ul>
+              <li>Whether an official build’s listed GPU or resident size fits your budget.</li>
+              <li>How much disk the main file and shared tables need.</li>
+              <li>How each build scored against its own base on the card’s benchmarks.</li>
+              <li>Which extra files or flags a build expects in llama.cpp.</li>
+            </ul>
+          </div>
+          <div class="gsg-card gsg-card-warn">
+            <h3>What it cannot tell you</h3>
+            <ul>
+              <li>Exact token speed on your GPU or CPU; no card publishes a full speed matrix for every build.</li>
+              <li>Which model is “smartest” overall: a 95% 177B model can still beat a 100% 27B one.</li>
+              <li>KV-cache size for your context length; 1M context needs much more than the weight budget.</li>
+              <li>Whether a specific nightly runtime supports Qwen4, Flash-Next or DeepSeek yet.</li>
+              <li>Results for collection variants without a published score table or for future card updates.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="gsg-fine">This is an independent selector and guide. We are not affiliated with ISTA DASLab or any model vendor. Sizes and scores were checked on {GSQ_VERIFIED}; if a card changes later, the official card wins.</p>
+      </section>
+
+      <section id="faq">
+        <h2>FAQ</h2>
+        <div class="gsg-faq">
+          {faq.map((item) => (
+            <div class="gsg-faq-item">
+              <h3>{item.q}</h3>
+              <p>{item.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="sources">
+        <h2>Sources</h2>
+        <p>All links checked {GSQ_VERIFIED}. Model cards are the primary source for every number in the selector:</p>
+        <ul class="gsg-sources">
+          <li><a href="https://huggingface.co/collections/ISTA-DASLab/gsq-rco-gguf" target="_blank" rel="noopener">ISTA-DASLab GSQ-RCO-GGUF collection</a> — official release index</li>
+          {GSQ_MODELS.map((m) => (
+            <li><a href={m.cardUrl} target="_blank" rel="noopener">{m.name} GSQ-RCO GGUF model card</a> — {m.paramsLabel}</li>
+          ))}
+          <li><a href="https://github.com/IST-DASLab/GSQ" target="_blank" rel="noopener">IST-DASLab/GSQ</a> and <a href="https://arxiv.org/abs/2604.18556" target="_blank" rel="noopener">arXiv:2604.18556</a> — learned scalar quantization grids</li>
+          <li><a href="https://github.com/IST-DASLab/RCO" target="_blank" rel="noopener">IST-DASLab/RCO</a> and <a href="https://arxiv.org/abs/2605.00649" target="_blank" rel="noopener">arXiv:2605.00649</a> — exact budget allocation under a manifold constraint</li>
+          <li><a href="https://github.com/ggml-org/llama.cpp/pull/33626" target="_blank" rel="noopener">llama.cpp PR #33626</a> — Qwen4 support referenced by its card</li>
+          <li><a href="https://github.com/Niko1221/Strata" target="_blank" rel="noopener">Strata</a> — offload engine mentioned on several cards</li>
+        </ul>
+      </section>
+
+      <div class="gsg-footer-cta">
+        <p>Want the answer for your own card, with headroom and vision included?</p>
+        <a class="gsg-btn gsg-btn-primary" href="/gsq-rco/">Open the GSQ RCO GGUF GPU selector →</a>
+      </div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .gsg {
+    --ink: #12212b;
+    --muted: #526975;
+    --line: #dbe5e8;
+    --line-strong: #c3d3d8;
+    --soft: #f4f8f8;
+    --teal: #0f6f5d;
+    --teal-dark: #0a5144;
+    --teal-soft: #eaf7f3;
+    --amber: #a76a0a;
+    --amber-bg: #fff8e9;
+    --amber-line: #f2d9a8;
+    color: var(--ink);
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 0 48px;
+  }
+  .gsg *, .gsg *::before, .gsg *::after { box-sizing: border-box; }
+  .gsg a { color: var(--teal-dark); }
+  .gsg code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; background: #eef4f5; border-radius: 5px; padding: 1px 5px; }
+  .gsg-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); padding: 4px 2px 0; }
+  .gsg-crumb a { text-decoration: none; font-weight: 600; }
+  .gsg-crumb a:hover { text-decoration: underline; }
+  .gsg-hero { padding: 26px 0 18px; max-width: 860px; }
+  .gsg-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); }
+  .gsg-hero h1 { margin: 7px 0 10px; font-size: clamp(27px, 3.6vw, 40px); line-height: 1.13; letter-spacing: -0.03em; }
+  .gsg-hero p { margin: 0; font-size: 16.5px; line-height: 1.65; color: var(--muted); }
+  .gsg-hero-cta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+  .gsg-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); border-radius: 999px; padding: 9px 15px; font-size: 13px; font-weight: 700; text-decoration: none; background: #fff; color: var(--ink) !important; }
+  .gsg-btn:hover { border-color: var(--teal); }
+  .gsg-btn-primary { background: var(--teal); border-color: var(--teal); color: #fff !important; }
+  .gsg-btn-primary:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+
+  .gsg-layout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 26px; align-items: start; }
+  .gsg-body { grid-column: 1; grid-row: 1; min-width: 0; }
+  .gsg-toc { grid-column: 2; grid-row: 1; position: sticky; top: 82px; display: flex; flex-direction: column; gap: 3px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); font-size: 12.5px; }
+  .gsg-toc b { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .gsg-toc a { text-decoration: none; padding: 5px 6px; border-radius: 7px; color: #314954; }
+  .gsg-toc a:hover { background: #fff; color: var(--teal-dark); }
+
+  .gsg-body section { padding: 24px 0 4px; border-top: 1px solid var(--line); margin-top: 20px; scroll-margin-top: 80px; }
+  .gsg-body section:first-child { border-top: 0; margin-top: 0; padding-top: 6px; }
+  .gsg-body h2 { margin: 0 0 10px; font-size: clamp(21px, 2.4vw, 28px); letter-spacing: -0.025em; line-height: 1.2; }
+  .gsg-body h3 { margin: 0 0 6px; font-size: 15.5px; letter-spacing: -0.01em; }
+  .gsg-body p { margin: 0 0 10px; font-size: 15px; line-height: 1.7; color: #2d4250; }
+  .gsg-body ul, .gsg-body ol { margin: 0 0 10px; padding-left: 21px; font-size: 14.5px; line-height: 1.7; color: #2d4250; }
+  .gsg-body li { margin-bottom: 5px; }
+  .gsg-fine { font-size: 12.5px !important; color: var(--muted) !important; line-height: 1.6 !important; }
+  .gsg-muted { color: var(--muted); font-size: 12px; }
+  .gsg-cards { display: grid; gap: 10px; margin: 14px 0; }
+  .gsg-card { padding: 14px 16px; border: 1px solid var(--line); border-radius: 15px; background: #fff; }
+  .gsg-card-good { border-color: #c8e6dc; background: #f6fcf9; }
+  .gsg-card-warn { border-color: var(--amber-line); background: var(--amber-bg); }
+  .gsg-card-warn h3 { color: #7a4f00; }
+  .gsg-card-warn p, .gsg-card-warn li { color: #6d511c; }
+  .gsg-card p:last-child { margin-bottom: 0; }
+  .gsg-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .gsg-formula { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 16px; }
+  .gsg-formula div { padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); display: flex; flex-direction: column; gap: 3px; }
+  .gsg-formula span { font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .gsg-formula b { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--teal-dark); }
+
+  .gsg-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; margin: 10px 0 8px; background: #fff; }
+  .gsg-table { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.45; }
+  .gsg-table th { text-align: left; padding: 9px 11px; background: var(--soft); color: #3b5260; font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  .gsg-table td { padding: 9px 11px; border-bottom: 1px solid #eef3f4; vertical-align: top; }
+  .gsg-table tr:last-child td { border-bottom: 0; }
+  .gsg-table-all { min-width: 840px; }
+  .gsg-table td.gsg-num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; font-size: 11.5px; }
+  .gsg-pick-name { font-weight: 700; }
+  .gsg-pill { display: inline-block; margin-left: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 2px 6px; background: #eef3f5; color: #405766; white-space: nowrap; }
+  .gsg-pill-green { background: var(--teal-soft); color: var(--teal-dark); }
+  .gsg-model-cell { background: #fbfdfd; border-right: 1px solid var(--line); min-width: 120px; }
+  .gsg-group-start td { border-top: 2px solid var(--line); }
+  .gsg-pick-tag { display: inline-block; margin-left: 5px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 1px 5px; border-radius: 999px; background: #fff0cf; color: #755000; white-space: nowrap; }
+
+  .gsg-code-card { border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; background: #fff; min-width: 0; }
+  .gsg-code-card h3 { font-size: 13px; line-height: 1.4; }
+  .gsg-code-card pre, .gsg-code-single { margin: 8px 0; padding: 11px 12px; border-radius: 11px; background: #0b1524; color: #d7f6e4; overflow-x: auto; font: 11.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; }
+  .gsg-code-card pre code, .gsg-code-single code { background: transparent; padding: 0; color: inherit; font-size: inherit; }
+  .gsg-code-card p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+
+  .gsg-faq { display: flex; flex-direction: column; gap: 8px; }
+  .gsg-faq-item { padding: 13px 15px; border: 1px solid var(--line); border-radius: 13px; background: #fff; scroll-margin-top: 80px; }
+  .gsg-faq-item h3 { margin-bottom: 4px; font-size: 14.5px; }
+  .gsg-faq-item p { margin: 0; font-size: 13.8px; line-height: 1.65; color: #36505d; }
+  .gsg-sources { list-style: none; padding-left: 0 !important; display: flex; flex-direction: column; gap: 5px; }
+  .gsg-sources li { font-size: 13px; line-height: 1.5; }
+  .gsg-footer-cta { margin-top: 26px; padding: 20px; border-radius: 16px; background: var(--soft); border: 1px solid var(--line); text-align: center; }
+  .gsg-footer-cta p { margin: 0 0 10px; font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .gsg-layout { grid-template-columns: minmax(0, 1fr); }
+    .gsg-toc { display: none; }
+    .gsg-two { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .gsg { padding-top: 10px; }
+    .gsg-hero { padding: 18px 0 12px; }
+    .gsg-hero p { font-size: 15px; }
+    .gsg-body p { font-size: 14.5px; }
+    .gsg-formula { grid-template-columns: minmax(0, 1fr); }
+    .gsg-formula div { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+    .gsg-body section { padding-top: 18px; }
+    .gsg-btn { font-size: 12.5px; padding: 8px 12px; }
+  }
+</style>

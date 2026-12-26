@@ -1,0 +1,919 @@
+---
+import {
+  GSQ_DEFAULT_QUERY,
+  GSQ_FAMILIES,
+  GSQ_MODELS,
+  GSQ_SORTS,
+  GSQ_VERIFIED,
+  GSQ_VRAM_PRESETS,
+  buildGsqCommand,
+  fmtGB,
+  fmtPct,
+  gsqCandidate,
+  gsqGpuPhrase,
+  gsqGpuShort,
+  normalizeGsqQuery,
+  pickGsqBuilds,
+} from '../../lib/gsqrco';
+
+const initQuery = normalizeGsqQuery(GSQ_DEFAULT_QUERY);
+const initPicks = pickGsqBuilds(initQuery);
+const initCand = initPicks.focused ?? initPicks.fits[0] ?? initPicks.smallest;
+const initFit = initCand?.fit ?? false;
+const initCmd = initCand && initFit ? buildGsqCommand(initCand.model, initCand.build) : '# No official GSQ-RCO build fits this weight budget. Raise VRAM, lower headroom, or read the offload notes below.';
+const totalModels = GSQ_MODELS.length;
+const totalBuilds = GSQ_MODELS.reduce((sum, m) => sum + m.builds.length, 0);
+const initWeightPct = initCand && initPicks.budgetGB > 0 ? Math.min(100, (initCand.build.gpuGB / initPicks.budgetGB) * 100) : 100;
+const initVisionPct = initCand && initQuery.includeVision && initCand.model.visionGB && initPicks.budgetGB > 0
+  ? Math.min(100 - initWeightPct, (initCand.model.visionGB / initPicks.budgetGB) * 100)
+  : 0;
+const initAlso = initCand ? initPicks.alsoFits : [];
+---
+
+<div class="gsq" id="gsq-root">
+  <div class="gsq-status-strip">
+    <span class="gsq-live"><i></i>Model-card data</span>
+    <span><b>{totalModels}</b> official releases</span>
+    <span><b>{totalBuilds}</b> builds</span>
+    <span class="gsq-verified">ISTA-DASLab cards checked {GSQ_VERIFIED}</span>
+  </div>
+
+  <section class="gsq-picker" id="gsq-picker" aria-labelledby="gsq-picker-title" data-track-section="picker">
+    <div class="gsq-controls">
+      <div class="gsq-head">
+        <span class="gsq-eyebrow">Your GPU</span>
+        <h2 id="gsq-picker-title">Pick the build that fits</h2>
+      </div>
+
+      <div class="gsq-field">
+        <span class="gsq-label">GPU memory</span>
+        <div class="gsq-vram-row" role="group" aria-label="GPU VRAM presets">
+          {GSQ_VRAM_PRESETS.map((gb) => (
+            <button
+              type="button"
+              class:list={['gsq-vram-btn', { 'is-active': gb === initQuery.vramGB }]}
+              data-vram={gb}
+              aria-pressed={gb === initQuery.vramGB ? 'true' : 'false'}
+            >{gb} GB</button>
+          ))}
+        </div>
+        <label class="gsq-custom" for="gsq-vram-input">
+          <span>Custom</span>
+          <input id="gsq-vram-input" type="number" min="1" max="512" step="1" value={initQuery.vramGB} inputmode="numeric" />
+          <span>GB</span>
+        </label>
+      </div>
+
+      <div class="gsq-field">
+        <div class="gsq-label-row">
+          <label class="gsq-label" for="gsq-headroom">Leave headroom for context &amp; display</label>
+          <output id="gsq-headroom-out">{initQuery.headroomGB} GB</output>
+        </div>
+        <input id="gsq-headroom" class="gsq-range" type="range" min="0" max="24" step="1" value={initQuery.headroomGB} />
+        <div class="gsq-range-scale"><span>0 · weights only</span><span>12 GB</span><span>24 GB</span></div>
+      </div>
+
+      <div class="gsq-field">
+        <span class="gsq-label">Optimize for</span>
+        <div class="gsq-seg" role="group" aria-label="Sort builds">
+          {GSQ_SORTS.map((s) => (
+            <button
+              type="button"
+              class:list={['gsq-seg-btn', { 'is-active': s.value === initQuery.sort }]}
+              data-sort={s.value}
+              aria-pressed={s.value === initQuery.sort ? 'true' : 'false'}
+            >{s.label}</button>
+          ))}
+        </div>
+      </div>
+
+      <label class="gsq-check">
+        <input id="gsq-vision" type="checkbox" checked={initQuery.includeVision} />
+        <span>Add vision projector (<code>mmproj</code>) to the VRAM budget</span>
+      </label>
+
+      <div class="gsq-field">
+        <span class="gsq-label">Model family</span>
+        <div class="gsq-families" role="group" aria-label="Model family filter">
+          {GSQ_FAMILIES.map((f) => (
+            <button
+              type="button"
+              class:list={['gsq-fam-btn', { 'is-active': f.value === initQuery.family }]}
+              data-family={f.value}
+              aria-pressed={f.value === initQuery.family ? 'true' : 'false'}
+            >{f.label}</button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="gsq-result" aria-live="polite" id="gsq-result">
+      <div class="gsq-result-top">
+        <span class="gsq-eyebrow" id="gsq-pick-kicker">{initCand && initCand.fit ? 'Your pick' : 'No fit'}</span>
+        <span class="gsq-budget-pill">Weight budget <b id="gsq-budget">{fmtGB(initPicks.budgetGB)}</b></span>
+      </div>
+
+      <div class="gsq-pick-line">
+        <h3 id="gsq-pick-name">{initCand ? `${initCand.model.name} · ${initCand.build.id}` : 'No build fits'}</h3>
+        <span class:list={['gsq-fit-pill', { 'is-fit': initFit, 'is-over': !initFit }]} id="gsq-pick-badge">
+          {initFit ? 'Fits' : 'Over budget'}
+        </span>
+      </div>
+      <p class="gsq-pick-sub" id="gsq-pick-sub">
+        {initCand
+          ? `${initCand.fit ? 'Fits' : 'Over budget'} · needs ${gsqGpuPhrase(initCand.model, initCand.neededGB)}${initCand.fit ? `, ${fmtGB(initCand.spareGB)} spare` : ` — over by ${fmtGB(initCand.overByGB)}`}`
+          : 'Raise VRAM or lower headroom.'}
+      </p>
+
+      <div class="gsq-metrics">
+        <div class="gsq-metric">
+          <span id="gsq-m-gpu-label">{initCand?.model.gpuLabel ?? 'On GPU'}</span>
+          <b id="gsq-m-gpu">{initCand ? fmtGB(initCand.neededGB) : '—'}</b>
+        </div>
+        <div class="gsq-metric">
+          <span>Retention</span>
+          <b id="gsq-m-rec">{initCand ? fmtPct(initCand.build.recoveryPct) : '—'}</b>
+        </div>
+        <div class="gsq-metric">
+          <span>Download</span>
+          <b id="gsq-m-dl">{initCand ? fmtGB(initCand.totalDownloadGB) : '—'}</b>
+        </div>
+      </div>
+
+      <div class="gsq-bar-wrap" id="gsq-bar-wrap">
+        <div class="gsq-bar" id="gsq-bar">
+          <i class="gsq-bar-weights" id="gsq-bar-weights" style={`width:${initWeightPct}%`}></i>
+          <i class="gsq-bar-vision" id="gsq-bar-vision" style={`width:${initVisionPct}%`}></i>
+        </div>
+        <div class="gsq-bar-labels">
+          <span id="gsq-bar-label-left">{initCand ? `${fmtGB(initCand.build.gpuGB)} weights` : 'No fit'}</span>
+          <span id="gsq-bar-label-right">{initQuery.headroomGB} GB headroom held back</span>
+        </div>
+      </div>
+
+      <p class="gsq-extra" id="gsq-extra">{initCand?.model.sharedNote ?? ''}</p>
+
+      <pre class="gsq-cmd" id="gsq-cmd" tabindex="0">{initCmd}</pre>
+
+      <div class="gsq-actions">
+        <button type="button" class="gsq-btn gsq-btn-primary" id="gsq-copy-cmd">Copy llama.cpp command</button>
+        <button type="button" class="gsq-btn" id="gsq-copy-summary">Copy summary</button>
+        <button type="button" class="gsq-btn" id="gsq-copy-link">Copy link</button>
+        <button type="button" class="gsq-btn" id="gsq-download">Download .md</button>
+        <button type="button" class="gsq-btn gsq-btn-ghost" id="gsq-top" hidden>Use top pick</button>
+        <button type="button" class="gsq-btn gsq-btn-ghost" id="gsq-reset">Reset</button>
+      </div>
+      <p class="gsq-msg" id="gsq-msg" role="status"></p>
+
+      <div class="gsq-also" id="gsq-also">
+        {initAlso.length > 0 && (
+          <>
+            <span class="gsq-also-title">Also fits</span>
+            {initAlso.map((c) => (
+              <button type="button" class="gsq-also-btn" data-focus={`${c.model.id}:${c.build.id}`}>
+                <b>{c.model.name} · {c.build.id}</b>
+                <small>{fmtGB(c.neededGB)} · {fmtPct(c.build.recoveryPct)}</small>
+              </button>
+            ))}
+          </>
+        )}
+      </div>
+
+      <p class="gsq-caveat">
+        Retention = the build’s official benchmark average ÷ its own base model’s average. It compares builds of one model, not different model sizes. Shared lookup files stay on SSD or in system RAM and are not counted in VRAM.
+      </p>
+    </div>
+  </section>
+
+  <section class="gsq-matrix" aria-labelledby="gsq-matrix-title" data-track-section="builds">
+    <div class="gsq-matrix-head">
+      <div>
+        <span class="gsq-eyebrow">Official numbers</span>
+        <h2 id="gsq-matrix-title">Every build in the selector</h2>
+      </div>
+      <div class="gsq-legend" aria-hidden="true">
+        <span><i class="lg-fit"></i>Fits</span>
+        <span><i class="lg-over"></i>Over</span>
+        <span class="gsq-legend-note">Tap a build to inspect it</span>
+      </div>
+    </div>
+
+    <div class="gsq-models" id="gsq-models">
+      {GSQ_MODELS.map((model) => (
+        <section class="gsq-model" data-model={model.id} data-family={model.family}>
+          <div class="gsq-model-head">
+            <div class="gsq-model-title">
+              <h3>
+                <a href={model.cardUrl} target="_blank" rel="noopener">{model.name}</a>
+                <span>{model.paramsLabel}</span>
+              </h3>
+              <p>{model.blurb}</p>
+              <div class="gsq-tags">
+                {model.chips.map((c) => <span>{c}</span>)}
+              </div>
+            </div>
+            <a class="gsq-card-link" href={model.cardUrl} target="_blank" rel="noopener">Official card <span aria-hidden="true">↗</span></a>
+          </div>
+
+          <div class="gsq-builds">
+            {model.builds.map((build) => {
+              const cand = gsqCandidate(model, build, initQuery);
+              const isFocus = initCand?.model.id === model.id && initCand?.build.id === build.id;
+              return (
+                <button
+                  type="button"
+                  class:list={['gsq-build', { 'is-fit': cand.fit, 'is-over': !cand.fit, 'is-selected': isFocus }]}
+                  data-build-card
+                  data-model={model.id}
+                  data-build={build.id}
+                  aria-pressed={isFocus ? 'true' : 'false'}
+                >
+                  <div class="gsq-build-top">
+                    <b>{build.id}</b>
+                    <span>{build.bpw.toFixed(2)} bpw</span>
+                  </div>
+                  <div class="gsq-build-gpu">
+                    <strong>{build.gpuGB.toFixed(2)}</strong>
+                    <small>GB {gsqGpuShort(model.gpuLabel)}</small>
+                  </div>
+                  <div class="gsq-build-meta">
+                    <span>File {build.fileGB.toFixed(2)} GB{model.extraDiskGB ? ` + ${model.extraDiskGB.toFixed(2)} GB shared` : ''}</span>
+                    <span>{fmtPct(build.recoveryPct)} <small>retention · {build.benchSet}</small></span>
+                  </div>
+                  <div class="gsq-mini-bar" aria-hidden="true">
+                    <i style={`width:${Math.min(100, build.recoveryPct)}%`}></i>
+                  </div>
+                  <div class="gsq-build-foot">
+                    <span class="gsq-build-note">{build.note ?? `Task avg ${build.taskAvg.toFixed(2)}`}</span>
+                    <span class:list={['gsq-fit-badge', { 'is-fit': cand.fit, 'is-over': !cand.fit }]} data-fit-badge>
+                      {cand.fit ? 'Fits' : `+${cand.overByGB.toFixed(2)} GB`}
+                    </span>
+                  </div>
+                  {build.recommended && <span class="gsq-card-pick">Card pick</span>}
+                </button>
+              );
+            })}
+          </div>
+          <p class="gsq-model-foot"><b>VRAM basis:</b> {model.gpuBasis} {model.sharedNote}</p>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <div class="gsq-proof" aria-label="Quick facts">
+    <div><b>{totalBuilds}</b><span>official builds</span></div>
+    <div><b>11.88 GB</b><span>Qwen4-35B-A3B IQ2_S on GPU</span></div>
+    <div><b>100.2%</b><span>Qwen4 IQ3_XXS retention at 14.03 GB</span></div>
+    <div><b>Dec 26</b><span>model cards verified</span></div>
+  </div>
+
+  <p class="gsq-credit">
+    Independent selector. Every size, bit-width and benchmark comes from the official ISTA-DASLab Hugging Face cards, checked {GSQ_VERIFIED}. Not affiliated with ISTA DASLab. <a href="/gsq-rco/guide/">GSQ-RCO guide <span aria-hidden="true">→</span></a>
+  </p>
+</div>
+
+<script>
+  import {
+    GSQ_DEFAULT_QUERY,
+    GSQ_MODELS,
+    buildGsqCommand,
+    fmtGB,
+    fmtPct,
+    gsqCandidate,
+    gsqGpuPhrase,
+    gsqGpuShort,
+    normalizeGsqQuery,
+    pickGsqBuilds,
+    summarizePick,
+    type GsqFamily,
+    type GsqQuery,
+    type GsqSort,
+  } from '../../lib/gsqrco';
+
+  const root = document.getElementById('gsq-root');
+  if (root) {
+    const $ = (id: string) => document.getElementById(id)!;
+    const allQuery = () => new URLSearchParams(location.search);
+    const params = allQuery();
+    const rawFocus = params.get('pick') || '';
+    const state: GsqQuery = normalizeGsqQuery({
+      vramGB: params.get('vram') ?? GSQ_DEFAULT_QUERY.vramGB,
+      headroomGB: params.get('headroom') ?? GSQ_DEFAULT_QUERY.headroomGB,
+      includeVision: params.get('vision') === '1',
+      sort: (params.get('sort') ?? GSQ_DEFAULT_QUERY.sort) as GsqSort,
+      family: (params.get('family') ?? GSQ_DEFAULT_QUERY.family) as GsqFamily,
+      focus: rawFocus,
+    });
+
+    const vramInput = $('gsq-vram-input') as HTMLInputElement;
+    const headroomInput = $('gsq-headroom') as HTMLInputElement;
+    const headroomOut = $('gsq-headroom-out');
+    const visionInput = $('gsq-vision') as HTMLInputElement;
+    const msgEl = $('gsq-msg');
+    const cmdEl = $('gsq-cmd');
+    const topBtn = $('gsq-top') as HTMLButtonElement;
+    let lastPicks = pickGsqBuilds(state);
+    let lastShown = lastPicks.focused ?? lastPicks.fits[0] ?? lastPicks.smallest;
+
+    function say(message: string) {
+      msgEl.textContent = message;
+      window.clearTimeout((say as any)._t);
+      (say as any)._t = window.setTimeout(() => { msgEl.textContent = ''; }, 3200);
+    }
+
+    function syncUrl() {
+      const p = new URLSearchParams();
+      if (state.vramGB !== GSQ_DEFAULT_QUERY.vramGB) p.set('vram', String(state.vramGB));
+      if (state.headroomGB !== GSQ_DEFAULT_QUERY.headroomGB) p.set('headroom', String(state.headroomGB));
+      if (state.includeVision) p.set('vision', '1');
+      if (state.sort !== GSQ_DEFAULT_QUERY.sort) p.set('sort', state.sort);
+      if (state.family !== GSQ_DEFAULT_QUERY.family) p.set('family', state.family);
+      if (state.focus) p.set('pick', state.focus);
+      const url = new URL(location.href);
+      url.search = p.toString();
+      history.replaceState(null, '', url);
+    }
+
+    function syncControls() {
+      vramInput.value = String(state.vramGB);
+      headroomInput.value = String(state.headroomGB);
+      headroomOut.textContent = `${state.headroomGB} GB`;
+      visionInput.checked = state.includeVision;
+      root!.querySelectorAll<HTMLButtonElement>('[data-vram]').forEach((b) => {
+        const on = Number(b.dataset.vram) === state.vramGB;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      root!.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach((b) => {
+        const on = b.dataset.sort === state.sort;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      root!.querySelectorAll<HTMLButtonElement>('.gsq-fam-btn[data-family]').forEach((b) => {
+        const on = b.dataset.family === state.family;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    function searchFit(family: string) {
+      return pickGsqBuilds({ ...state, family: family as GsqFamily, focus: undefined });
+    }
+
+    function renderAlso(picks: ReturnType<typeof pickGsqBuilds>, current: typeof lastShown, isTop: boolean) {
+      const wrap = $('gsq-also');
+      const items = isTop ? picks.alsoFits : picks.fits.filter((c) => `${c.model.id}:${c.build.id}` !== `${current?.model.id}:${current?.build.id}`).filter((c, i, arr) => arr.findIndex((x) => x.model.id === c.model.id) === i).slice(0, 3);
+      if (!items.length) {
+        wrap.innerHTML = '';
+        return;
+      }
+      const title = document.createElement('span');
+      title.className = 'gsq-also-title';
+      title.textContent = isTop ? 'Also fits' : 'Top fits';
+      wrap.replaceChildren(title);
+      for (const c of items) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'gsq-also-btn';
+        btn.dataset.focus = `${c.model.id}:${c.build.id}`;
+        const b = document.createElement('b');
+        b.textContent = `${c.model.name} · ${c.build.id}`;
+        const s = document.createElement('small');
+        s.textContent = `${fmtGB(c.neededGB)} · ${fmtPct(c.build.recoveryPct)}`;
+        btn.append(b, s);
+        btn.addEventListener('click', () => selectFocus(btn.dataset.focus || ''));
+        wrap.append(btn);
+      }
+    }
+
+    function render() {
+      const picks = pickGsqBuilds(state);
+      lastPicks = picks;
+      const focus = picks.focused;
+      const top = picks.fits[0] ?? null;
+      const isTop = !focus;
+      const shown = focus ?? top ?? picks.smallest;
+      lastShown = shown;
+      syncControls();
+
+      $('gsq-budget').textContent = fmtGB(picks.budgetGB);
+      topBtn.hidden = !focus;
+
+      // Update every build card's fit badge and family visibility.
+      root!.querySelectorAll<HTMLElement>('.gsq-model').forEach((sec) => {
+        const hidden = state.family !== 'all' && sec.dataset.family !== state.family;
+        sec.hidden = hidden;
+      });
+      const topKey = picks.fits[0] ? `${picks.fits[0].model.id}:${picks.fits[0].build.id}` : '';
+      const selectedKey = state.focus ?? topKey;
+      root!.querySelectorAll<HTMLButtonElement>('[data-build-card]').forEach((card) => {
+        const model = GSQ_MODELS.find((m) => m.id === card.dataset.model);
+        const build = model?.builds.find((b) => b.id === card.dataset.build);
+        if (!model || !build) return;
+        const c = gsqCandidate(model, build, state);
+        card.classList.toggle('is-fit', c.fit);
+        card.classList.toggle('is-over', !c.fit);
+        const isSel = selectedKey === `${model.id}:${build.id}`;
+        card.classList.toggle('is-selected', isSel);
+        card.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+        const badge = card.querySelector('[data-fit-badge]');
+        if (badge) {
+          badge.textContent = c.fit ? 'Fits' : `+${c.overByGB.toFixed(2)} GB`;
+          badge.classList.toggle('is-fit', c.fit);
+          badge.classList.toggle('is-over', !c.fit);
+        }
+      });
+
+      const weightsBar = $('gsq-bar-weights');
+      const visionBar = $('gsq-bar-vision');
+      const barWrap = $('gsq-bar-wrap');
+
+      if (!shown) {
+        $('gsq-pick-kicker').textContent = 'No fit';
+        $('gsq-pick-name').textContent = `No build fits ${state.vramGB} GB`;
+        $('gsq-pick-sub').textContent = 'Raise VRAM or lower headroom.';
+        $('gsq-pick-badge').textContent = 'Over budget';
+        $('gsq-pick-badge').className = 'gsq-fit-pill is-over';
+        $('gsq-m-gpu-label').textContent = 'On GPU';
+        $('gsq-m-gpu').textContent = '—';
+        $('gsq-m-rec').textContent = '—';
+        $('gsq-m-dl').textContent = '—';
+        cmdEl.textContent = '# No official GSQ-RCO build matches this filter.';
+        $('gsq-extra').textContent = '';
+        renderAlso(picks, null, true);
+        return;
+      }
+
+      const c = shown;
+      const fit = c.fit;
+      const kicker = isTop && fit ? 'Your pick' : focus ? 'Selected build' : fit ? 'Closest fit' : 'Closest miss';
+      $('gsq-pick-kicker').textContent = kicker;
+      $('gsq-pick-name').textContent = `${c.model.name} · ${c.build.id}`;
+      $('gsq-pick-badge').textContent = fit ? 'Fits' : 'Over budget';
+      $('gsq-pick-badge').className = `gsq-fit-pill ${fit ? 'is-fit' : 'is-over'}`;
+      $('gsq-pick-sub').textContent = fit
+        ? `Fits · needs ${gsqGpuPhrase(c.model, c.neededGB)}${c.visionAddedGB ? ` (incl. ${fmtGB(c.visionAddedGB)} projector)` : ''}, ${fmtGB(c.spareGB)} spare`
+        : `Needs ${gsqGpuPhrase(c.model, c.neededGB)}${c.visionAddedGB ? ` (incl. ${fmtGB(c.visionAddedGB)} projector)` : ''} — over by ${fmtGB(c.overByGB)}`;
+      $('gsq-m-gpu-label').textContent = c.model.gpuLabel;
+      $('gsq-m-gpu').textContent = fmtGB(c.neededGB);
+      $('gsq-m-rec').textContent = fmtPct(c.build.recoveryPct);
+      $('gsq-m-dl').textContent = fmtGB(c.totalDownloadGB);
+
+      // Bar is relative to the weight budget (GPU minus headroom).
+      if (fit) {
+        const budget = picks.budgetGB || 1;
+        const wPct = Math.min(100, (c.build.gpuGB / budget) * 100);
+        const vPct = Math.min(100 - wPct, (c.visionAddedGB / budget) * 100);
+        weightsBar.style.width = `${wPct}%`;
+        visionBar.style.width = `${vPct}%`;
+        barWrap.classList.remove('is-over');
+      } else {
+        weightsBar.style.width = '100%';
+        visionBar.style.width = '0%';
+        barWrap.classList.add('is-over');
+      }
+      const dlSub = c.model.extraDiskGB
+        ? ` (${fmtGB(c.downloadGB)} file + ${fmtGB(c.model.extraDiskGB)} shared)`
+        : ` (${fmtGB(c.downloadGB)} model file)`;
+      $('gsq-bar-label-left').textContent = `${fmtGB(c.neededGB)} for weights${c.model.extraDiskGB ? ' + shared file on SSD' : ''}${dlSub}`;
+      $('gsq-bar-label-right').textContent = `${state.headroomGB} GB headroom · ${fit ? `${fmtGB(c.spareGB)} free` : `${fmtGB(c.overByGB)} over`}`;
+
+      let extra = c.model.sharedNote;
+      if (state.includeVision && c.model.visionGB) extra = `Budget includes the vision projector (+${fmtGB(c.model.visionGB)}${c.model.visionNote ? ` · ${c.model.visionNote}` : ''}). ` + extra;
+      if (!fit && c.model.offloadHint) extra += ` Offload note: ${c.model.offloadHint}`;
+      $('gsq-extra').textContent = extra;
+
+      cmdEl.textContent = buildGsqCommand(c.model, c.build);
+      renderAlso(picks, c, isTop);
+
+      if (!picks.fits.length && state.family !== 'all') {
+        const allFits = searchFit('all').fits.length;
+        if (allFits > 0) say(`No ${state.family} build fits ${fmtGB(picks.budgetGB)} — switch family to All to see ${allFits} other fit${allFits === 1 ? '' : 's'}.`);
+      }
+    }
+
+    function selectFocus(focus: string) {
+      state.focus = focus || undefined;
+      syncUrl();
+      render();
+      const el = root!.querySelector<HTMLElement>(`[data-build-card][data-model="${focus.split(':')[0]}"][data-build="${focus.split(':')[1]}"]`);
+      if (el && !el.closest('.gsq-model')?.hidden) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function onControlChange() {
+      syncUrl();
+      render();
+    }
+
+    root.querySelectorAll<HTMLButtonElement>('[data-vram]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.vramGB = Number(btn.dataset.vram) || GSQ_DEFAULT_QUERY.vramGB;
+        state.focus = undefined;
+        onControlChange();
+      });
+    });
+    vramInput.addEventListener('input', () => {
+      const n = Number(vramInput.value);
+      if (!Number.isFinite(n)) return;
+      state.vramGB = Math.min(512, Math.max(1, Math.round(n)));
+      state.focus = undefined;
+      syncControls();
+      syncUrl();
+      render();
+    });
+    vramInput.addEventListener('blur', () => {
+      vramInput.value = String(state.vramGB);
+    });
+    headroomInput.addEventListener('input', () => {
+      state.headroomGB = Number(headroomInput.value) || 0;
+      state.focus = undefined;
+      syncUrl();
+      render();
+    });
+    visionInput.addEventListener('change', () => {
+      state.includeVision = visionInput.checked;
+      onControlChange();
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.sort = (btn.dataset.sort || 'recovery') as GsqSort;
+        state.focus = undefined;
+        onControlChange();
+      });
+    });
+    root.querySelectorAll<HTMLButtonElement>('.gsq-fam-btn[data-family]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.family = (btn.dataset.family || 'all') as GsqFamily;
+        state.focus = undefined;
+        onControlChange();
+      });
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-build-card]').forEach((card) => {
+      card.addEventListener('click', () => selectFocus(`${card.dataset.model}:${card.dataset.build}`));
+    });
+    topBtn.addEventListener('click', () => {
+      state.focus = undefined;
+      syncUrl();
+      render();
+      say('Back to the top pick.');
+    });
+
+    $('gsq-reset').addEventListener('click', () => {
+      state.vramGB = GSQ_DEFAULT_QUERY.vramGB;
+      state.headroomGB = GSQ_DEFAULT_QUERY.headroomGB;
+      state.includeVision = GSQ_DEFAULT_QUERY.includeVision;
+      state.sort = GSQ_DEFAULT_QUERY.sort;
+      state.family = GSQ_DEFAULT_QUERY.family;
+      state.focus = undefined;
+      syncUrl();
+      render();
+      say('Reset to 16 GB · 2 GB headroom · Best retention.');
+    });
+
+    async function copyText(text: string, okMessage: string) {
+      try {
+        await navigator.clipboard.writeText(text);
+        say(okMessage);
+      } catch {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          say(ok ? okMessage : 'Copy was blocked — select the text and press Ctrl/Cmd+C.');
+        } catch {
+          say('Copy was blocked — select the text and press Ctrl/Cmd+C.');
+        }
+      }
+    }
+
+    $('gsq-copy-cmd').addEventListener('click', () => copyText(cmdEl.textContent || '', 'Command copied.'));
+    $('gsq-copy-summary').addEventListener('click', () => {
+      if (!lastShown) return;
+      copyText(summarizePick(lastShown, state), 'Summary copied.');
+    });
+    $('gsq-copy-link').addEventListener('click', () => {
+      syncUrl();
+      copyText(location.href, 'Link copied — it reopens this GPU, headroom and sort.');
+    });
+    $('gsq-download').addEventListener('click', () => {
+      if (!lastShown) return;
+      const picks = lastPicks;
+      const lines: string[] = [
+        `# GSQ-RCO GGUF picks — ${state.vramGB} GB GPU, ${state.headroomGB} GB headroom`,
+        '',
+        `Weight budget: **${fmtGB(picks.budgetGB)}** · Optimize: **${state.sort}** · Vision projector: **${state.includeVision ? 'included' : 'not included'}** · Family: **${state.family}**`,
+        '',
+        '## Selected build',
+        '',
+        `- **Model:** ${lastShown.model.name} (${lastShown.model.paramsLabel})`,
+        `- **Build:** ${lastShown.build.id} · ${lastShown.build.bpw.toFixed(2)} bpw`,
+        `- **Needed:** ${fmtGB(lastShown.neededGB)} ${lastShown.model.gpuLabel.toLowerCase()} — ${lastShown.fit ? `fits with ${fmtGB(lastShown.spareGB)} spare` : `over by ${fmtGB(lastShown.overByGB)}`}`,
+        `- **Retention:** ${fmtPct(lastShown.build.recoveryPct)} vs its own base (${lastShown.build.benchSet})`,
+        `- **Download:** ${fmtGB(lastShown.totalDownloadGB)} total (${fmtGB(lastShown.downloadGB)} main file${lastShown.model.extraDiskGB ? ` + ${fmtGB(lastShown.model.extraDiskGB)} shared table` : ''})`,
+        `- **Shared / lookup note:** ${lastShown.model.sharedNote}`,
+        `- **Official card:** ${lastShown.model.cardUrl}`,
+        '',
+        '## Command',
+        '',
+        '```bash',
+        buildGsqCommand(lastShown.model, lastShown.build),
+        '```',
+        '',
+        '## Other builds that fit',
+        '',
+        ...(picks.fits.filter((c) => `${c.model.id}:${c.build.id}` !== `${lastShown.model.id}:${lastShown.build.id}`).slice(0, 8).map(
+          (c) => `- ${c.model.name} · ${c.build.id}: ${fmtGB(c.neededGB)}, ${fmtPct(c.build.recoveryPct)} retention, ${fmtGB(c.totalDownloadGB)} download`,
+        )),
+        '',
+        `Source: official ISTA-DASLab Hugging Face cards, checked 2026-12-26. Selector: ${location.origin}/gsq-rco/`,
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `gsq-rco-picks-${state.vramGB}gb.md`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      say('Downloaded picks as Markdown.');
+    });
+
+    // Initial paint uses URL state (SSR is the default state, so refresh from JS).
+    render();
+  }
+</script>
+
+<style>
+  .gsq {
+    --g-bg: #09111f;
+    --g-panel: #0f1b2e;
+    --g-panel-2: #12223a;
+    --g-line: rgba(151, 180, 219, 0.2);
+    --g-line-strong: rgba(151, 180, 219, 0.36);
+    --g-ink: #eef5ff;
+    --g-muted: #9db2ce;
+    --g-dim: #7389a7;
+    --g-green: #8cf5b1;
+    --g-green-strong: #4fe08a;
+    --g-cyan: #7bd4ff;
+    --g-amber: #ffc266;
+    --g-red: #ff7b7b;
+    --g-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    position: relative;
+    overflow: hidden;
+    color: var(--g-ink);
+    background:
+      radial-gradient(circle at 8% 0%, rgba(75, 185, 255, 0.13), transparent 36%),
+      radial-gradient(circle at 100% 18%, rgba(108, 255, 167, 0.1), transparent 30%),
+      linear-gradient(180deg, #0a1424 0%, #09111f 55%, #0b1526 100%);
+    border: 1px solid #1e3453;
+    border-radius: 24px;
+    padding: 18px;
+    box-shadow: 0 24px 60px rgba(8, 20, 38, 0.26);
+  }
+  .gsq *, .gsq *::before, .gsq *::after { box-sizing: border-box; }
+  .gsq h2, .gsq h3 { margin: 0; color: var(--g-ink); letter-spacing: -0.02em; }
+  .gsq h2 { font-size: 20px; }
+  .gsq h3 { font-size: 18px; }
+  .gsq a { color: var(--g-cyan); }
+  .gsq code { font-family: var(--g-mono); font-size: 0.92em; }
+
+  .gsq-status-strip {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+    padding: 9px 13px; margin-bottom: 12px; border: 1px solid var(--g-line);
+    border-radius: 14px; background: rgba(12, 26, 45, 0.72);
+    font-size: 12px; color: var(--g-muted);
+  }
+  .gsq-status-strip b { color: var(--g-ink); font-family: var(--g-mono); }
+  .gsq-live { display: inline-flex; align-items: center; gap: 7px; color: var(--g-green); font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; font-size: 10.5px; }
+  .gsq-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--g-green-strong); box-shadow: 0 0 0 4px rgba(79, 224, 138, 0.14); }
+  .gsq-verified { margin-left: auto; color: var(--g-dim); }
+
+  .gsq-picker {
+    display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 14px; align-items: stretch;
+    scroll-margin-top: 82px;
+  }
+  .gsq-controls, .gsq-result {
+    min-width: 0; border: 1px solid var(--g-line); border-radius: 18px; background: rgba(15, 27, 46, 0.86);
+  }
+  .gsq-controls { padding: 16px; display: flex; flex-direction: column; gap: 13px; }
+  .gsq-head { display: flex; flex-direction: column; gap: 3px; }
+  .gsq-eyebrow { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--g-green); }
+  .gsq-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .gsq-label { font-size: 12px; font-weight: 800; color: #c8d8ee; letter-spacing: 0.01em; }
+  .gsq-label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .gsq-label-row label { flex: 1; min-width: 0; }
+  .gsq-label-row output { flex: none; white-space: nowrap; font-family: var(--g-mono); font-size: 12px; font-weight: 800; color: var(--g-green); background: rgba(79, 224, 138, 0.1); border: 1px solid rgba(79, 224, 138, 0.25); border-radius: 999px; padding: 2px 8px; }
+  .gsq-vram-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .gsq-vram-btn, .gsq-fam-btn, .gsq-seg-btn {
+    border: 1px solid var(--g-line-strong); background: rgba(255, 255, 255, 0.03); color: #d6e4f7;
+    font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.14s ease;
+  }
+  .gsq-vram-btn { border-radius: 9px; padding: 6px 8px; font-family: var(--g-mono); font-size: 11.5px; }
+  .gsq-vram-btn:hover, .gsq-fam-btn:hover, .gsq-seg-btn:hover { border-color: var(--g-cyan); color: #fff; }
+  .gsq-vram-btn.is-active { background: var(--g-green); border-color: var(--g-green); color: #052013; box-shadow: 0 4px 12px rgba(79, 224, 138, 0.2); }
+  .gsq-custom { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--g-muted); width: fit-content; }
+  .gsq-custom input {
+    width: 82px; border: 1px solid var(--g-line-strong); border-radius: 9px; background: #081221; color: var(--g-ink);
+    padding: 6px 8px; font-family: var(--g-mono); font-size: 13px; font-weight: 700; outline: none;
+  }
+  .gsq-custom input:focus { border-color: var(--g-green); box-shadow: 0 0 0 3px rgba(79, 224, 138, 0.14); }
+  .gsq-range { width: 100%; accent-color: var(--g-green-strong); height: 22px; cursor: pointer; }
+  .gsq-range-scale { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--g-dim); font-family: var(--g-mono); }
+  .gsq-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; border-radius: 11px; background: rgba(3, 10, 20, 0.7); border: 1px solid var(--g-line); }
+  .gsq-seg-btn { border: 0; border-radius: 8px; padding: 7px 5px; background: transparent; color: var(--g-muted); font-size: 11.5px; }
+  .gsq-seg-btn.is-active { background: var(--g-panel-2); color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+  .gsq-check { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.45; color: #c3d4ea; cursor: pointer; }
+  .gsq-check input { margin-top: 2px; width: 15px; height: 15px; accent-color: var(--g-green-strong); flex: none; }
+  .gsq-families { display: flex; flex-wrap: wrap; gap: 5px; }
+  .gsq-fam-btn { border-radius: 999px; padding: 5px 10px; font-size: 11.5px; }
+  .gsq-fam-btn.is-active { background: var(--g-cyan); border-color: var(--g-cyan); color: #041727; }
+
+  .gsq-result {
+    padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    background: linear-gradient(160deg, #11213a 0%, #0c1729 62%, #0d1e2b 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .gsq-result-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .gsq-budget-pill { font-size: 11px; color: var(--g-muted); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--g-line); border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  .gsq-budget-pill b { color: var(--g-green); font-family: var(--g-mono); }
+  .gsq-pick-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .gsq-pick-line h3 { font-size: clamp(20px, 2.2vw, 26px); line-height: 1.15; }
+  .gsq-fit-pill { flex: none; font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 999px; padding: 3px 8px; border: 1px solid transparent; }
+  .gsq-fit-pill.is-fit { color: #052417; background: var(--g-green); border-color: var(--g-green); }
+  .gsq-fit-pill.is-over { color: #2b0a0a; background: var(--g-red); border-color: var(--g-red); }
+  .gsq-pick-sub { margin: -3px 0 0; font-size: 12.5px; line-height: 1.5; color: #b9cde7; }
+  .gsq-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .gsq-metric { min-width: 0; padding: 9px 10px; border-radius: 12px; background: rgba(3, 10, 21, 0.55); border: 1px solid var(--g-line); display: flex; flex-direction: column; gap: 2px; }
+  .gsq-metric span { font-size: 10px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--g-dim); }
+  .gsq-metric b { font-family: var(--g-mono); font-size: clamp(15px, 1.7vw, 19px); color: var(--g-ink); white-space: nowrap; }
+  .gsq-metric:nth-child(2) b { color: var(--g-green); }
+
+  .gsq-bar-wrap { display: flex; flex-direction: column; gap: 5px; }
+  .gsq-bar { height: 11px; display: flex; border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--g-line); }
+  .gsq-bar i { display: block; height: 100%; transition: width 0.25s ease; }
+  .gsq-bar-weights { background: linear-gradient(90deg, #3fcb7a, #8cf5b1); }
+  .gsq-bar-vision { background: linear-gradient(90deg, #4f9dff, #7bd4ff); }
+  .gsq-bar-wrap.is-over .gsq-bar { border-color: rgba(255, 123, 123, 0.55); }
+  .gsq-bar-wrap.is-over .gsq-bar-weights { background: linear-gradient(90deg, #e55454, #ff8f8f); }
+  .gsq-bar-labels { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font-size: 10.5px; color: var(--g-dim); font-family: var(--g-mono); }
+  .gsq-extra { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--g-muted); }
+  .gsq-cmd {
+    margin: 0; padding: 10px 11px; border-radius: 12px; background: #050c17; border: 1px solid var(--g-line);
+    color: #c9f8da; font: 11.5px/1.55 var(--g-mono); white-space: pre-wrap; overflow-wrap: anywhere;
+    max-height: 150px; overflow: auto; tab-size: 2;
+  }
+  .gsq-cmd:focus-visible { outline: 2px solid var(--g-green); outline-offset: 2px; }
+  .gsq-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .gsq-btn {
+    border: 1px solid var(--g-line-strong); background: rgba(255, 255, 255, 0.04); color: #e8f2ff;
+    font: inherit; font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 7px 11px; cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .gsq-btn:hover { border-color: var(--g-cyan); background: rgba(123, 212, 255, 0.1); }
+  .gsq-btn-primary { background: var(--g-green); border-color: var(--g-green); color: #052013; }
+  .gsq-btn-primary:hover { background: #a6fabf; border-color: #a6fabf; }
+  .gsq-btn-ghost { color: var(--g-muted); border-style: dashed; }
+  .gsq-msg { margin: -3px 0 0; min-height: 15px; font-size: 11.5px; font-weight: 700; color: var(--g-green); }
+  .gsq-also { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 0; }
+  .gsq-also-title { width: 100%; font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--g-dim); }
+  .gsq-also-btn {
+    display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left;
+    border: 1px solid var(--g-line); border-radius: 10px; background: rgba(255, 255, 255, 0.035); color: var(--g-ink);
+    padding: 6px 9px; cursor: pointer; font: inherit; min-width: 0; max-width: 100%;
+  }
+  .gsq-also-btn:hover { border-color: var(--g-green); }
+  .gsq-also-btn b { font-size: 11px; font-weight: 700; }
+  .gsq-also-btn small { font-family: var(--g-mono); font-size: 10px; color: var(--g-muted); }
+  .gsq-caveat { margin: 0; padding-top: 8px; border-top: 1px solid var(--g-line); font-size: 10.5px; line-height: 1.5; color: var(--g-dim); }
+
+  .gsq-matrix { margin-top: 16px; }
+  .gsq-matrix-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 14px; margin-bottom: 10px; }
+  .gsq-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 11px; font-size: 11px; color: var(--g-muted); }
+  .gsq-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .gsq-legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .lg-fit { background: var(--g-green-strong); }
+  .lg-over { background: var(--g-red); }
+  .gsq-legend-note { color: var(--g-dim); }
+
+  .gsq-models { display: flex; flex-direction: column; gap: 10px; }
+  .gsq-model { padding: 13px; border: 1px solid var(--g-line); border-radius: 16px; background: rgba(13, 25, 43, 0.72); }
+  .gsq-model[hidden] { display: none; }
+  .gsq-model-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .gsq-model-title { min-width: 0; }
+  .gsq-model-title h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 9px; font-size: 17px; }
+  .gsq-model-title h3 a { color: var(--g-ink); text-decoration: none; }
+  .gsq-model-title h3 a:hover { color: var(--g-green); text-decoration: underline; }
+  .gsq-model-title h3 span { font-family: var(--g-mono); font-size: 10.5px; font-weight: 700; color: var(--g-cyan); border: 1px solid rgba(123, 212, 255, 0.25); border-radius: 999px; padding: 2px 7px; background: rgba(123, 212, 255, 0.08); }
+  .gsq-model-title p { margin: 5px 0 7px; font-size: 12px; line-height: 1.55; color: var(--g-muted); max-width: 760px; }
+  .gsq-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .gsq-tags span { font-size: 10px; font-weight: 700; color: #bfd4ec; border: 1px solid var(--g-line); border-radius: 999px; padding: 2px 7px; background: rgba(255, 255, 255, 0.03); }
+  .gsq-card-link { flex: none; font-size: 11px; font-weight: 700; text-decoration: none; color: var(--g-cyan) !important; border: 1px solid rgba(123, 212, 255, 0.3); border-radius: 999px; padding: 5px 9px; background: rgba(123, 212, 255, 0.07); white-space: nowrap; }
+  .gsq-card-link:hover { background: rgba(123, 212, 255, 0.15); }
+
+  .gsq-builds { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 7px; margin-top: 10px; }
+  .gsq-build {
+    position: relative; display: flex; flex-direction: column; gap: 6px; text-align: left;
+    border: 1px solid var(--g-line-strong); border-radius: 12px; background: rgba(6, 15, 28, 0.62);
+    color: var(--g-ink); padding: 9px 10px; cursor: pointer; font: inherit; min-width: 0;
+    transition: border-color 0.14s ease, transform 0.14s ease, background 0.14s ease;
+  }
+  .gsq-build:hover { border-color: var(--g-cyan); background: rgba(18, 37, 61, 0.9); transform: translateY(-1px); }
+  .gsq-build.is-fit { border-color: rgba(79, 224, 138, 0.32); }
+  .gsq-build.is-over { border-color: rgba(255, 123, 123, 0.22); }
+  .gsq-build.is-selected { border-color: var(--g-green); box-shadow: 0 0 0 2px rgba(79, 224, 138, 0.2); background: rgba(17, 42, 52, 0.95); }
+  .gsq-build-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .gsq-build-top b { font-family: var(--g-mono); font-size: 13px; color: #fff; letter-spacing: -0.02em; }
+  .gsq-build-top span { font-family: var(--g-mono); font-size: 10px; color: var(--g-cyan); }
+  .gsq-build-gpu { display: flex; align-items: baseline; gap: 5px; }
+  .gsq-build-gpu strong { font-family: var(--g-mono); font-size: 22px; line-height: 1; color: var(--g-ink); letter-spacing: -0.04em; }
+  .gsq-build-gpu small { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--g-dim); }
+  .gsq-build-meta { display: flex; flex-direction: column; gap: 1px; font-size: 10.5px; line-height: 1.35; color: var(--g-muted); }
+  .gsq-build-meta span:last-child { color: var(--g-green); font-weight: 700; }
+  .gsq-build-meta small { font-weight: 600; color: var(--g-dim); }
+  .gsq-mini-bar { height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
+  .gsq-mini-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #2fae68, #8cf5b1); }
+  .gsq-build.is-over .gsq-mini-bar i { background: linear-gradient(90deg, #8c6b6b, #c38989); }
+  .gsq-build-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 5px; min-height: 26px; }
+  .gsq-build-note { font-size: 10px; line-height: 1.3; color: var(--g-dim); }
+  .gsq-fit-badge { flex: none; font-family: var(--g-mono); font-size: 9.5px; font-weight: 800; border-radius: 999px; padding: 2px 6px; white-space: nowrap; }
+  .gsq-fit-badge.is-fit { color: #052417; background: var(--g-green); }
+  .gsq-fit-badge.is-over { color: #ffdada; background: rgba(255, 123, 123, 0.18); border: 1px solid rgba(255, 123, 123, 0.35); }
+  .gsq-card-pick { position: absolute; top: -8px; right: 8px; font-size: 9px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #2b1a04; background: var(--g-amber); border-radius: 999px; padding: 2px 6px; }
+  .gsq-model-foot { margin: 9px 0 0; padding-top: 8px; border-top: 1px dashed var(--g-line); font-size: 10.5px; line-height: 1.55; color: var(--g-dim); }
+  .gsq-model-foot b { color: var(--g-muted); }
+
+  .gsq-proof { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 14px; }
+  .gsq-proof div { padding: 10px 11px; border: 1px solid var(--g-line); border-radius: 12px; background: rgba(6, 15, 28, 0.55); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .gsq-proof b { font-family: var(--g-mono); font-size: 18px; color: var(--g-green); line-height: 1.1; }
+  .gsq-proof span { font-size: 10px; line-height: 1.35; color: var(--g-muted); }
+  .gsq-credit { margin: 12px 0 0; font-size: 10.5px; line-height: 1.55; color: var(--g-dim); }
+  .gsq-credit a { color: var(--g-green); font-weight: 700; text-decoration: none; }
+  .gsq-credit a:hover { text-decoration: underline; }
+
+  @media (max-width: 900px) {
+    .gsq-picker { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .gsq { padding: 10px; border-radius: 18px; }
+    .gsq-status-strip { padding: 7px 9px; gap: 3px 9px; font-size: 10.5px; }
+    .gsq-verified { display: none; }
+    .gsq-picker { gap: 9px; }
+    .gsq-controls, .gsq-result { padding: 11px; border-radius: 15px; }
+    .gsq-controls { gap: 9px; }
+    .gsq-head h2 { font-size: 18px; }
+    .gsq-vram-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 3px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .gsq-vram-row::-webkit-scrollbar { display: none; }
+    .gsq-vram-btn { flex: none; }
+    .gsq-families { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 3px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .gsq-families::-webkit-scrollbar { display: none; }
+    .gsq-fam-btn { flex: none; }
+    .gsq-seg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .gsq-seg-btn { font-size: 10.5px; padding: 7px 2px; }
+    .gsq-metrics { gap: 5px; }
+    .gsq-metric { padding: 8px 7px; }
+    .gsq-metric b { font-size: 14px; }
+    .gsq-btn { font-size: 11px; padding: 7px 9px; }
+    .gsq-cmd { font-size: 10.5px; max-height: 170px; }
+    .gsq-model { padding: 10px; border-radius: 13px; }
+    .gsq-model-head { flex-direction: column; gap: 7px; }
+    .gsq-model-title h3 { font-size: 16px; }
+    .gsq-builds { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .gsq-build { padding: 8px; border-radius: 11px; }
+    .gsq-build-gpu strong { font-size: 19px; }
+    .gsq-build-meta { font-size: 10px; }
+    .gsq-build-note { display: none; }
+    .gsq-proof { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gsq-card-pick { right: 4px; }
+  }
+  @media (max-width: 370px) {
+    .gsq-builds { grid-template-columns: minmax(0, 1fr); }
+    .gsq-build-note { display: block; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gsq *, .gsq *::before, .gsq *::after { transition: none !important; }
+  }
+</style>
+
+<style is:global>
+  .gsq .gsq-also-title {
+    width: 100%; font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #7389a7;
+  }
+  .gsq .gsq-also-btn {
+    display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left;
+    border: 1px solid rgba(151, 180, 219, 0.2); border-radius: 10px; background: rgba(255, 255, 255, 0.035);
+    color: #eef5ff; padding: 6px 9px; cursor: pointer; font: inherit; min-width: 0; max-width: 100%;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .gsq .gsq-also-btn:hover { border-color: #8cf5b1; background: rgba(79, 224, 138, 0.08); }
+  .gsq .gsq-also-btn b { font-size: 11px; font-weight: 700; color: #eef5ff; line-height: 1.35; }
+  .gsq .gsq-also-btn small { font-family: var(--g-mono); font-size: 10px; color: #9db2ce; line-height: 1.35; }
+</style>

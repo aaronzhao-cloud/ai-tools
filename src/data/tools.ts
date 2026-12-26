@@ -723,6 +723,81 @@ export const tools: Tool[] = [
     guideLabel: 'Workflow guide',
     heroCta: { label: 'Build my prompt', href: '#hd-builder' },
   },
+  {
+    slug: 'gsq-rco',
+    category: 'calc',
+    emoji: '🧮',
+    name: 'GSQ RCO GGUF GPU Selector',
+    brand: 'GSQ RCO GGUF',
+    brandHtml: 'GSQ RCO <span>GGUF Selector</span>',
+    title: 'GSQ RCO GGUF: Which Build Fits Your GPU? Verified Sizes',
+    description:
+      'Compare 33 official GSQ RCO GGUF builds by GPU size, download and retention. Enter your GPU VRAM to get the best build that fits. Cards checked Dec 26, 2026.',
+    h1: 'GSQ RCO GGUF: find the build for your GPU',
+    intro:
+      'Enter your GPU memory and headroom to see which official ISTA-DASLab GSQ-RCO GGUF build fits. The selector uses card-published On GPU, file and retention figures for 33 builds across 8 releases — and shows the shared lookup files that stay on SSD.',
+    steps: [
+      'Pick your GPU size or type a custom one, then set how much VRAM to keep back for context and display (default 2 GB).',
+      'Choose Best retention, Smallest fit or Largest model; tick the vision projector box to add mmproj to the budget.',
+      'Read the top pick: listed GPU size, retention vs its own base, total download, shared files and a copy-ready llama.cpp command.',
+      'Tap any build card to inspect that build, or copy or download the shortlist; the state is kept in the page URL.',
+    ],
+    faq: [
+      {
+        q: 'What is GSQ-RCO?',
+        a: 'GSQ-RCO is a mixed-precision quantization pipeline from ISTA DASLab. GSQ (Gumbel-Softmax Quantization) learns low-bit scalar grids and per-group scales, while RCO (Riemannian Constrained Optimization) assigns a bit-width to each tensor or group under an exact total size budget. The method is published in arXiv:2604.18556 and arXiv:2605.00649, with code in IST-DASLab/GSQ and IST-DASLab/RCO.',
+      },
+      {
+        q: 'What is a GSQ-RCO GGUF?',
+        a: 'It is an official llama.cpp GGUF conversion built with the GSQ-RCO pipeline and published by ISTA-DASLab on Hugging Face. The cards publish several builds per model at roughly 1.5 to 4.5 bits per weight, each with on-GPU size, file size and benchmark scores against the model’s base checkpoint.',
+      },
+      {
+        q: 'Which GSQ-RCO build fits a 12 GB GPU?',
+        a: 'With the whole 12 GB available for weights, Qwen3.8-27B IQ3_S is the highest-retention pick at 11.8 GB and 99.8% retention; Muse-Glimmer-1.5-30B IQ3_XXS is close at 9.94 GB and 99.7%. If you keep 2 GB headroom, the budget is 10 GB and Muse IQ3_XXS is the best fit. At 8 GB no official build fits the weights alone; the smallest is Inkling-2-Mini IQ2_S at 8.05 GB.',
+      },
+      {
+        q: 'Which GSQ-RCO build fits a 16 GB GPU?',
+        a: 'With 2 GB headroom the weight budget is 14 GB and Qwen3.8-27B IQ3_S fits at 11.8 GB with 99.8% retention. Qwen4-35B-A3B IQ3_XXS is 14.03 GB, only 0.03 GB over that budget, and fits if you set headroom to 1 GB or lower. With no headroom, Qwen4 Q3_K at 15.11 GB is the card’s recommended speed-quality balance and retains 99.8%.',
+      },
+      {
+        q: 'Which GSQ-RCO build fits a 24 GB GPU?',
+        a: 'With 2 GB headroom the budget is 22 GB, so Qwen4-35B-A3B Q4_K_S fits at 19.42 GB and has the highest table retention at 100.6% on the four-task K set. The card’s own pick is Qwen4 Q3_K at 15.11 GB (99.8%), and Qwen4 IQ3_XXS is 14.03 GB (100.2% on five tasks). NemoChonk-Nano-95B starts at 26.51 GB, so it does not fit 24 GB weights alone.',
+      },
+      {
+        q: 'Why does a bigger quantization score lower than a smaller one?',
+        a: 'Benchmark noise and different task sets. On Qwen4, IQ3_S (3.50 bpw) scored 98.4% while IQ3_XXS (3.25 bpw) scored 100.2%; on Muse, IQ3_S scored 98.8% while IQ3_XXS scored 99.7%. Qwen4’s IQ builds are averaged over five tasks while the K builds use four, so do not treat a fraction of a point as a real ordering.',
+      },
+      {
+        q: 'What does “On GPU” mean, and why is my download bigger?',
+        a: 'On GPU is llama.cpp VRAM with -ngl 99: transformer weights only. Token embeddings stay in system RAM, while shared lookup tables stay on SSD — for example Qwen4 adds a 40.96 GB BF16 n-gram table (21.76 GB as Q8_0), Qwen3.8-Flash-Next adds a 28.8 GB shard, and DeepSeek 1214 adds a 110.60 GB Engram file. Where a card publishes no On GPU row, our selector labels the basis as Model size, Resident or Backbone.',
+      },
+      {
+        q: 'What is retention, and can I rank different models by it?',
+        a: 'Retention is the build’s benchmark average divided by its own base model’s average on the same tasks. It tells you how much of that model survived quantization, not which model is smarter. Bases differ too: Qwen compares to BF16, Inkling to NVFP4/MXFP8, and NemoChonk and DeepSeek to FP8/FP4 checkpoints. Sort by Largest model if raw size matters more.',
+      },
+      {
+        q: 'Which runtime runs GSQ-RCO GGUF files?',
+        a: 'The cards target llama.cpp. Qwen4-35B-A3B needs a llama.cpp build with Qwen4 support (the card links PR #33626); Qwen3.8-Flash-Next uses -lm mmap --lazy-mode on for its SSD n-gram shard; DeepSeek 1214 uses --ple for the Engram file. The cards also show LM Studio, and several mention Strata for offloading to smaller GPUs. Ollama import depends on the runtime version.',
+      },
+      {
+        q: 'Do I need a separate file for vision?',
+        a: 'Yes, for multimodal input. Each card that supports vision publishes an optional mmproj projector: for example 0.90 GB for Qwen4, 0.90 GB for Qwen3.8-27B, 0.91 GB for Qwen3.8-Flash-Next, 3.85 GB BF16 for Muse, 0.64 GB for Inkling, 3.38 GB BF16 for NemoChonk and 0.97 GB BF16 for DeepSeek 1214. Tick the vision box in the selector to add it to the VRAM budget; the Coder card does not list a projector.',
+      },
+      {
+        q: 'Does this selector count KV cache or long context?',
+        a: 'No. It compares listed weight size with GPU VRAM minus the headroom you choose. The KV cache, operating-system and display overhead, and longer contexts are what headroom is for. Start with 2 GB on a desktop, allow 4 GB or more for long contexts, and check free VRAM after loading; a 1M-token context can require far more than the weights.',
+      },
+      {
+        q: 'Is this page official, and how fresh is the data?',
+        a: 'No. It is an independent selector and guide, not affiliated with ISTA DASLab. Every size, bit-width and score comes from the eight official model cards checked on December 26, 2026. If a card is updated later, the official Hugging Face card wins.',
+      },
+    ],
+    updated: '2026-12-26',
+    locales: ['en'],
+    guideOnly: true,
+    guideLabel: 'GSQ-RCO guide',
+    heroCta: { label: 'Check my GPU', href: '#gsq-picker' },
+  },
 ];
 
 export const toolBySlug = (slug: string) => tools.find((t) => t.slug === slug);
