@@ -138,10 +138,10 @@
     ]
   },
   "date-calculator": {
-    "name": "Päivämäärälaskin",
-    "title": "Päivämäärälaskin — päivät päivämäärien välillä ja päivien lisääminen tai vähentäminen",
-    "description": "Laske päivät, viikot ja viikonpäivät kahden päivämäärän välillä tai lisää ja vähennä päivät mistä tahansa päivämäärästä. Ilmainen, välitön ja toimii suoraan selaimessasi – ei kirjautumista.",
-    "h1": "Päivämäärät päivämäärien välillä ja päivämääräaritmetiikka suoraan selaimessasi",
+    "name": "Päivämäärälaskuri",
+    "title": "Päivämäärälaskuri — päivien laskeminen päivämäärien välillä",
+    "description": "Ilmainen päivämäärälaskuri: laske päivät, viikot ja viikonpäivät kahden päivämäärän välillä tai lisää ja vähennä päiviä mistä tahansa päivämäärästä. Toimii selaimessasi – ei kirjautumista.",
+    "h1": "Päivämäärälaskuri: päivät päivämäärien välillä",
     "intro": "Valitse aloitus- ja lopetuspäivä nähdäksesi tarkan päivien, viikkojen ja viikonpäivien lukumäärän niiden välillä, tai lisää ja vähennä päivät mistä tahansa päivämäärästä. Laskennassa käytetään tavallisia kalenteripäiviä – ei aikavyöhykkeitä, ei rekisteröitymistä, mitään ei poistu laitteestasi.",
     "steps": [
       "Valitse aloituspäivä ja lopetuspäivä.",
@@ -164,6 +164,10 @@
       {
         "q": "Lähetetäänkö tietojani jonnekin?",
         "a": "Ei. Kaikki laskelmat tapahtuvat selaimessasi JavaScriptin avulla. mitään ei ole ladattu."
+      },
+      {
+        "q": "Miten lasken päivien määrän kahden päivämäärän välillä?",
+        "a": "Valitse aloitus- ja lopetuspäivä — laskuri näyttää heti päivien, viikkojen ja viikonpäivien määrän niiden välillä, ilmaiseksi ja ilman rekisteröitymistä."
       }
     ]
   },

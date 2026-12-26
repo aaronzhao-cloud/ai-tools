@@ -138,10 +138,10 @@
     ]
   },
   "date-calculator": {
-    "name": "Kalkulator daty",
-    "title": "Kalkulator dat — dni pomiędzy datami oraz dodawanie i odejmowanie dni",
-    "description": "Licz dni, tygodnie i dni tygodnia pomiędzy dwiema datami lub dodawaj i odejmij dni od dowolnej daty. Bezpłatnie, natychmiastowo i działa bezpośrednio w Twojej przeglądarce — bez rejestracji.",
-    "h1": "Dni pomiędzy datami i arytmetyka dat bezpośrednio w przeglądarce",
+    "name": "Kalkulator dni",
+    "title": "Kalkulator dni pomiędzy datami — ile dni między datami",
+    "description": "Kalkulator dni pomiędzy datami: policz dni, tygodnie i dni tygodnia między dwiema datami lub dodaj i odejmij dni od dowolnej daty. Bezpłatnie, bez rejestracji — działa w Twojej przeglądarce.",
+    "h1": "Kalkulator dni pomiędzy datami — policz dni między dwiema datami",
     "intro": "Wybierz datę początkową i końcową, aby zobaczyć dokładną liczbę dni, tygodni i dni tygodnia między nimi, lub dodaj i odejmij dni od dowolnej daty. Obliczenia wykorzystują zwykłe daty kalendarzowe — bez stref czasowych, bez rejestracji, nic nie opuszcza Twojego urządzenia.",
     "steps": [
       "Wybierz datę początkową i końcową.",
@@ -164,6 +164,10 @@
       {
         "q": "Czy moje dane są gdzieś przesyłane?",
         "a": "Nie. Wszystkie obliczenia odbywają się w Twojej przeglądarce z JavaScriptem; nic nie jest przesyłane."
+      },
+      {
+        "q": "Jak obliczyć liczbę dni pomiędzy datami?",
+        "a": "Wybierz datę początkową i końcową — kalkulator od razu pokaże liczbę dni, tygodni i dni tygodnia pomiędzy nimi, bez rejestracji."
       }
     ]
   },

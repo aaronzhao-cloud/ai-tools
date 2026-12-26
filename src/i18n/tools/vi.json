@@ -138,10 +138,10 @@
     ]
   },
   "date-calculator": {
-    "name": "Máy tính ngày",
-    "title": "Máy tính ngày - Số ngày giữa các ngày và cộng hoặc trừ ngày",
-    "description": "Đếm số ngày, tuần và ngày trong tuần giữa hai ngày hoặc cộng và trừ ngày từ bất kỳ ngày nào. Miễn phí, tức thì và hoạt động ngay trong trình duyệt của bạn — không cần đăng ký.",
-    "h1": "Ngày giữa các ngày và số học ngày, ngay trong trình duyệt của bạn",
+    "name": "Công cụ đếm ngày",
+    "title": "Công cụ đếm ngày online — tính số ngày giữa hai ngày",
+    "description": "Công cụ đếm ngày miễn phí: tính số ngày, tuần và ngày trong tuần giữa hai ngày hoặc cộng và trừ ngày từ bất kỳ ngày nào. Chạy ngay trong trình duyệt — không cần đăng ký.",
+    "h1": "Công cụ đếm ngày: tính số ngày giữa hai ngày",
     "intro": "Chọn ngày bắt đầu và ngày kết thúc để xem chính xác số ngày, tuần và ngày trong tuần giữa chúng hoặc cộng và trừ số ngày từ bất kỳ ngày nào. Các phép tính sử dụng ngày theo lịch đơn giản — không có múi giờ, không cần đăng ký, không có gì rời khỏi thiết bị của bạn.",
     "steps": [
       "Chọn ngày bắt đầu và ngày kết thúc.",
@@ -164,6 +164,10 @@
       {
         "q": "Dữ liệu của tôi có được gửi đi đâu không?",
         "a": "Không. Tất cả các phép tính diễn ra trong trình duyệt của bạn bằng JavaScript; không có gì được tải lên."
+      },
+      {
+        "q": "Làm thế nào để đếm ngày online giữa hai ngày?",
+        "a": "Chọn ngày bắt đầu và ngày kết thúc — công cụ hiển thị ngay số ngày, tuần và ngày trong tuần giữa hai ngày, miễn phí và không cần đăng ký."
       }
     ]
   },

@@ -138,10 +138,10 @@
     ]
   },
   "date-calculator": {
-    "name": "Calcolatore della data",
-    "title": "Calcolatore della data: giorni tra le date e aggiungi o sottrai giorni",
-    "description": "Conta i giorni, le settimane e i giorni feriali tra due date oppure aggiungi e sottrai giorni da qualsiasi data. Gratuito, immediato e funziona direttamente nel tuo browser: nessuna registrazione.",
-    "h1": "Giorni tra le date e aritmetica delle date, direttamente nel tuo browser",
+    "name": "Calcolo giorni tra due date",
+    "title": "Calcolo giorni tra due date online — calcolatore date",
+    "description": "Calcolo giorni tra due date online e gratuito: conta i giorni, le settimane e i giorni della settimana tra due date oppure aggiungi e sottrai giorni da qualsiasi data. Funziona nel browser, senza registrazione.",
+    "h1": "Calcolo giorni tra due date: calcolatore di date online",
     "intro": "Scegli una data di inizio e di fine per vedere il numero esatto di giorni, settimane e giorni feriali tra di loro oppure aggiungi e sottrai giorni da qualsiasi data. I calcoli utilizzano semplici date di calendario: nessun fuso orario, nessuna registrazione, niente lascia il tuo dispositivo.",
     "steps": [
       "Scegli una data di inizio e una data di fine.",
@@ -164,6 +164,10 @@
       {
         "q": "I miei dati vengono inviati ovunque?",
         "a": "No. Tutti i calcoli avvengono nel tuo browser con JavaScript; non viene caricato nulla."
+      },
+      {
+        "q": "Come calcolare i giorni tra due date online?",
+        "a": "Inserisci la data di inizio e la data di fine: il calcolatore mostra subito giorni, settimane e giorni della settimana tra le due date, gratis e senza registrazione."
       }
     ]
   },
