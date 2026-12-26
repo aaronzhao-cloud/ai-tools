@@ -139,9 +139,9 @@
   },
   "date-calculator": {
     "name": "Calculadora de Data",
-    "title": "Calculadora de data - dias entre datas e adição ou subtração de dias",
-    "description": "Conte os dias, semanas e dias da semana entre duas datas ou adicione e subtraia dias de qualquer data. Gratuito, instantâneo e funciona diretamente no seu navegador – sem inscrição.",
-    "h1": "Dias entre datas e aritmética de datas, diretamente no seu navegador",
+    "title": "Calculadora de data – dias entre datas e somar ou subtrair dias",
+    "description": "Calculadora de data gratuita: conte os dias, semanas e dias da semana entre duas datas ou some e subtraia dias de qualquer data. Funciona direto no navegador – sem inscrição.",
+    "h1": "Calculadora de data: dias entre datas e aritmética de datas",
     "intro": "Escolha uma data de início e de término para ver o número exato de dias, semanas e dias da semana entre eles ou adicione e subtraia dias de qualquer data. Os cálculos usam datas simples do calendário — sem fusos horários, sem inscrição, nada sai do seu dispositivo.",
     "steps": [
       "Escolha uma data de início e uma data de término.",
