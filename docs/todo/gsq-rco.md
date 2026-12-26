@@ -43,4 +43,6 @@
 - 本地 Chrome（CDP 9334）1280×900 实测：默认 16GB/2→Qwen3.8-27B IQ3_S；12GB/2→Muse IQ3_XXS（9.94GB，99.7%）；12GB/0→Qwen3.8-27B IQ3_S；16GB+vision→12.70GB；Largest→Qwen4 Q3_K_XXS；family=Qwen 仅显示 4 个 Qwen 发布；点 Qwen4 IQ3_XXS 卡片显示 Over budget 0.03GB 与含 symlink 的命令；Use top pick 回默认；复制命令到剪贴板成功；下载 .md 成功；无横向溢出。
 - 本地 Chrome 390×844 实测：无横向溢出；headroom 输出胶囊不再换行；Also fits 按钮为深色卡片；24GB→Qwen4 Q4_K_S（19.42GB，2.58GB spare）；指南页无横向溢出（宽表仅在容器内滚动）。
 - 主页 JSON-LD：SoftwareApplication + BreadcrumbList（由 ToolPage/BaseLayout 自动生成）；guide JSON-LD：WebPage + FAQPage + BreadcrumbList。
-- 待上线：commit/push ai-tools → Cloudflare Pages 部署；`aiweb-platform` 补 `/gsq-rco/` 与 `/gsq-rco/guide/` 到 sitemap，同步 `aivista-extra-paths.ts`，部署 Worker；IndexNow；线上 200 / sitemap / llms 验收。
+- 2026-12-26 上线：ai-tools commit `fb156ed` 推送到 master；Cloudflare Pages `aivista` 生产部署 `c6dac661-1a3f-4376-9fa8-5965548cb369`（source `fb156ed`）。
+- 2026-12-26 中台：`aiweb-platform` 补 `/gsq-rco/` 与 `/gsq-rco/guide/` 到 `aivista-sitemap.ts`，同步 `aivista-extra-paths.ts`（288 条 Astro 路径）；`test/v113-aivista-sitemap.test.ts` 3/3 通过；Worker 部署版本 `7665fd2f-aa85-498f-8654-f793f7c74335`。
+- 2026-12-26 线上验收：`https://aivista.app/gsq-rco/` 与 `/gsq-rco/guide/` 均 200；`sitemap.xml` 与 `llms.txt` 均包含两路径；桌面 1280×900 实测默认 16GB/2→Qwen3.8-27B IQ3_S、切 12GB→Muse IQ3_XXS、点 Qwen4 IQ3_XXS 卡片→Over budget 0.03GB + URL `?pick=...`、复制命令到剪贴板、无横向溢出、无坏请求；手机 390×844 实测 24GB→Qwen4 Q4_K_S、无横向溢出、Also fits 深色卡片正常；guide 12 条 FAQ、9 行 GPU 表、33 行构建表、WebPage+FAQPage+Breadcrumb JSON-LD、无横向溢出；仅第三方 AdSense 脚本出现既有 `Uncaught (in promise) undefined`；IndexNow 提交两 URL 返回 200。
