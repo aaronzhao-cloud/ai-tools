@@ -17,6 +17,7 @@ import AppleVirtPicker from './tools/AppleVirtPicker.astro';
 import MoonshotKimiCost from './tools/MoonshotKimiCost.astro';
 import Opus56Cost from './tools/Opus56Cost.astro';
 import GvisorSandboxPicker from './tools/GvisorSandboxPicker.astro';
+import Hd2dWorldBuilderTool from './tools/Hd2dWorldBuilderTool.astro';
 
 interface Props {
   tool: Tool;
@@ -38,6 +39,7 @@ const registry: Record<string, any> = {
   'moonshot-kimi': MoonshotKimiCost,
   'opus-5-6': Opus56Cost,
   'gvisor': GvisorSandboxPicker,
+  'hd2d-world-builder': Hd2dWorldBuilderTool,
   'bazi-ziwei': BaziZiwei,
   'trivia-quiz': TriviaQuiz,
 };
@@ -58,7 +60,12 @@ const lastUpdated = d.toolPage.lastUpdated.replace('{date}', tool.updated);
   <h1>{tool.h1}</h1>
   <p class="lead">{tool.intro}</p>
   {tool.guideOnly && (
-    <p class="tool-guide-link"><a href={`/${tool.slug}/guide/`}>{tool.guideLabel ?? 'Pricing guide'} <span aria-hidden="true">→</span></a></p>
+    <p class:list={['tool-guide-link', { 'has-cta': Boolean(tool.heroCta) }]}>
+      {tool.heroCta && (
+        <a class="tool-hero-cta" href={tool.heroCta.href}>{tool.heroCta.label} <span aria-hidden="true">↓</span></a>
+      )}
+      <a href={`/${tool.slug}/guide/`}>{tool.guideLabel ?? 'Pricing guide'} <span aria-hidden="true">→</span></a>
+    </p>
   )}
 </section>
 

@@ -21,6 +21,8 @@ export type Tool = {
   guideOnly?: boolean;
   /** 主页顶部那条轻量 guide 链接的文案，默认 Pricing guide。 */
   guideLabel?: string;
+  /** 可选：hero 区直达工具的主 CTA（锚点或 URL）。 */
+  heroCta?: { label: string; href: string };
 };
 
 export const tools: Tool[] = [
@@ -649,6 +651,77 @@ export const tools: Tool[] = [
     locales: ['en'],
     guideOnly: true,
     guideLabel: 'Sandbox guide',
+  },
+  {
+    slug: 'hd2d-world-builder',
+    category: 'calc',
+    emoji: '🗺️',
+    name: 'HD-2D World Builder Prompt & Demo',
+    brand: 'HD-2D World Builder',
+    brandHtml: 'HD-2D <span>World Builder</span>',
+    title: 'HD-2D World Builder — Playable Map Demos & Prompt Builder',
+    description:
+      'Try four real HD-2D World Builder blockouts in your browser, then turn a one-line town idea into a ready-to-paste prompt for Claude Code or Codex.',
+    h1: 'HD-2D World Builder: walk a real blockout, then build the prompt',
+    intro:
+      'Play four walkable HD-2D town blockouts in your browser — no install — then turn your own town idea, landmarks and route twist into a copy-ready prompt for the MIT-licensed HD-2D World Builder skill.',
+    steps: [
+      'Pick one of the four sample blockouts and walk it with WASD, or use Follow route to watch a recorded path.',
+      'Describe your town idea, start, destination, landmarks and route preference (or tap a sample brief).',
+      'Choose Stage 1 to compare three layouts, or the full six-stage workflow, then copy or download the prompt.',
+      'Install the free HD-2D World Builder skill in your coding agent and paste the prompt there.',
+    ],
+    faq: [
+      {
+        q: 'What is HD-2D World Builder?',
+        a: 'HD-2D World Builder is a free, MIT-licensed Agent Skill open-sourced by Return7-T (睿奇Re7) on December 21, 2026. It guides coding agents such as Claude Code, Codex and Antigravity from a one-line town idea to several route layouts, a scale plan, and a walkable 3D blockout you can open in a browser or Godot before spending time on detailed models.',
+      },
+      {
+        q: 'Is HD-2D World Builder free?',
+        a: 'Yes. The Skill and its sample maps are published under the MIT license, and the download is free on GitHub. You still pay for whatever coding agent, image tools, Blender or Godot setup you choose to use. The demos and prompt builder on this page are free and need no account.',
+      },
+      {
+        q: 'Which coding agents does it work with?',
+        a: 'The official README and release notes name Claude Code, Codex and Antigravity. Any coding agent that can read a skill folder or a SKILL.md file should be able to follow it. The installed workflow is written in Chinese, but you can give instructions in English and ask for an English reply.',
+      },
+      {
+        q: 'Do I need Node, Godot or Blender to use it?',
+        a: 'Not to try the four demos on this page — they run in your browser. To generate your own blockout locally, the official workflow uses Node.js 18+ to run check-world.mjs and blockout.mjs. Those scripts produce an offline HTML blockout, a GLB and a Godot project; the official lighting preview uses Godot 4.8 Forward+. Blender is only needed when you move from blockout to detailed custom art.',
+      },
+      {
+        q: 'Why does the skill show three layouts first?',
+        a: 'The author says a one-shot request for a complex town often collapses into one plain straight road, because everyday words describe space poorly. The first stage asks the agent to compare two or three genuinely different layouts — entrance sightline, landmark order, height changes and return route — and wait for your choice before writing world.json or building a blockout.',
+      },
+      {
+        q: 'Does it create finished HD-2D game assets?',
+        a: 'No. The output is a layout plan and a gray-box blockout at game scale. Finished towns still need custom modeling, textures, pixel-art sprites, lighting and playtesting. The official README shows the oasis market blockout next to a custom-modeled and pixel-art version and says finished town assets are separate.',
+      },
+      {
+        q: 'Does it cover indoor maps, Unity or Unreal Engine?',
+        a: 'Not yet. As of v0.4.0 the official README says the Skill focuses on outdoor maps and does not cover indoor scenes. It has been tested end to end in desktop Godot; Unity and Unreal are not fully tested. Small trees and props also have no collision yet, so you can walk through them up close.',
+      },
+      {
+        q: 'Can I use a map made with it commercially?',
+        a: 'The Skill itself is MIT-licensed, which permits commercial use and modification under its license terms. Check the licenses of any extra tools, models, textures or reference art you bring in, and keep the MIT notice when you redistribute the Skill or its scripts.',
+      },
+      {
+        q: 'Does this page upload my town idea?',
+        a: 'No. The prompt is assembled in your browser and nothing is sent to a server. If you use Copy link, your settings are placed in the page URL so someone else can open the same prompt draft; the text only leaves your device when you paste it into your coding agent yourself.',
+      },
+      {
+        q: 'Is this page affiliated with Return7-T or Square Enix?',
+        a: 'No. This is an independent prompt helper and demo viewer. The four sample blockouts were generated with the MIT-licensed HD-2D World Builder examples and relabeled in English. HD-2D is a style term associated with Square Enix’s Octopath Traveler; neither Return7-T nor Square Enix endorses this page.',
+      },
+      {
+        q: 'What does Follow route do in the blockout?',
+        a: 'It moves the player character along a route recorded in the sample map’s routes.json so you can watch the path without steering. If a segment is blocked the demo stops and reports it. Use Walk or WASD to test any spot yourself, and Space to switch between overview and player camera.',
+      },
+    ],
+    updated: '2026-12-26',
+    locales: ['en'],
+    guideOnly: true,
+    guideLabel: 'Workflow guide',
+    heroCta: { label: 'Build my prompt', href: '#hd-builder' },
   },
 ];
 

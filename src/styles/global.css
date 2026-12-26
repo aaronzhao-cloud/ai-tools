@@ -481,6 +481,14 @@ p { margin: 0 0 14px; }
 .tool-guide-link a:hover { border-bottom-color: currentColor; }
 .tool-guide-link span { display: inline-block; transition: transform 0.15s ease; }
 .tool-guide-link a:hover span { transform: translateX(3px); }
+.tool-guide-link.has-cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 18px; }
+.tool-guide-link .tool-hero-cta {
+  display: inline-flex; align-items: center; gap: 4px; padding: 8px 16px; border-radius: 999px;
+  background: var(--accent-dark); color: #fff; font-size: 13.5px; font-weight: 700; border-bottom: 0;
+  box-shadow: 0 6px 16px rgba(15, 111, 93, 0.22); transition: transform 0.15s ease, background 0.15s ease;
+}
+.tool-guide-link .tool-hero-cta:hover { border-bottom-color: transparent; background: var(--ink, #0c1c27); transform: translateY(-1px); }
+.tool-guide-link .tool-hero-cta:hover span { transform: translateY(2px); }
 @media (max-width: 560px) {
   .tool-hero.is-guide-only { padding: 24px 0 4px; }
   .tool-hero.is-guide-only h1 { font-size: 27px; }

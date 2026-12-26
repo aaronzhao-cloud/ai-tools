@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hd2dWorldBuilderGuide from '../../components/tools/Hd2dWorldBuilderGuide.astro';
+import { toolBySlug } from '../../data/tools';
+import { site } from '../../config/site';
+
+const tool = toolBySlug('hd2d-world-builder')!;
+const canonical = `${site.domain}/hd2d-world-builder/guide/`;
+const title = 'HD-2D World Builder Guide — Workflow, Samples & FAQ';
+const description =
+  'How the HD-2D World Builder skill turns one line into a walkable town: six-stage workflow, prompt builder, four sample blockouts, limits and FAQ.';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: canonical,
+      isPartOf: { '@type': 'WebSite', name: site.name, url: site.domain },
+      breadcrumb: { '@id': `${canonical}#breadcrumb` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: tool.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonical}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.domain}/` },
+        { '@type': 'ListItem', position: 2, name: 'HD-2D World Builder', item: `${site.domain}/hd2d-world-builder/` },
+        { '@type': 'ListItem', position: 3, name: 'Prompt & Workflow Guide', item: canonical },
+      ],
+    },
+  ],
+};
+---
+<BaseLayout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
+  <Hd2dWorldBuilderGuide faq={tool.faq} />
+</BaseLayout>

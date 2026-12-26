@@ -1,0 +1,712 @@
+---
+import {
+  HD2D_AGENTS,
+  HD2D_DEFAULT_INPUT,
+  HD2D_DEMOS,
+  HD2D_LIMITS,
+  HD2D_PRESETS,
+  HD2D_TWISTS,
+  buildHd2dPrompt,
+  normalizeHd2dInput,
+} from '../../lib/hd2d';
+
+const initial = normalizeHd2dInput(HD2D_DEFAULT_INPUT);
+const prompt = buildHd2dPrompt(initial);
+const firstDemo = HD2D_DEMOS[0];
+---
+
+<div class="hd2d" id="hd2d-root">
+  <div class="hd-strip">
+    <span class="hd-strip-k">Playable demos</span>
+    <b>4 walkable HD-2D blockouts</b>
+    <span class="hd-strip-pill">No install to try</span>
+    <span class="hd-strip-note">Skill v0.4.0 · MIT · checked Dec 26, 2026</span>
+  </div>
+
+  <section class="hd-viewer" aria-labelledby="hd-viewer-title" data-track-section="demo">
+    <div class="hd-viewer-top">
+      <div>
+        <span class="hd-eyebrow">Playable blockout</span>
+        <h2 id="hd-viewer-title">Walk one of four real sample maps</h2>
+      </div>
+      <a class="hd-open" id="hd-open" href={firstDemo.src} target="_blank" rel="noopener">Open full screen <span aria-hidden="true">↗</span></a>
+    </div>
+
+    <div class="hd-tabs" role="tablist" aria-label="Sample HD-2D blockouts">
+      {HD2D_DEMOS.map((d, i) => (
+        <button
+          type="button"
+          role="tab"
+          class:list={['hd-tab', { 'is-active': i === 0 }]}
+          id={`hd-tab-${d.id}`}
+          data-demo={d.id}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          aria-controls="hd-frame"
+          tabindex={i === 0 ? 0 : -1}
+        >{d.tab}</button>
+      ))}
+    </div>
+
+    <div class="hd-stage">
+      <iframe
+        id="hd-frame"
+        src={firstDemo.src}
+        title={`${firstDemo.name} — walkable HD-2D blockout`}
+        loading="eager"
+        allow="fullscreen"
+      ></iframe>
+      <div class="hd-loading" id="hd-loading" aria-hidden="true"><i></i>Loading 3D blockout…</div>
+    </div>
+
+    <div class="hd-demo-bar">
+      <div class="hd-demo-copy">
+        <b id="hd-demo-name">{firstDemo.name}</b>
+        <p id="hd-demo-blurb">{firstDemo.blurb}</p>
+      </div>
+      <ul class="hd-chips" id="hd-demo-chips">
+        {firstDemo.chips.map((c) => <li>{c}</li>)}
+      </ul>
+    </div>
+
+    <p class="hd-controls"><b>Controls:</b> click inside the scene, then <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to walk, <kbd>Shift</kbd> to run, <kbd>Space</kbd> for overview, drag to orbit. On a phone, use the on-screen pad. <kbd>R</kbd> resets your spot.</p>
+  </section>
+
+  <section class="hd-builder" id="hd-builder" aria-labelledby="hd-builder-title" data-track-section="prompt">
+    <div class="hd-builder-head">
+      <div>
+        <span class="hd-eyebrow">Prompt builder</span>
+        <h2 id="hd-builder-title">Turn your town idea into a prompt</h2>
+      </div>
+      <button class="hd-reset" type="button" id="hd-reset">Reset</button>
+    </div>
+
+    <div class="hd-presets" role="group" aria-label="Sample town briefs">
+      <span class="hd-presets-label">Sample briefs</span>
+      {HD2D_PRESETS.map((p, i) => (
+        <button
+          type="button"
+          class:list={['hd-preset', { 'is-active': i === 0 }]}
+          data-preset={p.id}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+        >{p.label}<small>{p.hint}</small></button>
+      ))}
+    </div>
+
+    <div class="hd-grid">
+      <section class="hd-panel hd-form" aria-label="Town brief">
+        <div class="hd-field">
+          <label for="hd-idea">Town idea</label>
+          <textarea id="hd-idea" rows="2" maxlength={HD2D_LIMITS.idea} placeholder="e.g. a snowy harbor town with a bell tower and a hot spring">{initial.idea}</textarea>
+          <small>One sentence: what kind of place is it, and what is the hero landmark?</small>
+        </div>
+
+        <div class="hd-row2">
+          <div class="hd-field">
+            <label for="hd-start">Start at</label>
+            <input id="hd-start" type="text" maxlength={HD2D_LIMITS.short} value={initial.start} />
+          </div>
+          <div class="hd-field">
+            <label for="hd-end">Destination</label>
+            <input id="hd-end" type="text" maxlength={HD2D_LIMITS.short} value={initial.end} />
+          </div>
+        </div>
+
+        <div class="hd-field">
+          <label for="hd-landmarks">Landmarks to keep</label>
+          <input id="hd-landmarks" type="text" maxlength={HD2D_LIMITS.landmarks} value={initial.landmarks} />
+          <small>Fixed places the agent should not move — comma separated.</small>
+        </div>
+
+        <fieldset class="hd-field hd-fieldset">
+          <legend>Route preference</legend>
+          <div class="hd-twists" role="group" aria-label="Route preference">
+            {HD2D_TWISTS.map((t) => (
+              <button
+                type="button"
+                class:list={['hd-twist', { 'is-active': t.value === initial.twist }]}
+                data-twist={t.value}
+                aria-pressed={t.value === initial.twist ? 'true' : 'false'}
+              >{t.label}<small>{t.hint}</small></button>
+            ))}
+          </div>
+        </fieldset>
+
+        <div class="hd-row2">
+          <div class="hd-field">
+            <label for="hd-agent">Coding agent</label>
+            <select id="hd-agent">
+              {HD2D_AGENTS.map((a) => <option value={a.value} selected={a.value === initial.agent}>{a.label}</option>)}
+            </select>
+          </div>
+          <div class="hd-field">
+            <span class="hd-label">Prompt scope</span>
+            <div class="hd-seg" role="group" aria-label="Prompt scope">
+              <button type="button" class="hd-seg-btn is-active" data-mode="route" aria-pressed="true">Stage 1</button>
+              <button type="button" class="hd-seg-btn" data-mode="full" aria-pressed="false">Full workflow</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hd-field">
+          <span class="hd-label">Prompt language</span>
+          <div class="hd-seg hd-seg-sm" role="group" aria-label="Prompt language">
+            <button type="button" class="hd-seg-btn is-active" data-lang="en" aria-pressed="true">English</button>
+            <button type="button" class="hd-seg-btn" data-lang="zh" aria-pressed="false">简体中文</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="hd-panel hd-result" aria-label="Generated prompt">
+        <div class="hd-result-head">
+          <div>
+            <span class="hd-eyebrow">Your prompt</span>
+            <h3 id="hd-prompt-title">{prompt.stageLabel}</h3>
+          </div>
+          <span class="hd-count" id="hd-count">{prompt.chars} chars</span>
+        </div>
+
+        <pre class="hd-prompt" id="hd-prompt" tabindex="0">{prompt.text}</pre>
+
+        <div class="hd-actions">
+          <button class="hd-btn hd-btn-primary" type="button" id="hd-copy">Copy prompt</button>
+          <button class="hd-btn" type="button" id="hd-download">Download .md</button>
+          <button class="hd-btn" type="button" id="hd-share">Copy link</button>
+        </div>
+        <p class="hd-status" id="hd-status" role="status"></p>
+
+        <div class="hd-result-foot">
+          <span>Built for v0.4.0 · MIT</span>
+          <a href="https://github.com/Return7-T/hd2d-world-builder/releases/latest" target="_blank" rel="noopener">Get the skill on GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="hd-note">This page writes the prompt; the Skill runs inside your coding agent. Install the folder first, then paste the prompt. <a href="/hd2d-world-builder/guide/">Install steps &amp; workflow guide <span aria-hidden="true">→</span></a></p>
+      </section>
+    </div>
+  </section>
+
+  <p class="hd-credit">Sample blockouts generated from <a href="https://github.com/Return7-T/hd2d-world-builder" target="_blank" rel="noopener">Return7-T/hd2d-world-builder</a> v0.4.0 examples (MIT) with English labels. Independent tool — not affiliated with Return7-T or Square Enix. HD-2D is a style term associated with Octopath Traveler.</p>
+</div>
+
+<script>
+  import {
+    HD2D_AGENTS,
+    HD2D_DEFAULT_INPUT,
+    HD2D_DEMOS,
+    HD2D_PRESETS,
+    HD2D_TWISTS,
+    buildHd2dPrompt,
+    normalizeHd2dInput,
+    type Hd2dLang,
+    type Hd2dMode,
+    type Hd2dPromptInput,
+    type Hd2dTwist,
+  } from '../../lib/hd2d';
+
+  const root = document.getElementById('hd2d-root');
+  if (root) {
+    const $ = (id: string) => document.getElementById(id)!;
+
+    /* ---------- Playable blockout viewer ---------- */
+    const frame = $('hd-frame') as HTMLIFrameElement;
+    const loading = $('hd-loading');
+    let activeDemo = HD2D_DEMOS[0].id;
+    let loadedOnce = false;
+
+    function showLoading(on: boolean) {
+      loading.classList.toggle('is-hidden', !on);
+    }
+
+    frame.addEventListener('load', () => {
+      loadedOnce = true;
+      showLoading(false);
+    });
+
+    function selectDemo(id: string) {
+      if (id === activeDemo) return;
+      const demo = HD2D_DEMOS.find((d) => d.id === id);
+      if (!demo) return;
+      activeDemo = id;
+      showLoading(true);
+      frame.src = demo.src;
+      frame.title = `${demo.name} — walkable HD-2D blockout`;
+      const open = $('hd-open');
+      open.setAttribute('href', demo.src);
+      $('hd-demo-name').textContent = demo.name;
+      $('hd-demo-blurb').textContent = demo.blurb;
+      $('hd-demo-chips').innerHTML = demo.chips.map((c) => `<li>${c}</li>`).join('');
+      root.querySelectorAll<HTMLButtonElement>('.hd-tab').forEach((btn) => {
+        const on = btn.dataset.demo === id;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        btn.tabIndex = on ? 0 : -1;
+      });
+    }
+
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('.hd-tab'));
+    tabs.forEach((btn, index) => {
+      btn.addEventListener('click', () => selectDemo(btn.dataset.demo || ''));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const next = tabs[(index + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        next.focus();
+        selectDemo(next.dataset.demo || '');
+      });
+    });
+
+    // If the iframe finished before this module ran, drop the loading veil.
+    try {
+      if (frame.contentWindow?.document?.readyState === 'complete') {
+        loadedOnce = true;
+        showLoading(false);
+      }
+    } catch { /* same-origin normally; ignore */ }
+    window.setTimeout(() => { if (!loadedOnce) showLoading(false); }, 3200);
+
+    /* ---------- Prompt builder ---------- */
+    const ideaEl = $('hd-idea') as HTMLTextAreaElement;
+    const startEl = $('hd-start') as HTMLInputElement;
+    const endEl = $('hd-end') as HTMLInputElement;
+    const landmarksEl = $('hd-landmarks') as HTMLInputElement;
+    const agentEl = $('hd-agent') as HTMLSelectElement;
+    const promptEl = $('hd-prompt');
+    const titleEl = $('hd-prompt-title');
+    const countEl = $('hd-count');
+    const statusEl = $('hd-status');
+
+    const FIELD_KEYS: Array<keyof Hd2dPromptInput> = ['idea', 'start', 'end', 'landmarks', 'twist', 'agent', 'mode', 'lang'];
+    let state: Hd2dPromptInput = { ...HD2D_DEFAULT_INPUT };
+
+    const params = new URLSearchParams(location.search);
+    if (FIELD_KEYS.some((k) => params.has(k))) {
+      const raw: Partial<Record<keyof Hd2dPromptInput, string | undefined>> = {};
+      for (const k of FIELD_KEYS) if (params.has(k)) raw[k] = params.get(k) ?? undefined;
+      state = normalizeHd2dInput(raw);
+    }
+
+    function setFormFromState() {
+      ideaEl.value = state.idea;
+      startEl.value = state.start;
+      endEl.value = state.end;
+      landmarksEl.value = state.landmarks;
+      agentEl.value = state.agent;
+    }
+
+    function syncButtons() {
+      root!.querySelectorAll<HTMLButtonElement>('[data-twist]').forEach((btn) => {
+        const on = btn.dataset.twist === state.twist;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      root!.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((btn) => {
+        const on = btn.dataset.mode === state.mode;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      root!.querySelectorAll<HTMLButtonElement>('[data-lang]').forEach((btn) => {
+        const on = btn.dataset.lang === state.lang;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    function syncPreset() {
+      const match = HD2D_PRESETS.find((p) =>
+        p.input.idea === state.idea &&
+        p.input.start === state.start &&
+        p.input.end === state.end &&
+        p.input.landmarks === state.landmarks &&
+        p.input.twist === state.twist
+      );
+      root!.querySelectorAll<HTMLButtonElement>('.hd-preset').forEach((btn) => {
+        const on = Boolean(match && btn.dataset.preset === match.id);
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    function syncUrl() {
+      const q = new URLSearchParams();
+      for (const k of FIELD_KEYS) {
+        const v = String(state[k] ?? '').trim();
+        if (v && v !== HD2D_DEFAULT_INPUT[k]) q.set(k, v);
+      }
+      const qs = q.toString();
+      const next = `${location.pathname}${qs ? `?${qs}` : ''}${location.hash}`;
+      try { history.replaceState(null, '', next); } catch { /* ignore */ }
+    }
+
+    function render() {
+      const built = buildHd2dPrompt(state);
+      promptEl.textContent = built.text;
+      titleEl.textContent = built.stageLabel;
+      countEl.textContent = `${built.chars.toLocaleString()} chars`;
+      syncButtons();
+      syncPreset();
+      syncUrl();
+    }
+
+    ideaEl.addEventListener('input', () => { state.idea = ideaEl.value; render(); });
+    startEl.addEventListener('input', () => { state.start = startEl.value; render(); });
+    endEl.addEventListener('input', () => { state.end = endEl.value; render(); });
+    landmarksEl.addEventListener('input', () => { state.landmarks = landmarksEl.value; render(); });
+    agentEl.addEventListener('change', () => { state.agent = agentEl.value as Hd2dPromptInput['agent']; render(); });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-twist]').forEach((btn) => {
+      btn.addEventListener('click', () => { state.twist = btn.dataset.twist as Hd2dTwist; render(); });
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => { state.mode = btn.dataset.mode as Hd2dMode; render(); });
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => { state.lang = btn.dataset.lang as Hd2dLang; render(); });
+    });
+    root.querySelectorAll<HTMLButtonElement>('.hd-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = HD2D_PRESETS.find((p) => p.id === btn.dataset.preset);
+        if (!preset) return;
+        state = { ...state, ...preset.input };
+        setFormFromState();
+        render();
+      });
+    });
+
+    $('hd-reset').addEventListener('click', () => {
+      state = normalizeHd2dInput(HD2D_DEFAULT_INPUT);
+      setFormFromState();
+      render();
+      flash('Reset to the snowy harbor brief');
+    });
+
+    let timer: number | undefined;
+    function flash(msg: string) {
+      statusEl.textContent = msg;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => { statusEl.textContent = ''; }, 2600);
+    }
+
+    function legacyCopy(text: string): boolean {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '0';
+        ta.style.top = '0';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch { return false; }
+    }
+
+    /* Synchronous copy first so the click gesture is still valid; async Clipboard API as backup. */
+    async function copyText(text: string): Promise<boolean> {
+      if (legacyCopy(text)) return true;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch { /* report failure below */ }
+      return false;
+    }
+
+    function selectPromptForManualCopy() {
+      const pre = $('hd-prompt');
+      const range = document.createRange();
+      range.selectNodeContents(pre);
+      const sel = window.getSelection();
+      if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+      pre.focus();
+    }
+
+    $('hd-copy').addEventListener('click', async () => {
+      const ok = await copyText(buildHd2dPrompt(state).text);
+      if (!ok) selectPromptForManualCopy();
+      flash(ok ? 'Prompt copied to clipboard' : 'Browser blocked copy — prompt text is selected, press Ctrl+C / ⌘C');
+    });
+
+    $('hd-download').addEventListener('click', () => {
+      const built = buildHd2dPrompt(state);
+      const md = `# ${built.title}\n\n${built.text}\n`;
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'hd2d-world-builder-prompt.md';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      flash('Downloaded hd2d-world-builder-prompt.md');
+    });
+
+    $('hd-share').addEventListener('click', async () => {
+      const ok = await copyText(location.href);
+      flash(ok ? 'Link copied — it reopens this exact prompt' : 'Browser blocked the copy — select the address bar and copy the URL');
+    });
+
+    setFormFromState();
+    render();
+  }
+</script>
+
+<style>
+  #hd2d-root {
+    --hd-ink: #0c1c27;
+    --hd-ink-2: #153744;
+    --hd-ink-3: #1d4b58;
+    --hd-gold: #efbd66;
+    --hd-gold-dark: #8a5a12;
+    --hd-teal: #85ddc6;
+    --hd-teal-dark: #0f6f5d;
+    --hd-line: #dce6e9;
+    --hd-line-strong: #c3d3d8;
+    --hd-soft: #f4f8f8;
+    --hd-muted: #5b6e76;
+    --hd-card: #ffffff;
+    font-size: 15px;
+    color: var(--hd-ink);
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  #hd2d-root h2 { margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.2px; color: var(--hd-ink); }
+  #hd2d-root h3 { margin: 0; font-size: 18px; line-height: 1.25; color: var(--hd-ink); }
+  #hd2d-root p { margin: 0; }
+
+  .hd-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 11px 16px;
+    margin-bottom: 14px;
+    border-radius: 16px;
+    color: #fff;
+    background: linear-gradient(120deg, var(--hd-ink) 0%, var(--hd-ink-2) 58%, #1f4d4d 100%);
+    box-shadow: 0 10px 26px rgba(12, 28, 39, 0.22);
+  }
+  .hd-strip-k { font-size: 10.5px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--hd-gold); }
+  .hd-strip b { font-size: 15.5px; }
+  .hd-strip-pill {
+    font-size: 11.5px; font-weight: 800; color: #06382c; background: var(--hd-teal);
+    border-radius: 999px; padding: 2px 9px;
+  }
+  .hd-strip-note { margin-left: auto; font-size: 11.5px; color: #a9c8cd; }
+
+  /* Viewer */
+  .hd-viewer {
+    border: 1px solid var(--hd-line);
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--hd-card);
+    box-shadow: var(--shadow-sm);
+  }
+  .hd-viewer-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 15px 16px 12px;
+  }
+  .hd-eyebrow {
+    display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--hd-teal-dark); margin-bottom: 3px;
+  }
+  .hd-open {
+    flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 6px 11px;
+    border: 1px solid var(--hd-line-strong); border-radius: 999px; font-size: 12.5px;
+    font-weight: 700; color: var(--hd-ink); background: #fff; text-decoration: none;
+  }
+  .hd-open:hover { border-color: var(--hd-teal-dark); color: var(--hd-teal-dark); text-decoration: none; }
+
+  .hd-tabs {
+    display: flex; gap: 6px; padding: 0 12px 10px; overflow-x: auto;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .hd-tabs::-webkit-scrollbar { display: none; }
+  .hd-tab {
+    flex: none; border: 1px solid var(--hd-line-strong); background: #fff; color: var(--hd-ink);
+    font: inherit; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 7px 12px;
+    cursor: pointer; white-space: nowrap; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .hd-tab:hover { border-color: var(--hd-teal-dark); color: var(--hd-teal-dark); }
+  .hd-tab.is-active { background: var(--hd-ink); border-color: var(--hd-ink); color: #fff; }
+
+  .hd-stage {
+    position: relative; height: clamp(360px, 42vw, 460px); background: #bdd0d8;
+    border-top: 1px solid var(--hd-line); border-bottom: 1px solid var(--hd-line);
+  }
+  .hd-stage iframe { display: block; width: 100%; height: 100%; border: 0; background: #bdd0d8; }
+  .hd-loading {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 9px;
+    background: rgba(189, 208, 216, 0.92); color: #173546; font-size: 13.5px; font-weight: 700;
+    pointer-events: none; transition: opacity 0.2s ease;
+  }
+  .hd-loading.is-hidden { opacity: 0; visibility: hidden; }
+  .hd-loading i {
+    width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(23, 53, 70, 0.25);
+    border-top-color: #173546; animation: hd-spin 0.8s linear infinite;
+  }
+  @keyframes hd-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .hd-loading i { animation: none; } }
+
+  .hd-demo-bar {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+    padding: 12px 16px; background: #f7fafb;
+  }
+  .hd-demo-copy b { font-size: 15px; }
+  .hd-demo-copy p { margin-top: 3px; font-size: 13px; line-height: 1.5; color: #3b4f58; max-width: 640px; }
+  .hd-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: none; max-width: 290px; }
+  .hd-chips li {
+    font-size: 11.5px; font-weight: 700; color: #2d4b55; background: #fff;
+    border: 1px solid var(--hd-line); border-radius: 999px; padding: 3px 9px; white-space: nowrap;
+  }
+  .hd-controls { padding: 10px 16px 12px; font-size: 12.5px; line-height: 1.55; color: var(--hd-muted); border-top: 1px dashed var(--hd-line); }
+  .hd-controls b { color: #33464e; }
+  .hd-controls kbd {
+    display: inline-block; font: inherit; font-size: 11px; font-weight: 700; line-height: 1.4;
+    padding: 1px 5px; margin: 0 1px; border: 1px solid var(--hd-line-strong); border-bottom-width: 2px;
+    border-radius: 5px; background: #fff; color: #33464e;
+  }
+
+  /* Builder */
+  .hd-builder {
+    scroll-margin-top: 84px;
+    margin-top: 18px; padding: 18px; border: 1px solid var(--hd-line);
+    border-radius: 20px; background: linear-gradient(180deg, #f7fbfb 0%, #ffffff 70%);
+  }
+  .hd-builder-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .hd-reset {
+    flex: none; border: 1px solid var(--hd-line-strong); background: #fff; color: var(--hd-ink);
+    font: inherit; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 6px 14px; cursor: pointer;
+  }
+  .hd-reset:hover { border-color: var(--hd-teal-dark); color: var(--hd-teal-dark); }
+
+  .hd-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 13px 0 14px; }
+  .hd-presets-label { font-size: 11px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--hd-muted); margin-right: 2px; }
+  .hd-preset {
+    display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--hd-line-strong);
+    background: #fff; color: var(--hd-ink); font: inherit; font-size: 12.5px; font-weight: 700;
+    border-radius: 999px; padding: 6px 11px; cursor: pointer; transition: all 0.15s ease;
+  }
+  .hd-preset small { font-size: 10.5px; font-weight: 600; color: var(--hd-muted); }
+  .hd-preset:hover { border-color: var(--hd-teal-dark); color: var(--hd-teal-dark); }
+  .hd-preset.is-active { background: var(--hd-ink); border-color: var(--hd-ink); color: #fff; box-shadow: 0 4px 12px rgba(12, 28, 39, 0.2); }
+  .hd-preset.is-active small { color: var(--hd-gold); }
+
+  .hd-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 14px; align-items: start; }
+  .hd-panel { border-radius: 17px; padding: 16px; min-width: 0; }
+  .hd-form { background: var(--hd-soft); border: 1px solid var(--hd-line); display: flex; flex-direction: column; gap: 12px; }
+  .hd-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .hd-field label, .hd-label, .hd-field legend { font-size: 12px; font-weight: 800; color: #27414b; letter-spacing: 0.01em; }
+  .hd-field small { font-size: 11.5px; line-height: 1.4; color: var(--hd-muted); }
+  .hd-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .hd-fieldset legend { padding: 0; margin-bottom: 5px; }
+  .hd-form input[type='text'],
+  .hd-form textarea,
+  .hd-form select {
+    width: 100%; border: 1px solid var(--hd-line-strong); border-radius: 10px; background: #fff;
+    padding: 9px 11px; font: inherit; font-size: 14px; color: var(--hd-ink); line-height: 1.45;
+    outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .hd-form textarea { resize: vertical; min-height: 88px; }
+  .hd-form select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, #5b6e76 50%), linear-gradient(135deg, #5b6e76 50%, transparent 50%); background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 30px; }
+  .hd-form input[type='text']:focus, .hd-form textarea:focus, .hd-form select:focus { border-color: var(--hd-teal-dark); box-shadow: 0 0 0 3px rgba(15, 111, 93, 0.14); }
+  .hd-row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+
+  .hd-twists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .hd-twist {
+    display: flex; flex-direction: column; gap: 1px; align-items: flex-start; text-align: left;
+    border: 1px solid var(--hd-line-strong); background: #fff; color: var(--hd-ink);
+    font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.3; border-radius: 11px;
+    padding: 8px 9px; min-width: 0; cursor: pointer; transition: all 0.15s ease;
+  }
+  .hd-twist small { font-size: 10.5px; font-weight: 600; color: var(--hd-muted); line-height: 1.3; }
+  .hd-twist:hover { border-color: var(--hd-teal-dark); }
+  .hd-twist.is-active { background: var(--hd-ink); border-color: var(--hd-ink); color: #fff; box-shadow: 0 5px 12px rgba(12, 28, 39, 0.16); }
+  .hd-twist.is-active small { color: #b9dbd2; }
+
+  .hd-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; padding: 3px; background: #e6eef0; border-radius: 999px; }
+  .hd-seg-btn {
+    border: 0; background: transparent; color: #3c545d; font: inherit; font-size: 12px; font-weight: 700;
+    border-radius: 999px; padding: 6px 8px; cursor: pointer; white-space: nowrap;
+  }
+  .hd-seg-btn.is-active { background: #fff; color: var(--hd-ink); box-shadow: 0 1px 4px rgba(12, 28, 39, 0.16); }
+  .hd-seg-sm { max-width: 220px; }
+
+  /* Result panel */
+  .hd-result {
+    position: sticky; top: 82px;
+    background: linear-gradient(165deg, #0c1c27 0%, #123440 58%, #14413e 100%);
+    border: 1px solid #0c2630; color: #fff;
+    box-shadow: 0 16px 36px rgba(12, 28, 39, 0.22);
+    display: flex; flex-direction: column;
+  }
+  .hd-result .hd-eyebrow { color: var(--hd-gold); }
+  .hd-result h3 { color: #fff; font-size: 18px; margin-top: 1px; }
+  .hd-result-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .hd-count { flex: none; font-size: 11.5px; font-weight: 700; color: #cfe6df; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+  .hd-prompt {
+    margin: 0; padding: 12px 13px; background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 12px; color: #e8f4ef;
+    font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    white-space: pre-wrap; overflow-wrap: anywhere; max-height: 345px; overflow: auto; tab-size: 2;
+  }
+  .hd-prompt:focus-visible { outline: 2px solid var(--hd-gold); outline-offset: 2px; }
+  .hd-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+  .hd-btn {
+    border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.06); color: #eef8f4;
+    font: inherit; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 8px 12px;
+    cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .hd-btn:hover { background: rgba(255, 255, 255, 0.13); border-color: rgba(255, 255, 255, 0.4); }
+  .hd-btn-primary { background: var(--hd-gold); border-color: var(--hd-gold); color: #2b1a04; }
+  .hd-btn-primary:hover { background: #f7cc82; border-color: #f7cc82; }
+  .hd-status { min-height: 18px; margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--hd-teal); }
+  .hd-result-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin-top: 8px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 11.5px; color: #a9c9c4; }
+  .hd-result-foot a { color: var(--hd-gold); font-weight: 700; text-decoration: none; }
+  .hd-result-foot a:hover { text-decoration: underline; }
+  .hd-note { margin-top: 8px; font-size: 11.5px; line-height: 1.5; color: #9ebbb8; }
+  .hd-note a { color: #d9f3ea; font-weight: 700; text-decoration: none; }
+  .hd-note a:hover { text-decoration: underline; }
+
+  .hd-credit { margin-top: 13px; font-size: 11px; line-height: 1.5; color: #6b7c84; }
+  .hd-credit a { color: #46626b; font-weight: 700; }
+
+  @media (max-width: 900px) {
+    .hd-grid { grid-template-columns: minmax(0, 1fr); }
+    .hd-result { position: static; }
+    .hd-prompt { max-height: 300px; }
+  }
+  @media (max-width: 640px) {
+    .hd-strip { padding: 10px 12px; gap: 5px 8px; }
+    .hd-strip b { font-size: 14px; }
+    .hd-strip-note { margin-left: 0; width: 100%; font-size: 10.5px; }
+    .hd-viewer { border-radius: 16px; }
+    .hd-viewer-top { padding: 12px 12px 9px; }
+    #hd2d-root h2 { font-size: 17.5px; }
+    .hd-open { padding: 5px 9px; font-size: 11.5px; }
+    .hd-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 0 10px 10px; overflow: visible; }
+    .hd-tab { padding: 7px 8px; font-size: 12.5px; text-align: center; }
+    .hd-tab:nth-child(even) { text-align: center; }
+    .hd-stage { height: clamp(360px, 104vw, 420px); }
+    .hd-demo-bar { flex-direction: column; gap: 8px; padding: 11px 12px; }
+    .hd-chips { justify-content: flex-start; max-width: none; }
+    .hd-controls { padding: 9px 12px 11px; font-size: 12px; }
+    .hd-builder { padding: 13px; border-radius: 16px; }
+    .hd-builder-head { align-items: center; }
+    .hd-reset { padding: 5px 12px; font-size: 12px; }
+    .hd-presets { gap: 6px; margin: 10px 0 12px; }
+    .hd-presets-label { width: 100%; }
+    .hd-preset { padding: 6px 10px; font-size: 12px; }
+    .hd-panel { padding: 13px; border-radius: 14px; }
+    .hd-row2 { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .hd-prompt { max-height: 265px; font-size: 12px; padding: 10px 11px; }
+    .hd-actions .hd-btn { flex: 1 1 auto; text-align: center; }
+  }
+  @media (max-width: 380px) {
+    .hd-twists { grid-template-columns: minmax(0, 1fr); }
+    .hd-stage { height: 340px; }
+  }
+</style>

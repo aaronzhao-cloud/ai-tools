@@ -1,0 +1,368 @@
+---
+import { HD2D_DEMOS } from '../../lib/hd2d';
+
+interface FaqItem {
+  q: string;
+  a: string;
+}
+interface Props {
+  faq: FaqItem[];
+}
+const { faq } = Astro.props;
+
+const stages = [
+  {
+    n: '1',
+    name: 'Compare routes',
+    out: 'Two or three original layouts with different routes, drawn in the same style and camera view.',
+    check: 'What is visible from the entrance, how the route walks, where height changes sit, and whether the return trip is different.',
+  },
+  {
+    n: '2',
+    name: 'Turn the choice into a plan',
+    out: 'world.json and routes.json in metres: footprints, connectors, floors and heights at crossings.',
+    check: 'Trip out and back, plus a test path that should hit a real barrier.',
+  },
+  {
+    n: '3',
+    name: 'Walk the blockout',
+    out: 'Offline HTML blockout, blockout.glb and a Godot preview project from check-world.mjs + blockout.mjs.',
+    check: 'Overview and player camera, blocked segments located by position and floor, then walked again.',
+  },
+  {
+    n: '4',
+    name: 'Build editable models',
+    out: 'Editable hero models and shared components, with the approved routes kept intact.',
+    check: 'Silhouettes, entrances, clearance, reverse views and unfinished areas with textures off.',
+  },
+  {
+    n: '5',
+    name: 'Paint the surfaces',
+    out: 'Tiling materials, whole doors/windows and transparent pixel props at a consistent pixel scale.',
+    check: 'UVs at real dimensions, seams, repeated wear marks and shimmer in motion.',
+  },
+  {
+    n: '6',
+    name: 'Review in play',
+    out: 'Source files, runnable build, test results and remaining gaps.',
+    check: 'Fixed gameplay camera, neutral vs intended lighting, depth of field, and a full walk out and back.',
+  },
+];
+
+const sampleRows = [
+  {
+    id: 'terraces',
+    name: 'Windchime Harbor',
+    original: 'terraces',
+    test: 'A ramp climb, an upper bridge and a street underneath it — the clearest test of two levels that share one crossing.',
+    places: '6',
+  },
+  {
+    id: 'grove',
+    name: 'Forest Rest Stop',
+    original: 'grove',
+    test: 'One level, one rest house and a campsite: the fastest way to see how a grey-box blockout reads at game scale.',
+    places: '3',
+  },
+  {
+    id: 'basin',
+    name: 'Spring Basin Market',
+    original: 'basin',
+    test: 'A deep spring splits the market; stairs on the east and a ramp on the west make a loop, with an observatory terrace above.',
+    places: '11',
+  },
+  {
+    id: 'estuary',
+    name: 'Tidal Forest',
+    original: 'estuary',
+    test: 'A boardwalk crosses a tidal channel and branches toward a lookout. Use Follow route to watch the crossing without steering.',
+    places: '5',
+  },
+];
+---
+
+<article class="hdg">
+  <nav class="hdg-crumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span>/</span><a href="/hd2d-world-builder/">HD-2D World Builder</a><span>/</span><span>Guide</span>
+  </nav>
+
+  <header class="hdg-hero">
+    <span class="hdg-kicker">Workflow guide · checked Dec 26, 2026</span>
+    <h1>HD-2D World Builder guide: from one line to a walkable town</h1>
+    <p>What the MIT-licensed Skill does, how the six-stage workflow runs, how our prompt builder maps to the official prompts, and where the limits are.</p>
+    <div class="hdg-hero-cta">
+      <a class="hdg-btn hdg-btn-primary" href="/hd2d-world-builder/">← Back to demos &amp; prompt builder</a>
+      <a class="hdg-btn" href="#sample-maps">Jump to sample maps</a>
+    </div>
+  </header>
+
+  <div class="hdg-grid">
+    <aside class="hdg-toc" aria-label="On this page">
+      <b>On this page</b>
+      <a href="#how-to-use">How to use this page</a>
+      <a href="#what-it-is">What the Skill is</a>
+      <a href="#workflow">The six-stage workflow</a>
+      <a href="#prompt-anatomy">Prompt builder anatomy</a>
+      <a href="#sample-maps">The four sample maps</a>
+      <a href="#install">Install the Skill</a>
+      <a href="#limits">Limits &amp; honest notes</a>
+      <a href="#faq">FAQ</a>
+      <a href="#sources">Sources &amp; license</a>
+    </aside>
+
+    <div class="hdg-body">
+      <section id="how-to-use">
+        <h2>How to use this page</h2>
+        <ol>
+          <li><b>Walk a sample first.</b> Open one of the four blockouts on the <a href="/hd2d-world-builder/">main page</a>. The first view is an overview; click <b>Walk</b> or press <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to move, and <b>Follow route</b> to watch a recorded path.</li>
+          <li><b>Write a one-sentence town idea.</b> Set the entrance, destination, landmarks to keep, and one route preference. Tap a sample brief if you want a starting point.</li>
+          <li><b>Pick the scope.</b> <b>Stage 1</b> asks for three layouts and waits for your choice. <b>Full workflow</b> adds stages 2–6 from the official prompts, with a stop after each stage.</li>
+          <li><b>Copy or download the prompt.</b> Install the Skill folder in your coding agent first, then paste the prompt there. If you already have concept art, attach it and say which landmarks to keep.</li>
+        </ol>
+        <p>Nothing you type is uploaded. The prompt is assembled in your browser; <b>Copy link</b> only puts your settings into the page URL so you can share the same draft.</p>
+      </section>
+
+      <section id="what-it-is">
+        <h2>What HD-2D World Builder actually is</h2>
+        <p>HD-2D World Builder is a free, MIT-licensed <b>Agent Skill</b> open-sourced by Chinese indie developer 睿奇Re7 (Return7-T) on <b>December 21, 2026</b>. It gives coding agents such as Claude Code, Codex and Antigravity a staged workflow for turning one sentence about a place into a plan and a 3D blockout you can walk before spending time on detailed models. The repository’s current release at our check on December 26, 2026 is <b>v0.4.0</b>.</p>
+        <div class="hdg-two">
+          <div class="hdg-card hdg-card-good">
+            <h3>What it covers</h3>
+            <ul>
+              <li>Outdoor town and landscape maps; four official examples: terraces, grove, oasis basin and tidal forest.</li>
+              <li>Comparing two or three genuinely different routes before committing to a layout.</li>
+              <li>Scale plans in metres via <code>world.json</code> and <code>routes.json</code>.</li>
+              <li>An offline Three.js blockout, a GLB and a Godot preview project.</li>
+              <li>Guidance for editable models, pixel textures, lighting and in-game review.</li>
+            </ul>
+          </div>
+          <div class="hdg-card hdg-card-warn">
+            <h3>What it does not do</h3>
+            <ul>
+              <li>It does not produce finished HD-2D art. The blockout is grey boxes; custom meshes, textures and pixel sprites are separate work.</li>
+              <li>It does not cover indoor maps yet (official README, v0.4.0).</li>
+              <li>It is tested end to end in desktop Godot; Unity and Unreal are not fully tested.</li>
+              <li>Small trees and props have no collision yet, so you can pass through them up close.</li>
+              <li>It is not tied to one image tool — you bring your own image tool or budget.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="hdg-fine">This page is an independent demo viewer and prompt helper. The Skill, scripts and sample world data come from Return7-T’s MIT repository; the English labels in our demos were added here. We are not affiliated with Return7-T or Square Enix.</p>
+      </section>
+
+      <section id="workflow">
+        <h2>The six-stage workflow</h2>
+        <p>The Skill deliberately splits map-making into six stages instead of asking an agent to generate a whole town in one shot. The table condenses the official <a href="https://github.com/Return7-T/hd2d-world-builder/blob/main/docs/en/prompts.md" target="_blank" rel="noopener">six prompts</a> (checked Dec 26, 2026):</p>
+        <div class="hdg-stages">
+          {stages.map((s) => (
+            <div class="hdg-stage-card">
+              <span class="hdg-stage-num">{s.n}</span>
+              <div>
+                <h3>{s.name}</h3>
+                <p><b>Output:</b> {s.out}</p>
+                <p><b>Check:</b> {s.check}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p class="hdg-fine">Why compare routes first? The author says a one-shot complex town request often turns into one plain straight road, because everyday words describe space poorly. Comparing layouts first exposes sightlines, height changes and return routes while they are cheap to change.</p>
+      </section>
+
+      <section id="prompt-anatomy">
+        <h2>How our prompt builder maps to the official prompt</h2>
+        <p>The prompt builder on the main page is a structured form around the official stage-1 prompt. Nothing magical happens behind it: every field becomes one line in a plain-text prompt you can edit after copying.</p>
+        <div class="hdg-table-wrap">
+          <table class="hdg-table">
+            <thead>
+              <tr><th>Field on this page</th><th>Official prompt slot</th><th>What it changes</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Town idea</td><td>[place]</td><td>The one-sentence description of the map: terrain, climate, activity and hero landmark.</td></tr>
+              <tr><td>Start at / Destination</td><td>[entrance] / [destination]</td><td>Where the player begins and what they are heading toward.</td></tr>
+              <tr><td>Landmarks to keep</td><td>[landmarks] fixed</td><td>Places the agent must not move while comparing routes.</td></tr>
+              <tr><td>Route preference</td><td>[idea] / route constraint</td><td>Direct, exploratory, over-and-under a bridge, a winding climb, a loop back, or “let the agent ask once”.</td></tr>
+              <tr><td>Prompt scope</td><td>Prompt 1 vs Prompts 1–6</td><td>Stage 1 only, or the full workflow with a stop after each stage.</td></tr>
+              <tr><td>Prompt language</td><td>—</td><td>English or 简体中文 wording of the prompt itself. The Skill’s installed workflow is in Chinese either way.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Both scopes keep the important guard rails: give a short summary first, show layouts in the same style and camera view, explain sightlines, height changes and the return trip, draw a route diagram, and <b>wait for your choice before planning or building</b>. Full workflow scopes also stop after each stage.</p>
+      </section>
+
+      <section id="sample-maps">
+        <h2>The four sample maps</h2>
+        <p>These are the four examples shipped with the official repository, generated into self-contained HTML blockouts with the repository’s own <code>blockout.mjs</code> and relabeled in English for this page. Original example folder ids are shown in parentheses.</p>
+        <div class="hdg-table-wrap">
+          <table class="hdg-table">
+            <thead>
+              <tr><th>Map</th><th>What it tests</th><th>Places</th><th>Open</th></tr>
+            </thead>
+            <tbody>
+              {sampleRows.map((r) => (
+                <tr>
+                  <td><b>{r.name}</b><br /><span class="hdg-muted">({r.original})</span></td>
+                  <td>{r.test}</td>
+                  <td>{r.places}</td>
+                  <td><a href={`/hd2d-world-builder/demo/${r.id}/`} target="_blank" rel="noopener">Play <span aria-hidden="true">↗</span></a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="hdg-note">
+          <b>What to check while walking:</b> walk over and under every crossing; switch to Overview (<kbd>Space</kbd>) to see the route shape; open the place menu to jump to a landmark; in the browser at 100% zoom, see whether narrow gaps are comfortable at character scale. In the real Skill, these checks happen before detailed modeling so a bad junction does not waste modeling time.
+        </div>
+        <p class="hdg-fine">The blockout viewer is built from the MIT-licensed Skill’s Three.js template. The world names and place labels were translated for English readers; geometry and routes come from the official examples. No Whitehearth concept art or custom game assets from the repository are copied here.</p>
+      </section>
+
+      <section id="install">
+        <h2>Install the Skill in your coding agent</h2>
+        <ol>
+          <li>Download <code>hd2d-world-builder.zip</code> from the <a href="https://github.com/Return7-T/hd2d-world-builder/releases/latest" target="_blank" rel="noopener">latest GitHub release</a> and unzip it.</li>
+          <li>Put the <code>hd2d-world-builder</code> folder inside the skills directory your assistant uses — for example <code>.claude/skills</code> for Claude Code. Confirm that <code>SKILL.md</code>, <code>references</code>, <code>scripts</code> and <code>templates</code> sit directly inside the folder.</li>
+          <li>If your assistant does not discover skills automatically, ask it to read <code>skills/hd2d-world-builder/SKILL.md</code> in your project.</li>
+          <li>Copy a prompt from the <a href="/hd2d-world-builder/">main page</a>, paste it into the agent, and attach concept art if you already have it.</li>
+        </ol>
+        <p>For local blockout generation, run the repository scripts with Node.js 18 or newer. The installed workflow text is written in Chinese, but you can give instructions in English and ask for English results — the prompt builder adds that line for you. The official README notes that v0.4.0 added the oasis market and tidal forest, plus a metre scale plan on each blockout.</p>
+      </section>
+
+      <section id="limits">
+        <h2>Limits &amp; honest notes</h2>
+        <ul>
+          <li><b>Outdoor maps only.</b> Official README, v0.4.0: the Skill currently focuses on outdoor maps; indoor scenes are not covered.</li>
+          <li><b>Engine coverage.</b> Tested end to end in desktop Godot 4.8 Forward+; Unity and Unreal are not fully tested.</li>
+          <li><b>No collision on small props.</b> Trees and small props can be walked through up close in the blockout.</li>
+          <li><b>Blockout is not final art.</b> You still need modeling, textures, sprites, lighting and testing. The repository’s finished scenes use custom meshes and materials on top of the layout.</li>
+          <li><b>Prompt drafts can be wrong.</b> If the generated layouts miss your intent, edit the prompt before sending or reply with the constraint that was missed. The Skill is designed to wait for your choice, not to guess silently.</li>
+          <li><b>Costs are yours.</b> This page is free. Your coding agent, image generation and other tools are billed by their own providers.</li>
+          <li><b>Trademarks.</b> “HD-2D” is a style term associated with Square Enix’s Octopath Traveler. This page is independent and not endorsed by Return7-T or Square Enix.</li>
+        </ul>
+      </section>
+
+      <section id="faq">
+        <h2>FAQ</h2>
+        <div class="hdg-faqs">
+          {faq.map((f) => (
+            <details class="hdg-faq">
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section id="sources">
+        <h2>Sources &amp; license</h2>
+        <ul class="hdg-sources">
+          <li><a href="https://github.com/Return7-T/hd2d-world-builder" target="_blank" rel="noopener">Return7-T/hd2d-world-builder</a> — official repository, MIT license, checked December 26, 2026.</li>
+          <li><a href="https://github.com/Return7-T/hd2d-world-builder/blob/main/README.en.md" target="_blank" rel="noopener">Official English README</a> — install steps, four sample maps, Godot/Blender notes and limits; checked December 26, 2026.</li>
+          <li><a href="https://github.com/Return7-T/hd2d-world-builder/blob/main/docs/en/prompts.md" target="_blank" rel="noopener">Six prompts for a playable map</a> — official English prompt text condensed in the workflow table; checked December 26, 2026.</li>
+          <li><a href="https://github.com/Return7-T/hd2d-world-builder/releases/tag/v0.4.0" target="_blank" rel="noopener">Release v0.4.0</a> — oasis market + tidal forest examples, metre scale plan, view checks; checked December 26, 2026.</li>
+          <li><a href="https://gameslash.app/en/item/a-free-skill-lets-ai-build-octopath-traveler-style-hd-2d-game-towns-you-can-walk-d1dfe6fa" target="_blank" rel="noopener">GameSlash — “A free Skill lets AI build Octopath Traveler-style HD-2D game towns…”</a> — published December 21, 2026; background, author quotes and HD-2D art tips. Third-party report, not official documentation.</li>
+          <li><a href="https://upstar.dev/t/game-dev" target="_blank" rel="noopener">Upstar — Trending Game dev repos</a> — week of December 19–25, 2026; listed hd2d-world-builder at 400 stars (+400 in 7 days). Rankings change weekly.</li>
+          <li><a href="https://reporanking.com/?ref=producthunt" target="_blank" rel="noopener">RepoRanking — Top 100 Open Source Repos on GitHub Last Week</a> — updated December 24, 2026; listed hd2d-world-builder with JavaScript + MIT.</li>
+        </ul>
+        <p class="hdg-fine">License: the Skill is MIT-licensed as stated in its repository. Our page code is part of Aivista. The demo HTML files are generated from the MIT-licensed example world data and viewer template; Three.js is included under its own MIT license inside each demo file.</p>
+      </section>
+    </div>
+  </div>
+</article>
+
+<style>
+  .hdg {
+    --hdg-ink: #0c1c27;
+    --hdg-ink-2: #153744;
+    --hdg-teal: #0f6f5d;
+    --hdg-gold: #8a5a12;
+    --hdg-line: #dce6e9;
+    --hdg-soft: #f4f8f8;
+    --hdg-muted: #5b6e76;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 26px 0 40px;
+    color: #1d2c33;
+  }
+  .hdg a { color: var(--hdg-teal); font-weight: 600; }
+  .hdg-crumb { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; font-size: 13px; color: var(--hdg-muted); margin-bottom: 14px; }
+  .hdg-crumb a { color: var(--hdg-muted); font-weight: 500; }
+
+  .hdg-hero {
+    padding: 26px 28px; border-radius: 22px; color: #fff;
+    background: linear-gradient(125deg, #0c1c27 0%, #143642 62%, #1d4d47 100%);
+    box-shadow: 0 16px 36px rgba(12, 28, 39, 0.2);
+  }
+  .hdg-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: #efbd66; }
+  .hdg-hero h1 { margin: 7px 0 8px; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.15; letter-spacing: -0.5px; color: #fff; }
+  .hdg-hero p { margin: 0; max-width: 760px; font-size: 15.5px; line-height: 1.6; color: #d6e6e4; }
+  .hdg-hero-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .hdg-btn { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.28); color: #fff !important; font-size: 13px; font-weight: 700; text-decoration: none; }
+  .hdg-btn:hover { background: rgba(255, 255, 255, 0.1); text-decoration: none; }
+  .hdg-btn-primary { background: #efbd66; border-color: #efbd66; color: #2b1a04 !important; }
+  .hdg-btn-primary:hover { background: #f7cc82; }
+
+  .hdg-grid { display: grid; grid-template-columns: 218px minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 24px; }
+  .hdg-toc { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 3px; padding: 14px; background: var(--hdg-soft); border: 1px solid var(--hdg-line); border-radius: 16px; }
+  .hdg-toc b { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hdg-muted); margin-bottom: 4px; }
+  .hdg-toc a { font-size: 12.5px; font-weight: 600; color: #334b54; padding: 5px 7px; border-radius: 8px; text-decoration: none; }
+  .hdg-toc a:hover { background: #fff; color: var(--hdg-teal); }
+
+  .hdg-body { min-width: 0; }
+  .hdg-body section { margin-bottom: 30px; scroll-margin-top: 88px; }
+  .hdg-body h2 { margin: 0 0 10px; font-size: 22px; line-height: 1.2; letter-spacing: -0.3px; color: var(--hdg-ink); }
+  .hdg-body h3 { margin: 0 0 6px; font-size: 16px; color: var(--hdg-ink); }
+  .hdg-body p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.68; color: #33454c; }
+  .hdg-body ol, .hdg-body ul { margin: 0 0 10px; padding-left: 21px; }
+  .hdg-body li { font-size: 14.5px; line-height: 1.62; color: #33454c; margin-bottom: 5px; }
+  .hdg-body code { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #eef4f5; border: 1px solid #dee8ea; border-radius: 5px; padding: 1px 5px; color: #16444d; }
+  .hdg-body kbd { display: inline-block; font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 5px; margin: 0 1px; border: 1px solid #cfdde0; border-bottom-width: 2px; border-radius: 5px; background: #fff; color: #26414a; }
+  .hdg-fine { font-size: 12.5px !important; line-height: 1.6 !important; color: #647980 !important; }
+
+  .hdg-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0 10px; }
+  .hdg-card { padding: 15px 16px; border-radius: 15px; border: 1px solid var(--hdg-line); }
+  .hdg-card ul { margin: 0; padding-left: 18px; }
+  .hdg-card li { font-size: 13.5px; line-height: 1.55; margin-bottom: 4px; }
+  .hdg-card-good { background: #f2fbf8; border-color: #c9eadf; }
+  .hdg-card-warn { background: #fffaf0; border-color: #f0dcb4; }
+
+  .hdg-stages { display: flex; flex-direction: column; gap: 9px; margin: 12px 0; }
+  .hdg-stage-card { display: flex; gap: 12px; padding: 13px 14px; border: 1px solid var(--hdg-line); border-radius: 14px; background: #fff; }
+  .hdg-stage-num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--hdg-ink); color: #efbd66; font-size: 13px; font-weight: 800; }
+  .hdg-stage-card h3 { margin: 0 0 3px; font-size: 15px; }
+  .hdg-stage-card p { margin: 0 0 3px; font-size: 13.5px; line-height: 1.55; }
+  .hdg-stage-card p:last-child { margin-bottom: 0; }
+
+  .hdg-table-wrap { overflow-x: auto; border: 1px solid var(--hdg-line); border-radius: 14px; margin: 10px 0 12px; }
+  .hdg-table { width: 100%; border-collapse: collapse; min-width: 600px; font-size: 13.5px; }
+  .hdg-table th, .hdg-table td { padding: 10px 12px; border-bottom: 1px solid #e8eff1; text-align: left; vertical-align: top; line-height: 1.5; }
+  .hdg-table th { background: #f4f9f9; font-size: 12px; letter-spacing: 0.02em; color: #2d474f; white-space: nowrap; }
+  .hdg-table tr:last-child td { border-bottom: 0; }
+  .hdg-muted { color: #75878d; font-weight: 500; }
+
+  .hdg-note { padding: 12px 14px; border-radius: 12px; background: #f4f8f8; border: 1px solid var(--hdg-line); font-size: 13.5px; line-height: 1.6; color: #33454c; margin: 10px 0; }
+
+  .hdg-faqs { display: flex; flex-direction: column; gap: 8px; }
+  .hdg-faq { border: 1px solid var(--hdg-line); border-radius: 13px; background: #fff; overflow: hidden; }
+  .hdg-faq summary { cursor: pointer; padding: 12px 14px; font-size: 14.5px; font-weight: 700; color: var(--hdg-ink); list-style: none; }
+  .hdg-faq summary::-webkit-details-marker { display: none; }
+  .hdg-faq summary::after { content: '+'; float: right; color: var(--hdg-teal); font-weight: 800; }
+  .hdg-faq[open] summary::after { content: '−'; }
+  .hdg-faq p { margin: 0; padding: 0 14px 13px; font-size: 14px; line-height: 1.66; color: #3b4e56; }
+
+  .hdg-sources li { font-size: 13.5px; line-height: 1.55; margin-bottom: 6px; }
+
+  @media (max-width: 880px) {
+    .hdg-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .hdg-toc { position: static; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 12px; }
+    .hdg-toc b { width: 100%; margin-bottom: 2px; }
+    .hdg-toc a { background: #fff; border: 1px solid var(--hdg-line); }
+  }
+  @media (max-width: 640px) {
+    .hdg { padding-top: 16px; }
+    .hdg-hero { padding: 20px 18px; border-radius: 17px; }
+    .hdg-hero h1 { font-size: 27px; }
+    .hdg-two { grid-template-columns: minmax(0, 1fr); }
+    .hdg-body h2 { font-size: 20px; }
+    .hdg-table { min-width: 560px; }
+    .hdg-btn { flex: 1 1 auto; justify-content: center; }
+  }
+</style>

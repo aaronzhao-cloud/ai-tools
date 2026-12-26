@@ -20,6 +20,7 @@ Full spec: `/Users/dragon/Documents/AIWeb/shared/任务内页90分规范-2026122
 4. [Moonshot Kimi pricing & usage calculator](./moonshot-kimi.md) — built at `/moonshot-kimi`, guide `/moonshot-kimi/guide/` — self-score **93**
 5. [Claude Opus 5.6 pricing calculator](./opus-5-6.md) — built at `/opus-5-6`, guide `/opus-5-6/guide/` — self-score **92**
 6. [AI Agent Sandbox Picker](./gvisor.md) — built at `/gvisor`, guide `/gvisor/guide/` — self-score **94**
+7. [HD-2D World Builder demos & prompt builder](./hd2d-world-builder.md) — built at `/hd2d-world-builder`, guide `/hd2d-world-builder/guide/` — self-score **94**
 
 Each task = one standalone task page + one guide page. Do not put FAQ / How it works text blocks on the main page.
 
