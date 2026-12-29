@@ -42,15 +42,15 @@ export const alternatives: AltArticle[] = [
   {
     slug: 'ilovepdf-alternative-no-upload',
     target: 'iLovePDF',
-    title: 'iLovePDF Alternative That Never Uploads Your Files — Free, Browser-Only',
+    title: 'iLovePDF Alternative: Merge PDFs in Your Browser Without Uploading',
     description:
-      'Free iLovePDF alternative that merges, splits and compresses PDFs right in your browser. Your files are never uploaded, no account needed.',
-    h1: 'iLovePDF alternative with no upload: PDF tools that run in your browser',
+      'Free iLovePDF alternative that merges, splits and compresses PDFs right in your browser — files are never uploaded, no account needed.',
+    h1: 'iLovePDF alternative with no upload: merge PDFs in your browser',
     lead:
-      'iLovePDF is a solid online PDF toolkit — but its free tier works by uploading your files to its servers, and free users hit task and file-size limits. If you would rather keep contracts, payslips, medical records and ID scans on your own device, these browser-based tools do the same core jobs without an upload.',
-    updated: '2026-12-24',
+      'Yes — you can merge, split, compress and organise PDFs without uploading them to iLovePDF or any server. These browser-based tools run the same core jobs inside your own tab. iLovePDF is still a solid toolkit, but its free tier uploads your files to its servers and limits tasks and file size; if you want contracts, payslips, medical records and ID scans to stay on your device, use the local tools below.',
+    updated: '2026-12-29',
     verdict:
-      'Short version: for merging, splitting, compressing, converting and organising PDFs, a local browser tool gives the same result with zero upload. Keep iLovePDF (or a desktop app) for things that genuinely need a server, like heavy OCR or e-signing.',
+      'Yes — for merging, splitting, compressing, converting and organising PDFs, a local browser tool gives the same result with zero upload. Keep iLovePDF (or a desktop app) for things that genuinely need a server, like heavy OCR or e-signing.',
     table: {
       columns: ['', 'iLovePDF (free tier)', 'AI Vista browser PDF tools'],
       rows: [
@@ -102,6 +102,14 @@ export const alternatives: AltArticle[] = [
           'You want legally binding e-signatures with a certificate and audit log.',
           'You are on a phone or locked-down computer where the browser cannot run local processing comfortably.',
           'You already pay for Pro and use its batch and cloud-storage features.',
+        ],
+      },
+      {
+        h: 'How to prove the file never leaves your device',
+        steps: [
+          'Open the Merge PDF tool and wait until the page has completely finished loading.',
+          'For a visual check, open DevTools → Network, clear the request list, merge two PDFs, and watch for any request that carries the file. There should be no upload request — only your download at the end.',
+          'For the simplest check, turn off Wi-Fi after the page loads and merge the PDFs again. A browser-only tool still produces the download; an upload-based site cannot.',
         ],
       },
       {

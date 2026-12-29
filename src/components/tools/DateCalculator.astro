@@ -6,9 +6,27 @@ interface Props {
 const { locale } = Astro.props;
 const d = t(locale);
 const td = d.tools.date;
+const presets = locale === 'id'
+  ? [
+      { id: 'last30', label: '30 hari terakhir' },
+      { id: 'next30', label: '30 hari ke depan' },
+      { id: 'month', label: 'Bulan ini' },
+      { id: 'add30', label: 'Tambah 30 hari' },
+      { id: 'sub7', label: 'Kurangi 7 hari' },
+    ]
+  : [];
 ---
 <div id="dc-root">
   <div class="badge">{d.common.badge}</div>
+
+  {presets.length > 0 && (
+    <div class="dc-presets" role="group" aria-label="Preset cepat">
+      <span class="dc-presets-label">Coba cepat:</span>
+      {presets.map((p) => (
+        <button type="button" class="dc-preset" data-dc-preset={p.id}>{p.label}</button>
+      ))}
+    </div>
+  )}
 
   <section>
     <div class="row">
@@ -61,6 +79,11 @@ const td = d.tools.date;
     border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--fg);
   }
   #dc-root #dc-adj { border-top: 1px solid var(--line); margin-top: 28px; }
+  #dc-root .dc-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; }
+  #dc-root .dc-presets-label { font-size: 13px; color: var(--muted); }
+  #dc-root .dc-preset { font: inherit; font-size: 13px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--fg); cursor: pointer; }
+  #dc-root .dc-preset:hover { border-color: var(--accent, #2563eb); color: var(--accent, #2563eb); }
+  #dc-root .dc-preset:focus-visible { outline: 2px solid var(--accent, #2563eb); outline-offset: 2px; }
 </style>
 
 <script>
@@ -143,4 +166,29 @@ const td = d.tools.date;
   if (!endEl.value) endEl.value = formatYmd(now);
   if (!baseEl.value) baseEl.value = formatYmd(now);
   updateDiff();
+
+  // 印尼语页快捷预设：一键套用常见日期范围/加减天数。
+  document.querySelectorAll<HTMLButtonElement>('[data-dc-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const today = parseYmd(todayYmd())!;
+      const kind = btn.dataset.dcPreset;
+      if (kind === 'last30') {
+        startEl.value = formatYmd(addDays(today, -30));
+        endEl.value = formatYmd(today);
+        updateDiff();
+      } else if (kind === 'next30') {
+        startEl.value = formatYmd(today);
+        endEl.value = formatYmd(addDays(today, 30));
+        updateDiff();
+      } else if (kind === 'month') {
+        startEl.value = formatYmd(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1)));
+        endEl.value = formatYmd(today);
+        updateDiff();
+      } else if (kind === 'add30' || kind === 'sub7') {
+        baseEl.value = formatYmd(today);
+        countEl.value = kind === 'add30' ? '30' : '7';
+        adjust(kind === 'add30' ? 1 : -1);
+      }
+    });
+  });
 </script>
