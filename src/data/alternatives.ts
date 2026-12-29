@@ -42,7 +42,7 @@ export const alternatives: AltArticle[] = [
   {
     slug: 'ilovepdf-alternative-no-upload',
     target: 'iLovePDF',
-    title: 'iLovePDF Alternative: Merge PDFs in Your Browser Without Uploading',
+    title: 'iLovePDF Alternative: Merge PDFs in Your Browser, No Upload',
     description:
       'Free iLovePDF alternative that merges, splits and compresses PDFs right in your browser — files are never uploaded, no account needed.',
     h1: 'iLovePDF alternative with no upload: merge PDFs in your browser',
@@ -149,7 +149,7 @@ export const alternatives: AltArticle[] = [
   {
     slug: 'smallpdf-alternative',
     target: 'Smallpdf',
-    title: 'Smallpdf Alternative — Free PDF Tools Without Uploading or Sign-Up',
+    title: 'Smallpdf Alternative — Free PDF Tools, No Upload or Sign-Up',
     description:
       'Looking for a Smallpdf alternative without uploads, sign-ups or daily limits? Merge, split, compress and convert PDFs locally in your browser for free.',
     h1: 'A Smallpdf alternative that works locally, with no sign-up and no daily limit',
@@ -249,7 +249,7 @@ export const alternatives: AltArticle[] = [
   {
     slug: 'camscanner-alternative-no-watermark',
     target: 'CamScanner',
-    title: 'CamScanner Alternative With No Watermark — Scan to PDF Free in Your Browser',
+    title: 'CamScanner Alternative — Free Scan to PDF, No Watermark',
     description:
       'Free CamScanner alternative: turn phone or webcam photos of documents into a clean PDF right in your browser. No watermark, no sign-up, no upload.',
     h1: 'CamScanner alternative with no watermark: scan documents to PDF in your browser',
@@ -539,7 +539,7 @@ export const alternatives: AltArticle[] = [
     {
       slug: 'onlineocr-alternative',
       target: 'OnlineOCR.net',
-      title: 'OnlineOCR.net Alternative That Runs in Your Browser — Free, Private',
+      title: 'OnlineOCR.net Alternative — Free OCR in Your Browser',
       description:
         'Free OnlineOCR.net alternative: extract text from images and add a searchable text layer to scanned PDFs right in your browser — no upload, English OCR.',
       h1: 'OnlineOCR alternative with no upload: image-to-text and searchable PDF in your browser',
