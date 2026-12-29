@@ -798,6 +798,73 @@ export const tools: Tool[] = [
     guideLabel: 'GSQ-RCO guide',
     heroCta: { label: 'Check my GPU', href: '#gsq-picker' },
   },
+  {
+    slug: 'sha-512',
+    category: 'calc',
+    emoji: '🔐',
+    name: 'SHA-512 Collision Status & Hash Tool',
+    brand: 'SHA-512 Tool',
+    brandHtml: 'SHA-512 <span>Collision Tool</span>',
+    title: 'SHA-512 Collision Status: 38 of 80 Steps — Is It Broken?',
+    description:
+      'Check if SHA-512 is broken after the 38/80-step collision paper. Pick your use case, hash or verify text and files, and compare SHA-512, SHA-256, SHA3-512.',
+    h1: 'Is SHA-512 broken? Check your use, hash & verify',
+    intro:
+      'Yuan & Yu’s December 2026 paper made collisions practical on 37 and 38 of SHA-512’s 80 steps; the full 80-step function is still unbroken. Pick how you use SHA-512 to see whether you need to act, hash or verify text and files in your browser, and compare SHA-512 with SHA-256, SHA-384, SHA3-512, BLAKE3 and Argon2id.',
+    steps: [
+      'Read the collision status panel: 38 of 80 steps practical, 39 theoretical, 42 untouched.',
+      'Pick every way you use SHA-512 (TLS, SSH Ed25519, HMAC, checksums, passwords and more) to get a plain no-action / watch / upgrade verdict.',
+      'Type text or drop a file to get SHA-512, SHA-256 and SHA-384 locally, then paste an expected checksum or SHA512SUMS line to verify it.',
+      'Choose a hashing goal in the selector to see which algorithm to use and which to avoid.',
+    ],
+    faq: [
+      {
+        q: 'Is SHA-512 broken?',
+        a: 'No. Yuan & Yu (Tsinghua University) made collisions practical on 37 and 38 of SHA-512’s 80 steps, published in IACR ePrint 2026/3595 (approved 2026-12-25). The full 80-step function has no known collision attack; 42 steps remain untouched. There is no reason to plan an emergency migration.',
+      },
+      {
+        q: 'What did the SHA-512 collision paper actually prove?',
+        a: 'It reports the first practical standard-IV collisions on 37 steps (2^52.39 compressions, 99.29 MiB) and 38 steps (2^53.58 compressions, 7.06 GiB), with concrete colliding message pairs, plus a theoretical 39-step attack at 2^93.01 compressions with a semi-free-start example. The previous practical standard-IV record was 36 steps. It is an ePrint preprint, not peer reviewed.',
+      },
+      {
+        q: 'Are my SSH Ed25519 keys or HMAC-SHA512 JWTs at risk?',
+        a: 'No. Ed25519 uses SHA-512 internally, but PureEdDSA is designed so hash collisions do not break it (RFC 8032). HMAC-SHA512 and HS512 JWTs do not depend on collision resistance either. Do not rotate keys because of this paper.',
+      },
+      {
+        q: 'Do TLS certificates or sha512sum checksums need to change?',
+        a: 'No. TLS 1.3 handshake suites use SHA-256 or SHA-384, and certificates are typically signed with SHA-256 or SHA-384; forging a certificate needs a chosen-prefix collision on the full hash. Verifying a download against a published SHA-512 checksum is a second-preimage integrity check, which a collision attack does not undermine.',
+      },
+      {
+        q: 'Should I switch from SHA-512 to SHA-256 or SHA3-512 now?',
+        a: 'Not urgently. Full SHA-512 is unbroken. Pick SHA-256 for general and FIPS hashing where hardware acceleration matters, SHA-512 when a protocol names it or you need a 512-bit digest, and SHA3-512 for design diversity. Store an algorithm ID or version byte so switching later is a config change.',
+      },
+      {
+        q: 'Is SHA-512 still safe for passwords?',
+        a: 'Never use raw SHA-512 — even salted once — for passwords; it is too fast. The $6$ prefix in /etc/shadow is sha512crypt (salted and iterated), not raw SHA-512: this collision attack does not crack passwords, but sha512crypt is fast on GPUs. Move to Argon2id (RFC 9106) or yescrypt, with rehashing on next login.',
+      },
+      {
+        q: 'Why is “38 of 80” not a progress bar?',
+        a: 'Steps are not equally hard. Early steps are where attackers control message differences, and each extra step gets dramatically more expensive: the paper’s estimate jumps from 2^53.58 compressions at 38 steps to 2^93.01 at 39 steps. A reduced-step collision does not imply the full 80-step hash is half broken.',
+      },
+      {
+        q: 'What is the difference between SHA-512 and SHA-512/256?',
+        a: 'SHA-512/256 is a truncated variant with its own initial values, not SHA-512 with the end chopped off. It outputs 256 bits, runs 80 rounds and hides the full internal state, which also avoids length-extension weaknesses of plain SHA-512. Plain SHA-512 should not be used as sha512(secret || message); use HMAC instead.',
+      },
+      {
+        q: 'Are my text or files uploaded when I use this tool?',
+        a: 'No. Hashing uses the browser’s Web Crypto API, so text and files stay in the tab and nothing is sent to a server. Inputs are hashed as exact UTF-8 bytes — a trailing newline changes the digest. Files over 512 MB are refused because Web Crypto needs the whole file in memory; use sha512sum or shasum -a 512 for those.',
+      },
+      {
+        q: 'How fresh is the data on this page?',
+        a: 'All status figures, algorithm parameters and links were checked on December 29, 2026 against IACR ePrint 2026/3595, NIST FIPS 180-4, FIPS 202, RFC 8032, RFC 9106 and the BLAKE3 specification. If newer cryptanalysis appears, the official paper and standards take precedence.',
+      },
+    ],
+    updated: '2026-12-29',
+    locales: ['en'],
+    guideOnly: true,
+    guideLabel: 'SHA-512 guide',
+    heroCta: { label: 'Check your use', href: '#sha-triage' },
+  },
 ];
 
 export const toolBySlug = (slug: string) => tools.find((t) => t.slug === slug);

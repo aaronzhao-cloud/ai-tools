@@ -19,6 +19,7 @@ import Opus56Cost from './tools/Opus56Cost.astro';
 import GvisorSandboxPicker from './tools/GvisorSandboxPicker.astro';
 import Hd2dWorldBuilderTool from './tools/Hd2dWorldBuilderTool.astro';
 import GsqRcoTool from './tools/GsqRcoTool.astro';
+import Sha512Tool from './tools/Sha512Tool.astro';
 
 interface Props {
   tool: Tool;
@@ -42,6 +43,7 @@ const registry: Record<string, any> = {
   'gvisor': GvisorSandboxPicker,
   'hd2d-world-builder': Hd2dWorldBuilderTool,
   'gsq-rco': GsqRcoTool,
+  'sha-512': Sha512Tool,
   'bazi-ziwei': BaziZiwei,
   'trivia-quiz': TriviaQuiz,
 };

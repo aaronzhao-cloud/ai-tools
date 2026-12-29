@@ -1,0 +1,998 @@
+---
+import {
+  ALGORITHMS,
+  ALGORITHM_BY_ID,
+  COLLISION_ROWS,
+  GOAL_RECOMMENDATIONS,
+  KNOWN_VECTORS,
+  SELECTOR_GOALS,
+  SHA512_PAPER,
+  SHA512_STEPS,
+  SHA512_VERIFIED,
+  USE_CASES,
+  VECTOR_PRESETS,
+  summarizeUseCases,
+} from '../../lib/sha512';
+
+const initialText = 'abc';
+const initialHex = KNOWN_VECTORS[initialText];
+const initialGoalId = 'general';
+const initialGoal = GOAL_RECOMMENDATIONS[initialGoalId];
+const initialPick = ALGORITHM_BY_ID[initialGoal.pick];
+const initialRunner = ALGORITHM_BY_ID[initialGoal.runnerUp];
+const initialSummary = summarizeUseCases([]);
+const initialGoalMeta = SELECTOR_GOALS.find((g) => g.id === initialGoalId)!;
+const practicalPct = (SHA512_STEPS.practical / SHA512_STEPS.total) * 100;
+const theoryPct = ((SHA512_STEPS.theoretical - SHA512_STEPS.practical) / SHA512_STEPS.total) * 100;
+const untouchedPct = 100 - practicalPct - theoryPct;
+const practicalRow = COLLISION_ROWS.find((r) => r.steps === 38)!;
+const theoryRow = COLLISION_ROWS.find((r) => r.steps === 39)!;
+---
+
+<div class="sha" id="sha-root">
+  <div class="sha-strip">
+    <span class="sha-live"><i></i>Checked {SHA512_VERIFIED}</span>
+    <span><b>ePrint 2026/3595</b> · Yuan &amp; Yu (Tsinghua)</span>
+    <span class="sha-strip-note">Full SHA-512: 80 steps · 42 untouched</span>
+  </div>
+
+  <section class="sha-verdict" id="sha-verdict" data-track-section="verdict" aria-labelledby="sha-verdict-title">
+    <div class="sha-verdict-top">
+      <div class="sha-verdict-copy">
+        <span class="sha-eyebrow">Collision status · December 2026</span>
+        <h2 id="sha-verdict-title">SHA-512 is not broken.</h2>
+        <p>
+          Yuan &amp; Yu (Tsinghua University) published practical collisions for <b>37 and 38 of SHA-512’s 80 steps</b>.
+          The full 80-step function has no known collision attack — <b>42 steps remain untouched</b>.
+          Don’t plan an emergency migration.
+        </p>
+      </div>
+      <div class="sha-verdict-badge" aria-label="38 of 80 steps practical, 42 untouched">
+        <span>Practical record</span>
+        <b>38<span>/80</span></b>
+        <small>steps · up from 36 before this paper</small>
+      </div>
+    </div>
+
+    <div class="sha-bar-head">
+      <span>SHA-512 steps (80 total)</span>
+      <span><b>38</b> practical · <b>39</b> theoretical · <b>42</b> untouched</span>
+    </div>
+    <div class="sha-bar" role="img" aria-label="Bar showing 38 of 80 steps with practical collisions, 1 additional theoretical step, and 42 untouched steps">
+      <i class="sha-bar-practical" style={`width:${practicalPct}%`}></i>
+      <i class="sha-bar-theory" style={`width:${theoryPct}%`}></i>
+      <i class="sha-bar-safe" style={`width:${untouchedPct}%`}></i>
+    </div>
+    <div class="sha-legend">
+      <span><i class="lg-practical"></i>37–38 steps: practical, standard IV</span>
+      <span><i class="lg-theory"></i>39 steps: theoretical</span>
+      <span><i class="lg-safe"></i>40–80 steps: untouched (including full SHA-512)</span>
+    </div>
+
+    <div class="sha-facts">
+      <div class="sha-fact sha-fact-practical">
+        <span class="sha-fact-kicker">Practical · 37 steps</span>
+        <b>{COLLISION_ROWS[0].time}</b>
+        <small>{COLLISION_ROWS[0].memory} · was {COLLISION_ROWS[0].previous}</small>
+      </div>
+      <div class="sha-fact sha-fact-practical">
+        <span class="sha-fact-kicker">Practical · 38 steps</span>
+        <b>{practicalRow.time}</b>
+        <small>{practicalRow.memory} · was {practicalRow.previous}</small>
+      </div>
+      <div class="sha-fact sha-fact-theory">
+        <span class="sha-fact-kicker">Theoretical · 39 steps</span>
+        <b>{theoryRow.time}</b>
+        <small>{theoryRow.memory} · semi-free-start example, was {theoryRow.previous}</small>
+      </div>
+      <div class="sha-fact sha-fact-full">
+        <span class="sha-fact-kicker">Full SHA-512 · 80 steps</span>
+        <b>No known attack</b>
+        <small>42 steps beyond the practical result</small>
+      </div>
+    </div>
+
+    <p class="sha-fine">
+      Source: <a href={SHA512_PAPER.url} target="_blank" rel="noopener">IACR ePrint 2026/3595</a>,
+      “{SHA512_PAPER.title}” by {SHA512_PAPER.authors}, received {SHA512_PAPER.received}, approved {SHA512_PAPER.approved}.
+      {SHA512_PAPER.note} Figures above use the paper’s own complexity estimates.
+    </p>
+  </section>
+
+  <section class="sha-triage" id="sha-triage" data-track-section="triage" aria-labelledby="sha-triage-title">
+    <div class="sha-sec-head">
+      <span class="sha-eyebrow">Do you need to act?</span>
+      <h2 id="sha-triage-title">Pick what you use SHA-512 for</h2>
+      <p>Select every use that applies. You get a plain verdict for each one — no login, nothing sent anywhere.</p>
+    </div>
+
+    <div class="sha-usecases" id="sha-usecases" role="group" aria-label="SHA-512 use cases">
+      {USE_CASES.map((u) => (
+        <button type="button" class="sha-uc" data-usecase={u.id} aria-pressed="false">
+          <span class="sha-uc-icon" aria-hidden="true">{u.icon}</span>
+          <span class="sha-uc-body">
+            <b>{u.label}</b>
+            <small>{u.short}</small>
+          </span>
+          <span class:list={['sha-uc-pill', `is-${u.status}`]}>
+            {u.status === 'safe' ? 'No action' : u.status === 'watch' ? 'Watch' : 'Upgrade'}
+          </span>
+        </button>
+      ))}
+    </div>
+
+    <div class="sha-triage-result" id="sha-triage-result" data-tone={initialSummary.tone} aria-live="polite">
+      <div class="sha-triage-summary">
+        <span class="sha-eyebrow">Your result</span>
+        <p id="sha-summary">{initialSummary.headline}</p>
+        <div class="sha-triage-actions">
+          <button type="button" class="sha-btn sha-btn-primary" id="sha-copy-triage">Copy my result</button>
+          <button type="button" class="sha-btn sha-btn-ghost" id="sha-reset-triage">Clear picks</button>
+          <span class="sha-msg" id="sha-triage-msg" role="status"></span>
+        </div>
+      </div>
+      <div class="sha-uc-details" id="sha-uc-details">
+        {USE_CASES.map((u) => (
+          <article class="sha-uc-detail" data-uc-detail={u.id} data-status={u.status} hidden>
+            <header>
+              <span class="sha-uc-detail-title"><span aria-hidden="true">{u.icon}</span> {u.label}</span>
+              <span class:list={['sha-uc-verdict', `is-${u.status}`]}>{u.verdict}</span>
+            </header>
+            <p>{u.detail}</p>
+            <p class="sha-uc-action"><strong>What to do:</strong> {u.action}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sha-hash" id="sha-hash" data-track-section="hash" aria-labelledby="sha-hash-title">
+    <div class="sha-panel">
+      <div class="sha-panel-head">
+        <div>
+          <span class="sha-eyebrow">Live · runs in your browser</span>
+          <h2 id="sha-hash-title">SHA-512 hash generator &amp; checksum verifier</h2>
+        </div>
+        <div class="sha-mode" role="group" aria-label="Output format">
+          <button type="button" class="sha-mode-btn is-active" data-fmt="hex" aria-pressed="true">Hex</button>
+          <button type="button" class="sha-mode-btn" data-fmt="base64" aria-pressed="false">Base64</button>
+          <button type="button" class="sha-mode-btn" data-upper="1" aria-pressed="false">UPPERCASE</button>
+        </div>
+      </div>
+
+      <label class="sha-label" for="sha-input">Text to hash <span>UTF-8 · spaces and newlines are kept exactly</span></label>
+      <textarea id="sha-input" class="sha-textarea" rows="3" spellcheck="false" autocomplete="off" placeholder="Type or paste text to hash…">{initialText}</textarea>
+
+      <div class="sha-input-row">
+        <div class="sha-presets" role="group" aria-label="Sample inputs">
+          <span>Try:</span>
+          {VECTOR_PRESETS.map((v) => (
+            <button type="button" class="sha-chip" data-preset={v}>
+              {v === 'The quick brown fox jumps over the lazy dog' ? 'quick brown fox' : v}
+            </button>
+          ))}
+        </div>
+        <div class="sha-drop" id="sha-drop">
+          <input type="file" id="sha-file-input" class="sha-file-input" />
+          <label for="sha-file-input" class="sha-btn sha-btn-small">Hash a file</label>
+          <span>or drop it here</span>
+        </div>
+      </div>
+      <p class="sha-file-note" id="sha-file-note" role="status" hidden></p>
+
+      <div class="sha-digests">
+        <div class="sha-digest sha-digest-main">
+          <div class="sha-digest-head">
+            <span class="sha-digest-name">SHA-512</span>
+            <span class="sha-digest-meta">512-bit · 128 hex chars</span>
+            <button type="button" class="sha-btn sha-btn-small" data-copy-digest="sha512">Copy</button>
+          </div>
+          <code id="sha-out-sha512">{initialHex['SHA-512']}</code>
+        </div>
+        <div class="sha-digests-sub">
+          <div class="sha-digest">
+            <div class="sha-digest-head">
+              <span class="sha-digest-name">SHA-256</span>
+              <span class="sha-digest-meta">256-bit</span>
+              <button type="button" class="sha-btn sha-btn-small" data-copy-digest="sha256">Copy</button>
+            </div>
+            <code id="sha-out-sha256">{initialHex['SHA-256']}</code>
+          </div>
+          <div class="sha-digest">
+            <div class="sha-digest-head">
+              <span class="sha-digest-name">SHA-384</span>
+              <span class="sha-digest-meta">384-bit</span>
+              <button type="button" class="sha-btn sha-btn-small" data-copy-digest="sha384">Copy</button>
+            </div>
+            <code id="sha-out-sha384">{initialHex['SHA-384']}</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="sha-compare">
+        <label class="sha-label" for="sha-expected">Compare with a published SHA-512 checksum <span>optional</span></label>
+        <input id="sha-expected" class="sha-input" type="text" autocomplete="off" spellcheck="false"
+          placeholder="128 hex chars, a SHA512SUMS line like “hash  file.iso”, “SHA512 (file) = hash”, or Base64" />
+        <div class="sha-compare-result" id="sha-compare-result" data-state="idle" aria-live="polite">
+          Paste an expected digest or checksum line to compare with the SHA-512 digest above.
+        </div>
+      </div>
+
+      <div class="sha-hash-foot">
+        <p class="sha-fine">
+          Computed locally with Web Crypto — text and files never leave this tab. Everything is hashed as-is:
+          a trailing newline changes the digest. For files over 512 MB use <code>sha512sum</code> / <code>shasum -a 512</code> in a terminal.
+        </p>
+        <div class="sha-hash-actions">
+          <span class="sha-msg" id="sha-hash-msg" role="status"></span>
+          <button type="button" class="sha-btn sha-btn-ghost" id="sha-reset-all">Reset tool</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sha-select" id="sha-pick" data-track-section="picker" aria-labelledby="sha-pick-title">
+    <div class="sha-sec-head">
+      <span class="sha-eyebrow">Algorithm selector</span>
+      <h2 id="sha-pick-title">SHA-512 vs SHA-256 vs SHA3-512: what should you use?</h2>
+      <p>Pick your goal. The table highlights the recommended row and the runner-up; details below cover 7 options.</p>
+    </div>
+
+    <div class="sha-goals" id="sha-goals" role="group" aria-label="Hashing goal">
+      {SELECTOR_GOALS.map((g) => (
+        <button type="button" class:list={['sha-goal', { 'is-active': g.id === initialGoalId }]} data-goal={g.id} aria-pressed={g.id === initialGoalId ? 'true' : 'false'}>
+          <b>{g.label}</b>
+          <small>{g.desc}</small>
+        </button>
+      ))}
+    </div>
+
+    <div class="sha-rec" aria-live="polite">
+      <div class="sha-rec-main">
+        <span class="sha-eyebrow" id="sha-rec-kicker">Recommended for {initialGoalMeta.label.toLowerCase()}</span>
+        <h3 id="sha-rec-pick">{initialPick.name}</h3>
+        <p id="sha-rec-why">{initialGoal.why}</p>
+      </div>
+      <div class="sha-rec-side">
+        <div>
+          <span>Runner-up</span>
+          <b id="sha-rec-runner">{initialRunner?.name ?? initialGoal.runnerUp}</b>
+        </div>
+        <div>
+          <span>Avoid / note</span>
+          <b id="sha-rec-avoid">{initialGoal.avoid}</b>
+        </div>
+        <div class="sha-rec-actions">
+          <button type="button" class="sha-btn sha-btn-small" id="sha-copy-rec">Copy recommendation</button>
+          <span class="sha-msg" id="sha-rec-msg" role="status"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sha-table-wrap">
+      <table class="sha-table">
+        <thead>
+          <tr>
+            <th>Algorithm</th>
+            <th>Standard</th>
+            <th>Output</th>
+            <th>Block / rate</th>
+            <th>Rounds</th>
+            <th>Structure</th>
+            <th>Full-version collision status</th>
+            <th>Best for</th>
+            <th>Avoid</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ALGORITHMS.map((a) => (
+            <tr
+              data-alg={a.id}
+              class:list={[
+                { 'is-picked': a.id === initialGoal.pick },
+                { 'is-runner': a.id === initialGoal.runnerUp },
+              ]}
+            >
+              <td>
+                <b>{a.name}</b>
+                <span class="sha-row-tag" data-row-tag hidden={a.id !== initialGoal.pick && a.id !== initialGoal.runnerUp}>
+                  {a.id === initialGoal.pick ? 'Recommended' : a.id === initialGoal.runnerUp ? 'Runner-up' : ''}
+                </span>
+              </td>
+              <td>{a.standard}</td>
+              <td>{a.output}</td>
+              <td>{a.block}</td>
+              <td>{a.rounds}</td>
+              <td>{a.structure}</td>
+              <td>
+                <span class:list={['sha-dot', `is-${a.statusTone}`]} aria-hidden="true"></span>{a.status}
+              </td>
+              <td>{a.use}</td>
+              <td>{a.avoid}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <p class="sha-fine">
+      Sources: IACR ePrint 2026/3595; NIST FIPS 180-4 (SHA-2), FIPS 202 (SHA-3); RFC 9106 (Argon2);
+      BLAKE3 specification. Checked {SHA512_VERIFIED}. Independent tool — not affiliated with NIST or the paper’s authors.
+      <a href="/sha-512/guide/">Read the full SHA-512 guide →</a>
+    </p>
+  </section>
+</div>
+
+<script>
+  import {
+    ALGORITHMS,
+    ALGORITHM_BY_ID,
+    GOAL_RECOMMENDATIONS,
+    KNOWN_VECTORS,
+    SELECTOR_GOALS,
+    USE_CASES,
+    formatDigest,
+    compareSha512Checksum,
+    summarizeUseCases,
+  } from '../../lib/sha512';
+
+  const root = document.getElementById('sha-root');
+  if (root) {
+    const $ = (id: string) => document.getElementById(id)!;
+    const input = $('sha-input') as HTMLTextAreaElement;
+    const expected = $('sha-expected') as HTMLInputElement;
+    const fileInput = $('sha-file-input') as HTMLInputElement;
+    const drop = $('sha-drop');
+    const fileNote = $('sha-file-note');
+    const compareEl = $('sha-compare-result');
+    const hashMsg = $('sha-hash-msg');
+    const triageMsg = $('sha-triage-msg');
+    const recMsg = $('sha-rec-msg');
+
+    type AlgKey = 'SHA-512' | 'SHA-256' | 'SHA-384';
+    type HexMap = Record<AlgKey, string>;
+
+    let format: 'hex' | 'base64' = 'hex';
+    let uppercase = false;
+    let currentHex: HexMap = { ...KNOWN_VECTORS.abc };
+    let activeSource: 'text' | 'file' = 'text';
+    let fileHex: HexMap | null = null;
+    let selected = new Set<string>();
+    let currentGoal = 'general';
+    let hashTimer = 0;
+
+    function track(name: string, params: Record<string, string | number> = {}) {
+      const gtag = (window as any).gtag;
+      if (typeof gtag === 'function') gtag('event', name, { tool: 'sha-512', ...params });
+    }
+
+    function say(el: HTMLElement, text: string) {
+      el.textContent = text;
+      window.clearTimeout((el as any)._t);
+      (el as any)._t = window.setTimeout(() => { el.textContent = ''; }, 3200);
+    }
+
+    async function copyText(text: string, ok: string, el: HTMLElement) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        say(el, ok);
+        track('tool_copy', { target: 'sha-512' });
+        return true;
+      } catch {
+        say(el, 'Copy failed — select the text and copy manually.');
+        return false;
+      }
+    }
+
+    function bufferToHex(buf: ArrayBuffer): string {
+      const bytes = new Uint8Array(buf);
+      let out = '';
+      for (let i = 0; i < bytes.length; i++) out += bytes[i].toString(16).padStart(2, '0');
+      return out;
+    }
+
+    async function digestBytes(bytes: BufferSource): Promise<HexMap> {
+      const subtle = window.crypto?.subtle;
+      if (!subtle) throw new Error('Web Crypto is not available in this browser.');
+      const [s512, s256, s384] = await Promise.all([
+        subtle.digest('SHA-512', bytes),
+        subtle.digest('SHA-256', bytes),
+        subtle.digest('SHA-384', bytes),
+      ]);
+      return { 'SHA-512': bufferToHex(s512), 'SHA-256': bufferToHex(s256), 'SHA-384': bufferToHex(s384) };
+    }
+
+    function renderOutputs() {
+      const ids: Array<[string, AlgKey]> = [
+        ['sha-out-sha512', 'SHA-512'],
+        ['sha-out-sha256', 'SHA-256'],
+        ['sha-out-sha384', 'SHA-384'],
+      ];
+      for (const [id, alg] of ids) {
+        const el = $(id);
+        const raw = currentHex[alg] ?? '';
+        el.textContent = raw ? formatDigest(raw, format, uppercase) : '—';
+      }
+      document.querySelectorAll<HTMLButtonElement>('[data-fmt]').forEach((btn) => {
+        const on = btn.dataset.fmt === format;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      const upperBtn = document.querySelector<HTMLButtonElement>('[data-upper]');
+      if (upperBtn) {
+        upperBtn.classList.toggle('is-active', uppercase);
+        upperBtn.setAttribute('aria-pressed', uppercase ? 'true' : 'false');
+      }
+      updateCompare();
+    }
+
+    function updateCompare() {
+      const raw = expected.value.trim();
+      if (!raw) {
+        compareEl.dataset.state = 'idle';
+        compareEl.textContent = 'Paste an expected digest or checksum line to compare with the SHA-512 digest above.';
+        return;
+      }
+      const result = compareSha512Checksum(raw, currentHex['SHA-512'] ?? '');
+      if (result === 'match') {
+        compareEl.dataset.state = 'match';
+        compareEl.textContent = '✓ Match — the SHA-512 digest matches the expected checksum.';
+      } else if (result === 'mismatch') {
+        compareEl.dataset.state = 'mismatch';
+        compareEl.textContent = '✗ Mismatch — the SHA-512 digest does not match. Check encoding, newlines and the exact file.';
+      } else {
+        compareEl.dataset.state = 'invalid';
+        compareEl.textContent = 'Not a valid SHA-512 checksum yet — paste 128 hex characters (spaces/case ignored), a SHA512SUMS line, or a Base64 digest.';
+      }
+    }
+
+    const enc = new TextEncoder();
+
+    async function hashText(text: string, trackStart = false) {
+      activeSource = 'text';
+      try {
+        const hex = await digestBytes(enc.encode(text));
+        if (activeSource !== 'text') return;
+        currentHex = hex;
+        renderOutputs();
+        if (trackStart) track('tool_start', { mode: 'text' });
+      } catch {
+        fileNote.hidden = false;
+        fileNote.textContent = 'Web Crypto is unavailable in this browser — open the page over HTTPS in a modern browser.';
+      }
+    }
+
+    async function hashFile(file: File) {
+      const sizeMB = file.size / (1024 * 1024);
+      if (file.size > 512 * 1024 * 1024) {
+        fileNote.hidden = false;
+        fileNote.textContent = `“${file.name}” is ${sizeMB.toFixed(1)} MB — over the 512 MB browser limit. Use sha512sum or shasum -a 512 in a terminal.`;
+        return;
+      }
+      fileNote.hidden = false;
+      fileNote.textContent = `Hashing “${file.name}” (${sizeMB < 0.1 ? `${Math.max(1, Math.round(file.size / 1024))} KB` : `${sizeMB.toFixed(1)} MB`}) locally…`;
+      try {
+        const buf = await file.arrayBuffer();
+        const hex = await digestBytes(buf);
+        fileHex = hex;
+        currentHex = hex;
+        activeSource = 'file';
+        renderOutputs();
+        fileNote.textContent = `File: “${file.name}” (${sizeMB < 0.1 ? `${Math.max(1, Math.round(file.size / 1024))} KB` : `${sizeMB.toFixed(1)} MB`}) — hashed locally. Edit the text box to switch back to text.`;
+        track('tool_start', { mode: 'file' });
+      } catch {
+        fileNote.textContent = `Could not read “${file.name}” in this browser. Try a smaller file or sha512sum in a terminal.`;
+      }
+    }
+
+    input.addEventListener('input', () => {
+      activeSource = 'text';
+      fileHex = null;
+      fileNote.hidden = true;
+      window.clearTimeout(hashTimer);
+      hashTimer = window.setTimeout(() => hashText(input.value, true), 120);
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        input.value = btn.dataset.preset ?? 'abc';
+        activeSource = 'text';
+        fileHex = null;
+        fileNote.hidden = true;
+        hashText(input.value, true);
+      });
+    });
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files?.[0];
+      if (file) hashFile(file);
+    });
+
+    ['dragenter', 'dragover'].forEach((ev) => {
+      drop?.addEventListener(ev, (e) => {
+        e.preventDefault();
+        drop.classList.add('is-dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach((ev) => {
+      drop?.addEventListener(ev, (e) => {
+        e.preventDefault();
+        drop.classList.remove('is-dragover');
+      });
+    });
+    drop?.addEventListener('drop', (e) => {
+      const file = (e as DragEvent).dataTransfer?.files?.[0];
+      if (file) hashFile(file);
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-fmt]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.fmt === 'base64' ? 'base64' : 'hex';
+        if (next === format) return;
+        format = next;
+        renderOutputs();
+        track('tool_click', { target: `format_${format}` });
+      });
+    });
+
+    const upperBtn = document.querySelector<HTMLButtonElement>('[data-upper]');
+    upperBtn?.addEventListener('click', () => {
+      uppercase = !uppercase;
+      renderOutputs();
+      track('tool_click', { target: uppercase ? 'uppercase_on' : 'uppercase_off' });
+    });
+
+    expected.addEventListener('input', updateCompare);
+
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-digest]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const which = btn.dataset.copyDigest === 'sha256' ? 'SHA-256' : btn.dataset.copyDigest === 'sha384' ? 'SHA-384' : 'SHA-512';
+        const value = formatDigest(currentHex[which] ?? '', format, uppercase);
+        if (value) copyText(value, `${which} copied.`, hashMsg);
+      });
+    });
+
+    // Use-case triage
+    const ucButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-usecase]'));
+    const ucDetails = Array.from(document.querySelectorAll<HTMLElement>('[data-uc-detail]'));
+    const summaryEl = $('sha-summary');
+    const triageResult = $('sha-triage-result');
+
+    function renderTriage() {
+      const ids = Array.from(selected);
+      const summary = summarizeUseCases(ids);
+      summaryEl.textContent = summary.headline;
+      triageResult.dataset.tone = summary.tone;
+      ucButtons.forEach((btn) => {
+        const on = selected.has(btn.dataset.usecase ?? '');
+        btn.classList.toggle('is-selected', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      ucDetails.forEach((card) => {
+        card.hidden = !selected.has(card.dataset.ucDetail ?? '');
+      });
+    }
+
+    ucButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.usecase ?? '';
+        if (!id) return;
+        if (selected.has(id)) selected.delete(id);
+        else selected.add(id);
+        renderTriage();
+        track('tool_click', { target: 'usecase', value: id });
+      });
+    });
+
+    $('sha-reset-triage').addEventListener('click', () => {
+      selected = new Set<string>();
+      renderTriage();
+      say(triageMsg, 'Cleared picks.');
+    });
+
+    $('sha-copy-triage').addEventListener('click', () => {
+      if (selected.size === 0) {
+        say(triageMsg, 'Pick at least one use first.');
+        return;
+      }
+      const lines: string[] = [
+        'SHA-512 collision check — aivista.app/sha-512 (checked 2026-12-29)',
+        'Paper: Yuan & Yu, IACR ePrint 2026/3595: practical collisions at 37/38 of 80 steps; full 80-step SHA-512 is unbroken.',
+        '',
+      ];
+      for (const u of USE_CASES.filter((x) => selected.has(x.id))) {
+        lines.push(`- ${u.label}: ${u.verdict}. ${u.detail} What to do: ${u.action}`);
+      }
+      lines.push('', `Bottom line: ${summarizeUseCases(Array.from(selected)).headline}`);
+      copyText(lines.join('\n'), 'Your result copied.', triageMsg);
+    });
+
+    // Algorithm selector
+    const goalButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-goal]'));
+    const algRows = Array.from(document.querySelectorAll<HTMLTableRowElement>('tr[data-alg]'));
+
+    function renderGoal() {
+      const rec = GOAL_RECOMMENDATIONS[currentGoal];
+      const goal = SELECTOR_GOALS.find((g) => g.id === currentGoal)!;
+      $('sha-rec-kicker').textContent = `Recommended for ${goal.label.toLowerCase()}`;
+      $('sha-rec-pick').textContent = ALGORITHM_BY_ID[rec.pick]?.name ?? rec.pick;
+      $('sha-rec-why').textContent = rec.why;
+      $('sha-rec-runner').textContent = ALGORITHM_BY_ID[rec.runnerUp]?.name ?? rec.runnerUp;
+      $('sha-rec-avoid').textContent = rec.avoid;
+      goalButtons.forEach((btn) => {
+        const on = btn.dataset.goal === currentGoal;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      algRows.forEach((row) => {
+        const id = row.dataset.alg ?? '';
+        const isPick = id === rec.pick;
+        const isRunner = id === rec.runnerUp;
+        row.classList.toggle('is-picked', isPick);
+        row.classList.toggle('is-runner', isRunner);
+        const tag = row.querySelector<HTMLElement>('[data-row-tag]');
+        if (tag) {
+          tag.hidden = !(isPick || isRunner);
+          tag.textContent = isPick ? 'Recommended' : isRunner ? 'Runner-up' : '';
+        }
+      });
+    }
+
+    goalButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentGoal = btn.dataset.goal ?? 'general';
+        renderGoal();
+        track('tool_click', { target: 'goal', value: currentGoal });
+      });
+    });
+
+    $('sha-copy-rec').addEventListener('click', () => {
+      const rec = GOAL_RECOMMENDATIONS[currentGoal];
+      const goal = SELECTOR_GOALS.find((g) => g.id === currentGoal)!;
+      const pickName = ALGORITHM_BY_ID[rec.pick]?.name ?? rec.pick;
+      const runnerName = ALGORITHM_BY_ID[rec.runnerUp]?.name ?? rec.runnerUp;
+      const text = [
+        `Hashing goal: ${goal.label}`,
+        `Recommendation: ${pickName}`,
+        `Runner-up: ${runnerName}`,
+        `Avoid: ${rec.avoid}`,
+        `Why: ${rec.why}`,
+        'Source: https://aivista.app/sha-512/ (checked 2026-12-29)',
+      ].join('\n');
+      copyText(text, 'Recommendation copied.', recMsg);
+    });
+
+    $('sha-reset-all').addEventListener('click', () => {
+      input.value = 'abc';
+      expected.value = '';
+      fileInput.value = '';
+      format = 'hex';
+      uppercase = false;
+      activeSource = 'text';
+      fileHex = null;
+      fileNote.hidden = true;
+      currentHex = { ...KNOWN_VECTORS.abc };
+      selected = new Set<string>();
+      currentGoal = 'general';
+      renderTriage();
+      renderGoal();
+      renderOutputs();
+      say(hashMsg, 'Reset to the default example.');
+      track('tool_click', { target: 'reset' });
+    });
+
+    // Boot: refresh from live DOM state (SSR already paints the same defaults).
+    renderTriage();
+    renderGoal();
+    renderOutputs();
+    if (input.value !== 'abc') hashText(input.value);
+  }
+</script>
+
+<style>
+  .sha {
+    --s-bg: #08111f;
+    --s-panel: #0e1a2d;
+    --s-panel-2: #12223a;
+    --s-line: rgba(151, 180, 219, 0.2);
+    --s-line-strong: rgba(151, 180, 219, 0.38);
+    --s-ink: #eef5ff;
+    --s-muted: #9db2ce;
+    --s-dim: #7389a7;
+    --s-green: #8cf5b1;
+    --s-green-strong: #4fe08a;
+    --s-cyan: #7bd4ff;
+    --s-amber: #ffc266;
+    --s-red: #ff8f8f;
+    --s-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--s-ink);
+    background:
+      radial-gradient(circle at 6% 0%, rgba(75, 185, 255, 0.14), transparent 34%),
+      radial-gradient(circle at 100% 14%, rgba(108, 255, 167, 0.09), transparent 30%),
+      linear-gradient(180deg, #0a1424 0%, #08111f 56%, #0b1526 100%);
+    border: 1px solid #1e3453;
+    border-radius: 24px;
+    padding: 18px;
+    box-shadow: 0 24px 60px rgba(8, 20, 38, 0.26);
+  }
+  .sha *, .sha *::before, .sha *::after { box-sizing: border-box; }
+  .sha [hidden] { display: none !important; }
+  .sha h2, .sha h3 { margin: 0; color: var(--s-ink); letter-spacing: -0.02em; }
+  .sha h2 { font-size: 21px; line-height: 1.2; }
+  .sha h3 { font-size: 22px; line-height: 1.2; }
+  .sha p { margin: 0; }
+  .sha a { color: var(--s-cyan); }
+  .sha code { font-family: var(--s-mono); }
+  .sha-msg { font-size: 11.5px; color: var(--s-green); min-height: 1em; }
+
+  .sha-strip {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+    padding: 9px 13px; margin-bottom: 12px; border: 1px solid var(--s-line);
+    border-radius: 14px; background: rgba(12, 26, 45, 0.72);
+    font-size: 12px; color: var(--s-muted);
+  }
+  .sha-strip b { color: var(--s-ink); font-family: var(--s-mono); font-weight: 700; }
+  .sha-live { display: inline-flex; align-items: center; gap: 7px; color: var(--s-green); font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; font-size: 10.5px; }
+  .sha-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--s-green-strong); box-shadow: 0 0 0 4px rgba(79, 224, 138, 0.14); }
+  .sha-strip-note { margin-left: auto; color: var(--s-dim); }
+
+  .sha-eyebrow { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--s-cyan); margin-bottom: 5px; }
+  .sha-fine { font-size: 11.5px; line-height: 1.6; color: var(--s-dim); }
+  .sha-fine a { white-space: nowrap; }
+
+  .sha-verdict, .sha-triage, .sha-select {
+    border: 1px solid var(--s-line); border-radius: 18px; background: rgba(13, 27, 47, 0.74);
+    padding: 18px; margin-bottom: 12px;
+  }
+  .sha-verdict { background:
+    radial-gradient(circle at 90% 0%, rgba(79, 224, 138, 0.11), transparent 42%),
+    rgba(13, 27, 47, 0.8); }
+  .sha-verdict-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: start; }
+  .sha-verdict-copy h2 { font-size: clamp(25px, 3.4vw, 36px); line-height: 1.08; margin-bottom: 9px; letter-spacing: -0.035em; }
+  .sha-verdict-copy p { font-size: 14.5px; line-height: 1.65; color: #c5d6ec; max-width: 660px; }
+  .sha-verdict-copy p b { color: var(--s-ink); }
+  .sha-verdict-badge {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    min-width: 168px; padding: 13px 16px; border-radius: 16px; border: 1px solid rgba(140, 245, 177, 0.34);
+    background: rgba(79, 224, 138, 0.08);
+  }
+  .sha-verdict-badge span { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--s-green); }
+  .sha-verdict-badge b { font-family: var(--s-mono); font-size: 39px; line-height: 1.05; color: var(--s-green); letter-spacing: -0.04em; margin: 3px 0; }
+  .sha-verdict-badge b span { font-size: 18px; color: #6fa585; letter-spacing: 0; }
+  .sha-verdict-badge small { font-size: 10.5px; line-height: 1.35; color: var(--s-muted); }
+
+  .sha-bar-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 18px 0 7px; font-size: 11.5px; color: var(--s-muted); }
+  .sha-bar-head b { color: var(--s-ink); font-family: var(--s-mono); }
+  .sha-bar { display: flex; height: 16px; border-radius: 999px; overflow: hidden; border: 1px solid var(--s-line); background: #0b1729; }
+  .sha-bar i { display: block; height: 100%; }
+  .sha-bar-practical { background: linear-gradient(90deg, #ff9b6a, #ffc266); }
+  .sha-bar-theory { background: repeating-linear-gradient(135deg, rgba(123, 212, 255, 0.85) 0 3px, rgba(123, 212, 255, 0.3) 3px 6px); }
+  .sha-bar-safe { background: linear-gradient(90deg, rgba(79, 224, 138, 0.55), rgba(79, 224, 138, 0.26)); }
+  .sha-legend { display: flex; flex-wrap: wrap; gap: 5px 16px; margin-top: 8px; font-size: 11px; color: var(--s-muted); }
+  .sha-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sha-legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .sha-legend .lg-practical { background: #ffc266; }
+  .sha-legend .lg-theory { background: rgba(123, 212, 255, 0.75); }
+  .sha-legend .lg-safe { background: rgba(79, 224, 138, 0.55); }
+
+  .sha-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin: 14px 0 10px; }
+  .sha-fact { border: 1px solid var(--s-line); border-radius: 13px; background: rgba(9, 19, 34, 0.66); padding: 11px 12px; min-width: 0; }
+  .sha-fact-kicker { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--s-dim); margin-bottom: 4px; }
+  .sha-fact b { display: block; font-family: var(--s-mono); font-size: 13px; line-height: 1.35; color: var(--s-ink); overflow-wrap: anywhere; }
+  .sha-fact small { display: block; margin-top: 4px; font-size: 10.5px; line-height: 1.4; color: var(--s-muted); }
+  .sha-fact-practical { border-color: rgba(255, 194, 102, 0.3); }
+  .sha-fact-practical b { color: var(--s-amber); }
+  .sha-fact-theory { border-color: rgba(123, 212, 255, 0.28); }
+  .sha-fact-theory b { color: var(--s-cyan); }
+  .sha-fact-full { border-color: rgba(140, 245, 177, 0.3); }
+  .sha-fact-full b { color: var(--s-green); }
+
+  .sha-sec-head { margin-bottom: 12px; }
+  .sha-sec-head h2 { margin-bottom: 6px; font-size: clamp(20px, 2.4vw, 26px); letter-spacing: -0.03em; }
+  .sha-sec-head p { font-size: 13px; line-height: 1.6; color: var(--s-muted); max-width: 720px; }
+
+  .sha-usecases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .sha-uc {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 7px; text-align: left;
+    padding: 11px 12px; border-radius: 13px; border: 1px solid var(--s-line);
+    background: rgba(255, 255, 255, 0.03); color: var(--s-ink); cursor: pointer; font: inherit;
+    min-width: 0; transition: border-color 0.14s ease, background 0.14s ease, transform 0.14s ease;
+  }
+  .sha-uc:hover { border-color: var(--s-line-strong); background: rgba(255, 255, 255, 0.055); }
+  .sha-uc.is-selected { border-color: var(--s-cyan); background: rgba(123, 212, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(123, 212, 255, 0.35); }
+  .sha-uc-icon { font-size: 17px; line-height: 1; }
+  .sha-uc-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .sha-uc-body b { font-size: 12.5px; line-height: 1.35; font-weight: 700; }
+  .sha-uc-body small { font-family: var(--s-mono); font-size: 10px; color: var(--s-dim); line-height: 1.35; overflow-wrap: anywhere; }
+  .sha-uc-pill { margin-top: auto; font-size: 9px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
+  .sha-uc-pill.is-safe { color: var(--s-green); background: rgba(79, 224, 138, 0.12); }
+  .sha-uc-pill.is-watch { color: var(--s-amber); background: rgba(255, 194, 102, 0.12); }
+  .sha-uc-pill.is-change { color: var(--s-red); background: rgba(255, 143, 143, 0.12); }
+
+  .sha-triage-result { margin-top: 12px; }
+  .sha-triage-summary {
+    padding: 13px 15px; border-radius: 14px; border: 1px solid var(--s-line); background: rgba(9, 19, 34, 0.72);
+  }
+  .sha-triage-result[data-tone="safe"] .sha-triage-summary { border-color: rgba(140, 245, 177, 0.34); background: rgba(79, 224, 138, 0.08); }
+  .sha-triage-result[data-tone="watch"] .sha-triage-summary { border-color: rgba(255, 194, 102, 0.34); background: rgba(255, 194, 102, 0.07); }
+  .sha-triage-result[data-tone="change"] .sha-triage-summary { border-color: rgba(255, 143, 143, 0.34); background: rgba(255, 143, 143, 0.07); }
+  .sha-triage-summary p { font-size: 15.5px; font-weight: 700; line-height: 1.45; margin-bottom: 9px; }
+  .sha-triage-actions, .sha-hash-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  .sha-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid var(--s-line-strong); border-radius: 10px; background: rgba(255, 255, 255, 0.05);
+    color: var(--s-ink); padding: 8px 12px; font: inherit; font-size: 12px; font-weight: 700;
+    cursor: pointer; text-decoration: none; white-space: nowrap; transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .sha-btn:hover { border-color: var(--s-cyan); background: rgba(123, 212, 255, 0.09); }
+  .sha-btn-primary { background: var(--s-green-strong); border-color: var(--s-green-strong); color: #052013; }
+  .sha-btn-primary:hover { background: var(--s-green); border-color: var(--s-green); }
+  .sha-btn-ghost { background: transparent; border-color: var(--s-line); color: var(--s-muted); }
+  .sha-btn-small { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
+  .sha-btn:focus-visible, .sha-uc:focus-visible, .sha-goal:focus-visible, .sha-chip:focus-visible, .sha-mode-btn:focus-visible, .sha-textarea:focus-visible, .sha-input:focus-visible {
+    outline: 2px solid var(--s-cyan); outline-offset: 2px;
+  }
+
+  .sha-uc-details { display: flex; flex-direction: column; gap: 8px; margin-top: 9px; }
+  .sha-uc-detail { padding: 12px 14px; border-radius: 13px; border: 1px solid var(--s-line); background: rgba(255, 255, 255, 0.03); }
+  .sha-uc-detail[data-status="safe"] { border-left: 3px solid var(--s-green-strong); }
+  .sha-uc-detail[data-status="watch"] { border-left: 3px solid var(--s-amber); }
+  .sha-uc-detail[data-status="change"] { border-left: 3px solid var(--s-red); }
+  .sha-uc-detail header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 10px; margin-bottom: 5px; }
+  .sha-uc-detail-title { font-size: 12.5px; font-weight: 700; }
+  .sha-uc-verdict { font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+  .sha-uc-verdict.is-safe { color: var(--s-green); background: rgba(79, 224, 138, 0.13); }
+  .sha-uc-verdict.is-watch { color: var(--s-amber); background: rgba(255, 194, 102, 0.13); }
+  .sha-uc-verdict.is-change { color: var(--s-red); background: rgba(255, 143, 143, 0.13); }
+  .sha-uc-detail p { font-size: 12.5px; line-height: 1.65; color: #c5d6ec; }
+  .sha-uc-action { margin-top: 5px !important; color: var(--s-ink) !important; }
+  .sha-uc-action strong { color: var(--s-cyan); }
+
+  .sha-hash { margin-bottom: 12px; }
+  .sha-panel {
+    border: 1px solid var(--s-line); border-radius: 18px; padding: 18px;
+    background: rgba(13, 27, 47, 0.82);
+  }
+  .sha-panel-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .sha-panel-head h2 { font-size: clamp(19px, 2.2vw, 24px); letter-spacing: -0.025em; }
+  .sha-mode { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border: 1px solid var(--s-line); border-radius: 11px; background: rgba(8, 16, 29, 0.7); }
+  .sha-mode-btn { border: 0; background: transparent; color: var(--s-muted); font: inherit; font-size: 11px; font-weight: 700; padding: 6px 9px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+  .sha-mode-btn:hover { color: var(--s-ink); }
+  .sha-mode-btn.is-active { background: rgba(123, 212, 255, 0.16); color: var(--s-cyan); }
+
+  .sha-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 11.5px; font-weight: 700; color: var(--s-muted); margin-bottom: 5px; }
+  .sha-label span { font-weight: 500; color: var(--s-dim); font-size: 10.5px; }
+  .sha-textarea, .sha-input {
+    width: 100%; border: 1px solid var(--s-line-strong); border-radius: 12px; background: #081221;
+    color: var(--s-ink); font: 13px/1.6 var(--s-mono); padding: 10px 12px; min-width: 0;
+  }
+  .sha-textarea { resize: vertical; min-height: 76px; }
+  .sha-textarea::placeholder, .sha-input::placeholder { color: #5a718e; }
+  .sha-input-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 9px 0 6px; }
+  .sha-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; color: var(--s-dim); }
+  .sha-chip { border: 1px solid var(--s-line); border-radius: 999px; background: rgba(255, 255, 255, 0.03); color: var(--s-muted); font: inherit; font-size: 10.5px; padding: 4px 9px; cursor: pointer; }
+  .sha-chip:hover { border-color: var(--s-cyan); color: var(--s-ink); }
+  .sha-drop {
+    display: inline-flex; align-items: center; gap: 7px; border: 1px dashed var(--s-line-strong); border-radius: 11px;
+    padding: 4px 8px; font-size: 10.5px; color: var(--s-dim); transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .sha-drop.is-dragover { border-color: var(--s-cyan); background: rgba(123, 212, 255, 0.08); }
+  .sha-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .sha-file-note { font-size: 11px; line-height: 1.5; color: var(--s-cyan); margin: 4px 0 2px; overflow-wrap: anywhere; }
+
+  .sha-digests { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+  .sha-digests-sub { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .sha-digest { border: 1px solid var(--s-line); border-radius: 13px; background: rgba(8, 17, 31, 0.74); padding: 10px 12px; min-width: 0; }
+  .sha-digest-main { border-color: rgba(123, 212, 255, 0.32); background: rgba(10, 24, 42, 0.9); }
+  .sha-digest-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; margin-bottom: 6px; }
+  .sha-digest-name { font-family: var(--s-mono); font-size: 11px; font-weight: 800; color: var(--s-cyan); letter-spacing: 0.03em; }
+  .sha-digest-meta { font-size: 10px; color: var(--s-dim); }
+  .sha-digest-head .sha-btn { margin-left: auto; }
+  .sha-digest code { display: block; font-size: 11.5px; line-height: 1.65; color: #d9f3ff; overflow-wrap: anywhere; word-break: break-all; }
+  .sha-digest-main code { font-size: 12.5px; color: var(--s-green); }
+
+  .sha-compare { margin: 12px 0 10px; }
+  .sha-compare-result { margin-top: 7px; padding: 9px 11px; border-radius: 11px; border: 1px solid var(--s-line); background: rgba(8, 17, 31, 0.6); font-size: 12px; line-height: 1.5; color: var(--s-muted); overflow-wrap: anywhere; }
+  .sha-compare-result[data-state="match"] { border-color: rgba(140, 245, 177, 0.42); background: rgba(79, 224, 138, 0.1); color: var(--s-green); font-weight: 700; }
+  .sha-compare-result[data-state="mismatch"] { border-color: rgba(255, 143, 143, 0.42); background: rgba(255, 143, 143, 0.09); color: var(--s-red); font-weight: 700; }
+  .sha-compare-result[data-state="invalid"] { border-color: rgba(255, 194, 102, 0.32); color: var(--s-amber); }
+
+  .sha-hash-foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; margin-top: 10px; }
+  .sha-hash-foot .sha-fine { flex: 1 1 320px; }
+  .sha-hash-foot code { color: var(--s-cyan); font-size: 0.95em; }
+  .sha-hash-actions { flex-wrap: wrap; justify-content: flex-end; }
+
+  .sha-goals { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; margin-bottom: 11px; }
+  .sha-goal {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left;
+    border: 1px solid var(--s-line); border-radius: 12px; background: rgba(255, 255, 255, 0.03);
+    color: var(--s-ink); padding: 9px 10px; font: inherit; cursor: pointer; min-width: 0;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .sha-goal:hover { border-color: var(--s-line-strong); }
+  .sha-goal.is-active { border-color: var(--s-cyan); background: rgba(123, 212, 255, 0.11); }
+  .sha-goal b { font-size: 11.5px; line-height: 1.3; font-weight: 700; }
+  .sha-goal small { font-size: 10px; line-height: 1.35; color: var(--s-dim); overflow-wrap: anywhere; }
+
+  .sha-rec {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 0.42fr); gap: 14px;
+    border: 1px solid rgba(140, 245, 177, 0.3); border-radius: 15px; padding: 14px 15px;
+    background: rgba(79, 224, 138, 0.06); margin-bottom: 12px;
+  }
+  .sha-rec-main h3 { font-size: 25px; color: var(--s-green); margin-bottom: 6px; letter-spacing: -0.03em; }
+  .sha-rec-main p { font-size: 12.5px; line-height: 1.65; color: #c5d6ec; }
+  .sha-rec-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .sha-rec-side > div { display: flex; flex-direction: column; gap: 2px; }
+  .sha-rec-side span { font-size: 9.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--s-dim); }
+  .sha-rec-side b { font-size: 12px; line-height: 1.4; color: var(--s-ink); overflow-wrap: anywhere; }
+  .sha-rec-actions { flex-direction: row !important; flex-wrap: wrap; align-items: center; gap: 7px !important; margin-top: 2px; }
+
+  .sha-table-wrap { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; border: 1px solid var(--s-line); border-radius: 14px; background: rgba(7, 15, 27, 0.7); -webkit-overflow-scrolling: touch; }
+  .sha-table { width: 100%; border-collapse: collapse; font-size: 11.5px; line-height: 1.5; min-width: 980px; }
+  .sha-table th { text-align: left; padding: 9px 10px; background: rgba(18, 36, 62, 0.95); color: var(--s-muted); font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; border-bottom: 1px solid var(--s-line); }
+  .sha-table td { padding: 9px 10px; border-bottom: 1px solid rgba(151, 180, 219, 0.12); vertical-align: top; color: #c5d6ec; }
+  .sha-table tr:last-child td { border-bottom: 0; }
+  .sha-table td b { color: var(--s-ink); font-size: 12px; }
+  .sha-table tr.is-picked td { background: rgba(79, 224, 138, 0.09); }
+  .sha-table tr.is-picked td:first-child { box-shadow: inset 3px 0 0 var(--s-green-strong); }
+  .sha-table tr.is-runner td { background: rgba(123, 212, 255, 0.055); }
+  .sha-row-tag { display: inline-block; margin-left: 5px; font-size: 8.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; border-radius: 999px; padding: 1px 5px; background: rgba(79, 224, 138, 0.16); color: var(--s-green); white-space: nowrap; }
+  .sha-table tr.is-runner .sha-row-tag { background: rgba(123, 212, 255, 0.16); color: var(--s-cyan); }
+  .sha-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; background: var(--s-dim); }
+  .sha-dot.is-ok { background: var(--s-green-strong); }
+  .sha-dot.is-warn { background: var(--s-amber); }
+  .sha-dot.is-neutral { background: var(--s-cyan); }
+  .sha-select > .sha-fine { margin-top: 9px; }
+
+  @media (max-width: 980px) {
+    .sha-usecases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sha-goals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sha-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 700px) {
+    .sha { padding: 12px; border-radius: 18px; }
+    .sha-verdict, .sha-triage, .sha-select, .sha-panel { padding: 13px; border-radius: 15px; }
+    .sha-verdict-top { grid-template-columns: 1fr; gap: 11px; }
+    .sha-verdict-badge { flex-direction: row; justify-content: flex-start; gap: 8px; min-width: 0; padding: 9px 11px; flex-wrap: wrap; }
+    .sha-verdict-badge b { font-size: 27px; margin: 0; }
+    .sha-verdict-badge small { flex-basis: 100%; }
+    .sha-strip-note { margin-left: 0; }
+    .sha-facts { grid-template-columns: 1fr; gap: 6px; }
+    .sha-goals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sha-rec { grid-template-columns: 1fr; }
+    .sha-digests-sub { grid-template-columns: 1fr; }
+    .sha-digest code { font-size: 10.5px; }
+    .sha-digest-main code { font-size: 10.5px; }
+    .sha-hash-actions { justify-content: flex-start; }
+    .sha-hash-foot .sha-fine { flex-basis: 100%; }
+  }
+  @media (max-width: 420px) {
+    .sha-usecases { grid-template-columns: 1fr; }
+    .sha-uc { flex-direction: row; align-items: center; flex-wrap: wrap; }
+    .sha-uc-body { flex: 1 1 150px; }
+    .sha-uc-pill { margin-top: 0; }
+    .sha-goals { grid-template-columns: 1fr 1fr; }
+    .sha-input-row { align-items: flex-start; flex-direction: column; }
+    .sha-mode-btn { padding: 6px 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sha * { transition: none !important; animation: none !important; }
+  }
+</style>

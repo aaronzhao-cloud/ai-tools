@@ -1,0 +1,295 @@
+---
+import {
+  ALGORITHMS,
+  COLLISION_ROWS,
+  SHA512_PAPER,
+  SHA512_STEPS,
+  SHA512_VERIFIED,
+} from '../../lib/sha512';
+
+interface FaqItem { q: string; a: string }
+interface Props { faq: FaqItem[] }
+const { faq } = Astro.props;
+
+const toc = [
+  ['paper', 'What the paper actually shows'],
+  ['affected', 'What is affected — and what is not'],
+  ['migrate', 'Should you migrate?'],
+  ['compare', 'Hash algorithm comparison'],
+  ['tool', 'How this page’s tool works'],
+  ['faq', 'FAQ'],
+  ['sources', 'Sources'],
+];
+---
+
+<article class="shg">
+  <nav class="shg-crumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span>/</span><a href="/sha-512/">SHA-512 Collision Status &amp; Hash Tool</a><span>/</span><span>Guide</span>
+  </nav>
+
+  <header class="shg-hero">
+    <span class="shg-kicker">Paper &amp; algorithm guide · checked {SHA512_VERIFIED}</span>
+    <h1>SHA-512 collision status: 38 of 80 steps, explained</h1>
+    <p>What Yuan &amp; Yu’s December 2026 paper actually broke, which real-world uses are unaffected, when to move to SHA-3 or Argon2id — and how the hash generator and selector work.</p>
+    <div class="shg-hero-cta">
+      <a class="shg-btn shg-btn-primary" href="/sha-512/">← Open the SHA-512 tool</a>
+      <a class="shg-btn" href="#affected">Jump to use-case verdicts</a>
+    </div>
+  </header>
+
+  <div class="shg-layout">
+    <aside class="shg-toc" aria-label="On this page">
+      <b>On this page</b>
+      {toc.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+    </aside>
+
+    <div class="shg-body">
+      <section id="paper">
+        <h2>What the paper actually shows</h2>
+        <p>
+          <b>SHA-512 is not broken.</b> On December 25, 2026, IACR’s Cryptology ePrint Archive approved
+          <a href={SHA512_PAPER.url} target="_blank" rel="noopener">Paper 2026/3595</a>,
+          “{SHA512_PAPER.title}”, by Sitong Yuan and Hongbo Yu of Tsinghua University.
+          It is a preprint: ePrint approval is not peer review.
+        </p>
+        <p>
+          SHA-512 runs <b>80 steps</b>. The paper reports the first practical collisions on <b>37 and 38 steps</b> starting from SHA-512’s real initial value (standard IV), plus an improved theoretical attack on 39 steps. The full 80-step function has no known collision attack — <b>42 steps are untouched</b>.
+        </p>
+        <div class="shg-table-wrap">
+          <table class="shg-table">
+            <thead>
+              <tr><th>Steps (of 80)</th><th>Type</th><th>Complexity</th><th>Memory</th><th>Previous best</th></tr>
+            </thead>
+            <tbody>
+              {COLLISION_ROWS.map((r) => (
+                <tr>
+                  <td><b>{r.label}</b></td>
+                  <td>{r.kind === 'practical' ? 'Practical, standard IV' : r.kind === 'theoretical' ? 'Theoretical; semi-free-start example' : 'Full version'}</td>
+                  <td class="shg-num">{r.time}</td>
+                  <td class="shg-num">{r.memory}</td>
+                  <td>{r.previous}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="shg-fine">
+          Figures are from the paper’s abstract and the authors’ own estimates. The 39-step figure is a complexity estimate with a concrete semi-free-start collision matching the attack’s fixed intermediate state — it is not a full standard-IV attack. Before this paper, practical standard-IV collisions reached 36 steps, while 37- and 38-step attacks were theoretical at 2^75.2 and 2^99.0 compressions.
+        </p>
+        <div class="shg-cards">
+          <div class="shg-card">
+            <h3>“38 of 80” is not a progress bar</h3>
+            <p>Security does not degrade linearly with steps. The early steps are where attackers control message differences; each extra step gets dramatically more expensive. Going from 38 to 39 steps moves the claimed cost from 2^53.58 to 2^93.01 compressions — roughly 2^39 times harder for one more step.</p>
+          </div>
+          <div class="shg-card">
+            <h3>Why reduced-step results matter anyway</h3>
+            <p>They measure the <b>security margin</b>. Practical records climbing quickly is an early warning that pushes teams to keep hashes swappable — not a reason to panic-rotate keys today. A reduced-step identical-prefix collision is very far from a full SHA-512 chosen-prefix collision.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="affected">
+        <h2>What is affected — and what is not</h2>
+        <p>Different uses of SHA-512 rest on different security properties. A collision attack does not automatically apply to all of them.</p>
+        <div class="shg-cards">
+          <div class="shg-card shg-card-good">
+            <h3>SSH Ed25519 keys — fine</h3>
+            <p>Ed25519 uses SHA-512 internally, but PureEdDSA (used by <code>ssh-keygen -t ed25519</code>) is designed so hash collisions do not break it (<a href="https://www.rfc-editor.org/rfc/rfc8032.html" target="_blank" rel="noopener">RFC 8032</a>). Even Ed25519ph, the prehash variant, would need a collision on the full 80-step SHA-512. Don’t regenerate SSH keys because of this paper.</p>
+          </div>
+          <div class="shg-card shg-card-good">
+            <h3>HMAC-SHA512, HS512 JWTs, API signing — fine</h3>
+            <p>HMAC security does not depend on collision resistance. The attack gives no HMAC forgery, and PBKDF2 / HKDF / BIP-39 seed derivation built on HMAC-SHA-512 are unaffected.</p>
+          </div>
+          <div class="shg-card shg-card-good">
+            <h3>TLS 1.3 and certificates — fine</h3>
+            <p>TLS 1.3 handshake suites use SHA-256 or SHA-384 (a truncated SHA-512 variant); certificates are typically signed with SHA-256 or SHA-384. Forging a certificate requires a chosen-prefix collision on the full hash, not a 38-step reduced-round collision.</p>
+          </div>
+          <div class="shg-card shg-card-good">
+            <h3>sha512sum and release checksums — fine</h3>
+            <p>Checking a download against a publisher’s SHA-512 digest is an integrity / second-preimage check. A collision attack needs the attacker to create both files; it does not let someone swap a file past a published checksum.</p>
+          </div>
+          <div class="shg-card shg-card-warn">
+            <h3>Linux <code>$6$</code> shadow hashes — upgrade, for a different reason</h3>
+            <p>The <code>$6$</code> prefix in <code>/etc/shadow</code> is <b>sha512crypt</b> (salted and iterated), not raw SHA-512. A collision attack does nothing to password cracking — but sha512crypt is fast on GPUs and Debian, Ubuntu and Fedora already default to yescrypt (<code>$y$</code>). Switch new hashes to yescrypt or Argon2id and rehash on next login.</p>
+          </div>
+          <div class="shg-card shg-card-warn">
+            <h3>Plain SHA-512 for passwords — stop</h3>
+            <p>Raw SHA-512 (even salted once) is far too fast for passwords. Use Argon2id (<a href="https://www.rfc-editor.org/rfc/rfc9106.html" target="_blank" rel="noopener">RFC 9106</a>); scrypt, bcrypt and yescrypt are acceptable alternatives with a unique salt and tuned work factor.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="migrate">
+        <h2>Should you migrate to SHA-3 or BLAKE3 now?</h2>
+        <p><b>No emergency migration.</b> Full SHA-512 is intact, and the new attack stops at 38 of 80 steps. What is worth doing now:</p>
+        <ol>
+          <li><b>Build in crypto-agility.</b> Put an algorithm ID or version byte in front of stored hashes and protocol transcripts so moving to SHA-3, SHAKE256 or BLAKE3 later is a config change, not a flag day.</li>
+          <li><b>Know which hash your signatures use.</b> If you sign a digest with SHA-512, keep it swappable. For FIPS contexts, SHA3-512 (FIPS 202) gives a different design family; for non-FIPS throughput, BLAKE3 is fast and parallel.</li>
+          <li><b>Fix password hashing separately.</b> Replace raw SHA-512 and <code>$6$</code> sha512crypt with Argon2id or yescrypt. This was good practice long before this paper.</li>
+          <li><b>Watch, don’t panic.</b> Reduced-round records moved to 38 steps; going past 39 steps is dramatically harder. Follow future cryptanalysis rather than extrapolating 38/80 as “half broken”.</li>
+        </ol>
+        <p>Default picks: <b>SHA-256</b> for general and FIPS hashing (hardware-accelerated on most x86 and ARM), <b>SHA-512</b> when a protocol names it or you need a 512-bit digest, <b>SHA-384</b> for TLS 1.3 suites, <b>SHA3-512</b> for algorithm diversity, and <b>Argon2id</b> for passwords.</p>
+      </section>
+
+      <section id="compare">
+        <h2>Hash algorithm comparison</h2>
+        <p>Full-version collision status as of {SHA512_VERIFIED}. Reduced-round results do not change the full-version status of any row.</p>
+        <div class="shg-table-wrap">
+          <table class="shg-table">
+            <thead>
+              <tr><th>Algorithm</th><th>Standard</th><th>Output</th><th>Block / rate</th><th>Rounds</th><th>Structure</th><th>Full-version collision status</th><th>Best for</th><th>Avoid</th></tr>
+            </thead>
+            <tbody>
+              {ALGORITHMS.map((a) => (
+                <tr>
+                  <td><b>{a.name}</b></td>
+                  <td>{a.standard}</td>
+                  <td>{a.output}</td>
+                  <td>{a.block}</td>
+                  <td>{a.rounds}</td>
+                  <td>{a.structure}</td>
+                  <td>{a.status}</td>
+                  <td>{a.use}</td>
+                  <td>{a.avoid}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="shg-fine">SHA-512/256 is not “SHA-512 with the end cut off”: truncated SHA-2 variants start from their own initial values. BLAKE3 and Argon2id are not NIST FIPS standards.</p>
+      </section>
+
+      <section id="tool">
+        <h2>How this page’s tool works</h2>
+        <ol>
+          <li><b>Collision status.</b> The top panel visualises 38 practical steps, the 39th theoretical step and the 42 untouched steps, with the paper’s complexity and memory figures.</li>
+          <li><b>Use-case triage.</b> Pick every way you use SHA-512; each one gets a plain verdict based on which security property it relies on (collision resistance, preimage resistance, PRF, or password hardness).</li>
+          <li><b>Hash generator &amp; verifier.</b> Text and files are hashed locally with the browser’s Web Crypto API — SHA-512, SHA-256 and SHA-384 at once. Output switches between lowercase/uppercase hex and Base64. The compare box accepts 128 hex characters (spaces and case ignored), a whole <code>SHA512SUMS</code> line, a BSD-style <code>SHA512 (file) = hash</code> line, or a Base64 digest.</li>
+          <li><b>Algorithm selector.</b> Choose a goal (general, FIPS, diversity, password, throughput, TLS) and the table highlights the recommended algorithm and runner-up with the reason.</li>
+        </ol>
+        <p><b>Limits:</b> the page does not reverse or “decrypt” a digest (that is just guessing); files over 512 MB are refused because Web Crypto holds the whole file in memory — use <code>sha512sum file</code> (Linux), <code>shasum -a 512 file</code> (macOS) or <code>Get-FileHash file -Algorithm SHA512</code> (PowerShell). Everything is hashed as exact bytes: a trailing newline changes the digest. A matching checksum proves the bytes match a published value, not that the publisher is trustworthy — verify signatures separately.</p>
+      </section>
+
+      <section id="faq">
+        <h2>FAQ</h2>
+        <div class="shg-faq">
+          {faq.map((f, i) => (
+            <div class="shg-faq-item" id={`faq-${i + 1}`}>
+              <h3>{f.q}</h3>
+              <p>{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="sources">
+        <h2>Sources</h2>
+        <ul class="shg-sources">
+          <li><a href="https://eprint.iacr.org/2026/3595" target="_blank" rel="noopener">IACR ePrint 2026/3595 — New Collision Attacks on SHA-512 (Yuan &amp; Yu, Tsinghua University)</a>, received 2026-12-23, approved 2026-12-25 (preprint).</li>
+          <li><a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final" target="_blank" rel="noopener">NIST FIPS 180-4 — Secure Hash Standard (SHA-2)</a>: SHA-512 block size, 80 rounds, digest sizes.</li>
+          <li><a href="https://csrc.nist.gov/pubs/fips/202/final" target="_blank" rel="noopener">NIST FIPS 202 — SHA-3 and SHAKE Standard</a>: Keccak sponge, SHA3-512 parameters.</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc8032.html" target="_blank" rel="noopener">RFC 8032 — Edwards-Curve Digital Signature Algorithm (EdDSA)</a>: PureEdDSA does not depend on collision resistance.</li>
+          <li><a href="https://eprint.iacr.org/2006/043" target="_blank" rel="noopener">Bellare (2006) — New Proofs for NMAC and HMAC: Security without Collision-Resistance</a>.</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc9106.html" target="_blank" rel="noopener">RFC 9106 — Argon2 Memory-Hard Function for Password Hashing</a>.</li>
+          <li><a href="https://fedoraproject.org/wiki/Changes/yescrypt_as_default_hashing_method_for_shadow" target="_blank" rel="noopener">Fedora — yescrypt as default hashing method for shadow</a>: sha512crypt design limitations.</li>
+          <li><a href="https://github.com/BLAKE3-team/BLAKE3-specs/blob/master/blake3.pdf" target="_blank" rel="noopener">BLAKE3 specification</a>.</li>
+        </ul>
+        <p class="shg-fine">All sources and numbers checked {SHA512_VERIFIED}. Independent tool — not affiliated with NIST, Tsinghua University or the paper’s authors.</p>
+      </section>
+
+      <div class="shg-footer-cta">
+        <p>Check whether your own use of SHA-512 needs any action — or hash and verify a file in your browser.</p>
+        <a class="shg-btn shg-btn-primary" href="/sha-512/">Open the SHA-512 collision checker →</a>
+      </div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .shg {
+    --ink: #12212b;
+    --muted: #526975;
+    --line: #dbe5e8;
+    --line-strong: #c3d3d8;
+    --soft: #f4f8f8;
+    --teal: #0f6f5d;
+    --teal-dark: #0a5144;
+    --teal-soft: #eaf7f3;
+    --amber: #a76a0a;
+    --amber-bg: #fff8e9;
+    --amber-line: #f2d9a8;
+    --warn: #b23c3c;
+    --warn-bg: #fff4f4;
+    --warn-line: #f3cccc;
+    color: var(--ink);
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 0 48px;
+  }
+  .shg *, .shg *::before, .shg *::after { box-sizing: border-box; }
+  .shg a { color: var(--teal-dark); }
+  .shg code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; background: #eef4f5; border-radius: 5px; padding: 1px 5px; }
+  .shg-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); padding: 4px 2px 0; }
+  .shg-crumb a { text-decoration: none; font-weight: 600; }
+  .shg-crumb a:hover { text-decoration: underline; }
+  .shg-hero { padding: 26px 0 18px; max-width: 860px; }
+  .shg-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); }
+  .shg-hero h1 { margin: 7px 0 10px; font-size: clamp(27px, 3.6vw, 40px); line-height: 1.13; letter-spacing: -0.03em; }
+  .shg-hero p { margin: 0; font-size: 16.5px; line-height: 1.65; color: var(--muted); }
+  .shg-hero-cta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+  .shg-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); border-radius: 999px; padding: 9px 15px; font-size: 13px; font-weight: 700; text-decoration: none; background: #fff; color: var(--ink) !important; }
+  .shg-btn:hover { border-color: var(--teal); }
+  .shg-btn-primary { background: var(--teal); border-color: var(--teal); color: #fff !important; }
+  .shg-btn-primary:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+
+  .shg-layout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 26px; align-items: start; }
+  .shg-body { grid-column: 1; grid-row: 1; min-width: 0; }
+  .shg-toc { grid-column: 2; grid-row: 1; position: sticky; top: 82px; display: flex; flex-direction: column; gap: 3px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); font-size: 12.5px; }
+  .shg-toc b { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .shg-toc a { text-decoration: none; padding: 5px 6px; border-radius: 7px; color: #314954; }
+  .shg-toc a:hover { background: #fff; color: var(--teal-dark); }
+
+  .shg-body section { padding: 24px 0 4px; border-top: 1px solid var(--line); margin-top: 20px; scroll-margin-top: 80px; }
+  .shg-body section:first-child { border-top: 0; margin-top: 0; padding-top: 6px; }
+  .shg-body h2 { margin: 0 0 10px; font-size: clamp(21px, 2.4vw, 28px); letter-spacing: -0.025em; line-height: 1.2; }
+  .shg-body h3 { margin: 0 0 6px; font-size: 15.5px; letter-spacing: -0.01em; }
+  .shg-body p { margin: 0 0 10px; font-size: 15px; line-height: 1.7; color: #2d4250; }
+  .shg-body ul, .shg-body ol { margin: 0 0 10px; padding-left: 21px; font-size: 14.5px; line-height: 1.7; color: #2d4250; }
+  .shg-body li { margin-bottom: 5px; }
+  .shg-fine { font-size: 12.5px !important; color: var(--muted) !important; line-height: 1.6 !important; }
+  .shg-cards { display: grid; gap: 10px; margin: 14px 0; }
+  .shg-card { padding: 14px 16px; border: 1px solid var(--line); border-radius: 15px; background: #fff; }
+  .shg-card-good { border-color: #c8e6dc; background: #f6fcf9; }
+  .shg-card-warn { border-color: var(--warn-line); background: var(--warn-bg); }
+  .shg-card-warn h3 { color: #8b2f2f; }
+  .shg-card-warn p { color: #6d3a3a; }
+  .shg-card p:last-child { margin-bottom: 0; }
+
+  .shg-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; margin: 10px 0 8px; background: #fff; }
+  .shg-table { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.45; min-width: 720px; }
+  .shg-table th { text-align: left; padding: 9px 11px; background: var(--soft); color: #3b5260; font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; border-bottom: 1px solid var(--line); }
+  .shg-table td { padding: 9px 11px; border-bottom: 1px solid #eef3f4; vertical-align: top; }
+  .shg-table tr:last-child td { border-bottom: 0; }
+  .shg-table td.shg-num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; font-size: 11.5px; }
+
+  .shg-faq { display: flex; flex-direction: column; gap: 8px; }
+  .shg-faq-item { padding: 13px 15px; border: 1px solid var(--line); border-radius: 13px; background: #fff; scroll-margin-top: 80px; }
+  .shg-faq-item h3 { margin-bottom: 4px; font-size: 14.5px; }
+  .shg-faq-item p { margin: 0; font-size: 13.8px; line-height: 1.65; color: #36505d; }
+  .shg-sources { list-style: none; padding-left: 0 !important; display: flex; flex-direction: column; gap: 5px; }
+  .shg-sources li { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+  .shg-footer-cta { margin-top: 26px; padding: 20px; border-radius: 16px; background: var(--soft); border: 1px solid var(--line); text-align: center; }
+  .shg-footer-cta p { margin: 0 0 10px; font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .shg-layout { grid-template-columns: minmax(0, 1fr); }
+    .shg-toc { display: none; }
+  }
+  @media (max-width: 640px) {
+    .shg { padding: 12px 0 32px; }
+    .shg-hero { padding: 18px 0 12px; }
+    .shg-hero p { font-size: 15px; }
+    .shg-body p { font-size: 14px; }
+    .shg-body ul, .shg-body ol { font-size: 13.5px; }
+  }
+</style>
