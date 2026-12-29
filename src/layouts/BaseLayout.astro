@@ -15,7 +15,7 @@ interface Props {
   jsonLd?: Record<string, unknown> | null;
   /** 去掉语言前缀后的站内路径，如 '/merge-pdf/'；用于 hreflang 和语言切换。 */
   pathNoLocale?: string;
-  /** 当前页面在哪些语种下存在（默认全部语种）。 */
+  /** 当前页面在哪些语种下存在（默认仅当前语种；多语种动态页会显式传入）。 */
   availableLocales?: string[];
   /** True on the 404 page: keep it out of the index. */
   noindex?: boolean;
@@ -33,7 +33,7 @@ const adsClient = site.adsEnabled && site.adsenseClientId ? site.adsenseClientId
 const rawPath = (canonical.replace(site.domain, '') || '/').split('#')[0].split('?')[0];
 const pagePath = rawPath.endsWith('/') ? rawPath : rawPath + '/';
 const pathNoLocale = Astro.props.pathNoLocale ?? splitLocalePath(pagePath).path;
-const availableLocales: string[] = Astro.props.availableLocales ?? ALL_LANGS;
+const availableLocales: string[] = Astro.props.availableLocales ?? [locale];
 const strippedPath = pathNoLocale;
 let pageType = 'page';
 let pageName = strippedPath;
