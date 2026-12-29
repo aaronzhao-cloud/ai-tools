@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { ALL_LANGS } from '../src/i18n/config.ts';
+import { guideMeta } from '../src/lib/guide-meta.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const read = (p: string) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -29,4 +31,14 @@ test('guide: standalone /how-it-works inner page with real screenshots + FAQ sch
   const layout = read('src/layouts/BaseLayout.astro');
   assert.ok(!layout.includes("/#how"));
   assert.ok(layout.includes("/how-it-works/"));
+});
+
+test('guide meta: every locale how-it-works page keeps title 20-65 and description 80-165', () => {
+  for (const code of ALL_LANGS) {
+    const file = code === 'en' ? 'src/i18n/messages/en.json' : `src/i18n/messages/${code}.json`;
+    const d = JSON.parse(read(file));
+    const meta = guideMeta(code, d, 'Aivista');
+    assert.ok(meta.title.length >= 20 && meta.title.length <= 65, `${code} title length ${meta.title.length}: ${meta.title}`);
+    assert.ok(meta.description.length >= 80 && meta.description.length <= 165, `${code} description length ${meta.description.length}`);
+  }
 });

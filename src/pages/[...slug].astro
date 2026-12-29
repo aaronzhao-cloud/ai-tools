@@ -8,6 +8,7 @@ import { tools, toolBySlug } from '../data/tools';
 import { t, LOCALE_DEFS, ALL_LANGS, localizePath, splitLocalePath } from '../i18n/dict';
 import { localesForTool, localizeTool, toolsForLocale } from '../i18n/tools/index';
 import { site, singleTool, toolDomains } from '../config/site';
+import { guideMeta } from '../lib/guide-meta';
 
 export function getStaticPaths() {
   const paths: any[] = [];
@@ -117,8 +118,9 @@ if (tool) {
   description = key === 'privacy' ? d.meta.privacyDescription : d.meta.termsDescription;
   availableLocales = ALL_LANGS;
 } else if (kind === 'guide') {
-  title = `${d.nav.how} — ${site.name}`;
-  description = d.home.tagline;
+  const meta = guideMeta(locale, d, site.name);
+  title = meta.title;
+  description = meta.description;
   availableLocales = ALL_LANGS;
   const guideFaqs = toolsForLocale(locale)
     .map((x) => localizeTool(x, locale))
