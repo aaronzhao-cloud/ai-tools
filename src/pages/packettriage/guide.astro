@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PacketTriageGuide from '../../components/tools/PacketTriageGuide.astro';
+import { toolBySlug } from '../../data/tools';
+import { site } from '../../config/site';
+
+const tool = toolBySlug('packettriage')!;
+const canonical = `${site.domain}/packettriage/guide/`;
+const title = 'PacketTriage Review 2026 — Limits, PCAP Alternatives & FAQ';
+const description =
+  'What PacketTriage does, where its beta limits are, how it compares with Wireshark, A-Packets, NetworkMiner and PacketSafari, and how to choose a PCAP tool.';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: canonical,
+      isPartOf: { '@type': 'WebSite', name: site.name, url: site.domain },
+      breadcrumb: { '@id': `${canonical}#breadcrumb` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: tool.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonical}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.domain}/` },
+        { '@type': 'ListItem', position: 2, name: 'PacketTriage & PCAP Tool Picker', item: `${site.domain}/packettriage/` },
+        { '@type': 'ListItem', position: 3, name: 'PacketTriage Guide', item: canonical },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
+  <PacketTriageGuide faq={tool.faq} />
+</BaseLayout>

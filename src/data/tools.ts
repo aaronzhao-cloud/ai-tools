@@ -865,6 +865,73 @@ export const tools: Tool[] = [
     guideLabel: 'SHA-512 guide',
     heroCta: { label: 'Check your use', href: '#sha-triage' },
   },
+  {
+    slug: 'packettriage',
+    category: 'calc',
+    emoji: '🛰️',
+    name: 'PacketTriage & PCAP Tool Picker',
+    brand: 'PacketTriage Tool',
+    brandHtml: 'PacketTriage <span>PCAP Tool Picker</span>',
+    title: 'PacketTriage vs Wireshark, A-Packets & NetworkMiner (2026)',
+    description:
+      'Compare PacketTriage, Wireshark, A-Packets, NetworkMiner and PacketSafari side by side — plus a free, private local PCAP first-look analyzer in your browser.',
+    h1: 'PacketTriage vs Wireshark, A-Packets & NetworkMiner',
+    intro:
+      'PacketTriage is a free browser tool that reads a capture locally and lists network faults in plain language. Run a local PCAP first look, pick the right tool for your job, and compare six PCAP analyzers checked December 29, 2026.',
+    steps: [
+      'Drop a pcap or pcapng file — or load the synthetic demo — to see packet, host and TCP failure leads locally.',
+      'Copy the Wireshark filter or report for any finding that needs a closer look.',
+      'Pick the job you are trying to finish to see which PCAP tool to open first.',
+      'Compare PacketTriage, Wireshark, A-Packets, NetworkMiner and PacketSafari in one table.',
+    ],
+    faq: [
+      {
+        q: 'Is PacketTriage free, and is it open source?',
+        a: 'Yes. PacketTriage is free and open source under AGPL-3.0 on GitHub (devzeroo/PacketTriage). There is no account requirement and the browser app analyzes captures locally.',
+      },
+      {
+        q: 'Does PacketTriage replace Wireshark?',
+        a: 'No. PacketTriage’s own FAQ calls it the step before the deep dive in Wireshark. It is a first-look triage tool that surfaces plain-language leads and Wireshark filters; Wireshark remains the tool for packet-level inspection, stream following and protocol-level verification.',
+      },
+      {
+        q: 'Does PacketTriage upload my PCAP file?',
+        a: 'No. The official site says analysis runs in your browser in a Web Worker, with a Content Security Policy blocking outbound connections in the app. Optional VirusTotal and Flima AI lookups are only sent when you enable them with your own API key.',
+      },
+      {
+        q: 'What capture formats and sizes does PacketTriage support?',
+        a: 'It reads pcap, pcapng, gzip-compressed captures and pasted tcpdump text. The website says detailed browser analysis covers up to 6 million packets at a time, with a tested 5 GB capture; larger captures are counted and summarized.',
+      },
+      {
+        q: 'How accurate is PacketTriage in beta?',
+        a: 'Treat its findings as leads, not proof. The README says most signature tests use synthetic traffic and only 62 public real captures were in the accuracy table. Confirm each diagnosis against the cited packet and Wireshark filter before changing anything.',
+      },
+      {
+        q: 'How does PacketTriage compare with A-Packets?',
+        a: 'Both focus on quick analysis. PacketTriage runs locally in the browser with 330 signatures and plain-language diagnoses. A-Packets uploads the capture: its free public tier handles 25 MB and publishes the report in a public feed, private packs start at $6.99, workspaces from $11.99/month, and Pro/Advanced add REST API and alerts. A-Packets is better for shareable links and API workflows; PacketTriage is better for private first-look triage.',
+      },
+      {
+        q: 'Do I need NetworkMiner or PacketSafari instead?',
+        a: 'Only for specific jobs. NetworkMiner is a local network forensics tool for extracting hosts, credentials, files and images; the free edition lacks some features and Professional costs $1,300. PacketSafari is an enterprise forensics platform with one free qualified small case and contact-sales paid plans. Choose them when you need forensic artifacts or a managed platform, not a quick diagnosis.',
+      },
+      {
+        q: 'Is the PCAP first-look tool on this page affiliated with PacketTriage?',
+        a: 'No. It is an independent, lightweight browser parser that gives you a quick local summary for free. It does not run PacketTriage’s signature engine, does not reassemble streams and does not decrypt TLS. Use PacketTriage or Wireshark for deeper analysis.',
+      },
+      {
+        q: 'Is my capture uploaded when I use the first-look tool?',
+        a: 'No. The file is read in your browser tab and never sent anywhere. The built-in demo is synthetic traffic generated in your browser, so you can test without exposing a real capture.',
+      },
+      {
+        q: 'How current is this comparison?',
+        a: 'All stars, prices, limits and links were checked on December 29, 2026 against the official GitHub README, packettriage.com, Wireshark.org, A-Packets pricing, Netresec NetworkMiner and PacketSafari pricing. Vendor details can change; confirm the official page before buying or uploading a sensitive capture.',
+      },
+    ],
+    updated: '2026-12-29',
+    locales: ['en'],
+    guideOnly: true,
+    guideLabel: 'PacketTriage guide',
+    heroCta: { label: 'Try the PCAP first look', href: '#pt-analyzer' },
+  },
 ];
 
 export const toolBySlug = (slug: string) => tools.find((t) => t.slug === slug);

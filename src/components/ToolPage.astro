@@ -20,6 +20,7 @@ import GvisorSandboxPicker from './tools/GvisorSandboxPicker.astro';
 import Hd2dWorldBuilderTool from './tools/Hd2dWorldBuilderTool.astro';
 import GsqRcoTool from './tools/GsqRcoTool.astro';
 import Sha512Tool from './tools/Sha512Tool.astro';
+import PacketTriageTool from './tools/PacketTriageTool.astro';
 
 interface Props {
   tool: Tool;
@@ -44,6 +45,7 @@ const registry: Record<string, any> = {
   'hd2d-world-builder': Hd2dWorldBuilderTool,
   'gsq-rco': GsqRcoTool,
   'sha-512': Sha512Tool,
+  'packettriage': PacketTriageTool,
   'bazi-ziwei': BaziZiwei,
   'trivia-quiz': TriviaQuiz,
 };

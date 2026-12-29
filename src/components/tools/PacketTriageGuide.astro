@@ -1,0 +1,301 @@
+---
+import {
+  PACKETTRIAGE_CHECKED,
+  PACKETTRIAGE_FACTS,
+  PCAP_TOOLS,
+  PICKER_GOALS,
+  COMPARE_ROWS,
+} from '../../lib/pcapTriage';
+
+interface FaqItem { q: string; a: string }
+interface Props { faq: FaqItem[] }
+const { faq } = Astro.props;
+
+const toc = [
+  ['what', 'What PacketTriage is'],
+  ['strengths', 'What it does well'],
+  ['limits', 'Limits and beta caveats'],
+  ['tools', 'Six PCAP tools compared'],
+  ['choose', 'Which tool should you open?'],
+  ['firstlook', 'How the first-look parser works'],
+  ['privacy', 'Capture privacy and safety'],
+  ['faq', 'FAQ'],
+  ['sources', 'Sources'],
+];
+const firstlook = PCAP_TOOLS.find((t) => t.id === 'firstlook')!;
+const toolById = Object.fromEntries(PCAP_TOOLS.map((t) => [t.id, t]));
+---
+
+<article class="ptg">
+  <nav class="ptg-crumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span>/</span><a href="/packettriage/">PacketTriage &amp; PCAP Tool Picker</a><span>/</span><span>Guide</span>
+  </nav>
+
+  <header class="ptg-hero">
+    <span class="ptg-kicker">PCAP triage guide · checked {PACKETTRIAGE_CHECKED}</span>
+    <h1>PacketTriage review 2026: limits, alternatives and how to choose</h1>
+    <p>
+      PacketTriage became one of the fastest-rising networking repos on GitHub within a week of launch.
+      Here is what it actually does, where its beta limits are, how it compares with Wireshark, A-Packets,
+      NetworkMiner and PacketSafari — and when a 30-second first look is enough.
+    </p>
+    <div class="ptg-hero-cta">
+      <a class="ptg-btn ptg-btn-primary" href="/packettriage/">← Open the PCAP first-look tool</a>
+      <a class="ptg-btn" href="#tools">Jump to the comparison</a>
+    </div>
+  </header>
+
+  <div class="ptg-layout">
+    <aside class="ptg-toc" aria-label="On this page">
+      <b>On this page</b>
+      {toc.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+    </aside>
+
+    <div class="ptg-body">
+      <section id="what">
+        <h2>What PacketTriage is</h2>
+        <p>
+          <a href={PACKETTRIAGE_FACTS.repo} target="_blank" rel="noopener">PacketTriage</a> is an open-source
+          {PACKETTRIAGE_FACTS.status.toLowerCase()} tool that reads a packet capture in your browser and tries to answer
+          three questions in plain language: <b>what is broken, what packet proves it, and what should you check next?</b>
+          Its own site calls it “the step before the deep dive in Wireshark” rather than a Wireshark replacement.
+        </p>
+        <p>
+          As of {PACKETTRIAGE_CHECKED} the repo has <b>{PACKETTRIAGE_FACTS.stars} GitHub stars</b>, was created on
+          {PACKETTRIAGE_FACTS.created}, and lists <b>{PACKETTRIAGE_FACTS.signatures} detection signatures in
+          {PACKETTRIAGE_FACTS.signatureGroups} groups</b>. It opens pcap, pcapng, gzip-compressed captures and pasted
+          <code>tcpdump -n</code> text; the analysis runs locally (no capture upload), and there is also a single-file
+          offline HTML build and a command-line version. The license is {PACKETTRIAGE_FACTS.license}.
+        </p>
+        <div class="ptg-callout">
+          <b>The one-line positioning</b>
+          <p>PacketTriage is best when you have a capture from an outage or incident and need a fast, local, plain-language
+          list of leads before you open Wireshark. It is not a packet-level ground-truth tool, and it does not capture live traffic.</p>
+        </div>
+      </section>
+
+      <section id="strengths">
+        <h2>What it does well</h2>
+        <ul>
+          <li><b>Local by architecture:</b> the browser reads the file in a Web Worker; the official page says a Content Security Policy blocks outbound connections in the app. Optional VirusTotal and Flima AI lookups need your own key.</li>
+          <li><b>Wide first-pass coverage:</b> 330 signatures across TCP, DNS, TLS, web/API, databases, identity, files, e-mail, routing, DHCP, cloud, VPN, industrial networks and capture quality.</li>
+          <li><b>Plain-language diagnosis plus evidence:</b> each case gives what is wrong, what supports it, a confidence/caveat, the packet range and a Wireshark display filter.</li>
+          <li><b>More than a diagnosis list:</b> assets, timeline, investigation graph, world map, files/e-mails/credentials views, before/after comparison, reports, and Boss Mode for TLS/HTTP3 with your own keys.</li>
+          <li><b>Generous tested limits:</b> the website says detailed browser analysis covers up to 6 million packets at a time, with a tested 5 GB capture; larger captures are counted and summarized.</li>
+          <li><b>Free and inspectable:</b> AGPL-3.0 source on GitHub, no account required.</li>
+        </ul>
+      </section>
+
+      <section id="limits">
+        <h2>Limits and beta caveats</h2>
+        <ul>
+          <li><b>Beta accuracy:</b> the README says most signature tests use synthetic traffic and only 62 public real captures were in the accuracy table. Real networks are messier — expect some wrong or missing diagnoses.</li>
+          <li><b>Leads, not proof:</b> the official FAQ says findings are leads to confirm, not forensic proof. Always check the cited packet/filter before making a change.</li>
+          <li><b>No live capture:</b> you still need tcpdump, Wireshark or a sensor to capture traffic first.</li>
+          <li><b>Browser memory ceiling:</b> very large or unusually wide captures (e.g. floods or scans with over a million conversations) can hit browser memory limits; it summarizes beyond the limit.</li>
+          <li><b>Encrypted traffic:</b> without a TLS key log (Boss Mode), it relies on timing, volume and handshake metadata. IPsec ESP and WireGuard stay closed.</li>
+          <li><b>No direct alternative guidance:</b> the official site explains itself well but does not help you pick between it and Wireshark, A-Packets, NetworkMiner or PacketSafari — that is what this page adds.</li>
+        </ul>
+        <p class="ptg-small">Note: the packet-triage first-look tool on our main page is independent and not affiliated with PacketTriage. Facts about PacketTriage are from its README and website checked on {PACKETTRIAGE_CHECKED}.</p>
+      </section>
+
+      <section id="tools">
+        <h2>Six PCAP tools compared</h2>
+        <p>
+          Prices and limits below are from each vendor’s public pages on {PACKETTRIAGE_CHECKED}. Treat them as a snapshot and
+          confirm on the official page before buying or uploading a sensitive capture.
+        </p>
+        <div class="ptg-table-wrap">
+          <table class="ptg-table">
+            <thead>
+              <tr><th>Tool</th><th>Best for</th><th>Runs</th><th>Free tier</th><th>Capture privacy</th><th>Main limit</th></tr>
+            </thead>
+            <tbody>
+              {PCAP_TOOLS.map((t) => (
+                <tr>
+                  <td><b><a href={t.id === 'firstlook' ? '/packettriage/' : t.url} target={t.id === 'firstlook' ? undefined : '_blank'} rel="noopener">{t.name}</a></b></td>
+                  <td>{t.bestFor}</td>
+                  <td>{t.runs}</td>
+                  <td>{t.free}</td>
+                  <td>{t.capturePrivacy}</td>
+                  <td>{t.limits}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <h3>Capability matrix</h3>
+        <div class="ptg-table-wrap">
+          <table class="ptg-table ptg-matrix">
+            <thead>
+              <tr><th>Capability</th>{PCAP_TOOLS.map((t) => <th>{t.name}</th>)}</tr>
+            </thead>
+            <tbody>
+              {COMPARE_ROWS.map((r) => (
+                <tr>
+                  <th scope="row">{r.label}</th>
+                  {r.values.map((v) => <td>{v}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="choose">
+        <h2>Which tool should you open?</h2>
+        <div class="ptg-picks">
+          {PICKER_GOALS.map((g) => {
+            const pick = toolById[g.pick]!;
+            const runner = toolById[g.runnerUp]!;
+            return (
+              <div class="ptg-pick">
+                <span class="ptg-kicker">{g.label}</span>
+                <h3>{pick.name} <small>(runner-up: {runner.name})</small></h3>
+                <p>{g.why}</p>
+                <p class="ptg-avoid"><b>Avoid / note:</b> {g.avoid}</p>
+              </div>
+            );
+          })}
+        </div>
+        <p>
+          A practical workflow: run <a href="/packettriage/#pt-analyzer">the local first look</a> to spot SYN timeouts, RSTs,
+          DNS names, TLS SNI and cleartext HTTP hosts; open the same capture in PacketTriage for a full signature pass when
+          the cause is not obvious; then verify the critical finding in Wireshark. If the capture is sanitized and you need a
+          link to share, A-Packets’ free public report is convenient; if it is sensitive, keep it local or use a paid private workspace.
+        </p>
+      </section>
+
+      <section id="firstlook">
+        <h2>How the first-look parser works</h2>
+        <p>
+          The tool on the main page is deliberately small. It runs entirely in your browser with no network request: it reads
+          classic PCAP and common PCAPNG blocks, decodes Ethernet, raw IP, Linux cooked and loopback link types, then
+          summarizes IPv4/IPv6 packets, TCP/UDP ports, TCP handshake flags, DNS query names, TLS ClientHello SNI and HTTP Host headers.
+        </p>
+        <p>
+          <b>What it catches:</b> TCP SYN attempts with no SYN-ACK or RST (e.g. firewall drop, service down, one-sided capture),
+          connections refused with RST, cleartext HTTP hosts, DNS queries, TLS SNI names, and a no-obvious-TCP-failure result when
+          handshakes look answered. Each finding comes with a Wireshark display filter and a concrete next step.
+        </p>
+        <p>
+          <b>What it does not do:</b> no signature engine, no TCP stream reassembly, no TLS decryption, no file/credential carving,
+          no packet-by-packet UI, and no capture. For those, use {firstlook.name} as a pre-check and move to
+          PacketTriage or Wireshark. The built-in demo capture is synthetic traffic generated in your browser and clearly labeled,
+          so you can try the tool without exposing a real capture.
+        </p>
+      </section>
+
+      <section id="privacy">
+        <h2>Capture privacy and safety</h2>
+        <ul>
+          <li><b>PCAP files contain secrets:</b> internal IPs, hostnames, cookies, tokens, e-mail and cleartext passwords. Never attach a real capture to a public issue, forum post or free public analyzer.</li>
+          <li><b>Prefer local tools for production captures:</b> PacketTriage and Wireshark process locally; our first look also stays in the tab.</li>
+          <li><b>If you upload:</b> A-Packets’ free tier creates a public report listed in a public feed; use private plans or on-prem when the capture is sensitive. PacketSafari’s free evaluation is one qualified case; its paid tiers are contact-sales.</li>
+          <li><b>Sanitize before sharing:</b> strip or anonymize addresses, payloads and credentials, or share only the minimum packet slice needed to reproduce the issue.</li>
+          <li><b>Verify automated findings:</b> an automated diagnosis can be a false positive or miss a custom application. Confirm in Wireshark before changing firewall rules, services or configurations.</li>
+        </ul>
+      </section>
+
+      <section id="faq">
+        <h2>FAQ</h2>
+        <div class="ptg-faq">
+          {faq.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section id="sources">
+        <h2>Sources</h2>
+        <ul class="ptg-sources">
+          <li><a href={PACKETTRIAGE_FACTS.repo} target="_blank" rel="noopener">devzeroo/PacketTriage — GitHub README</a> (stars/forks checked {PACKETTRIAGE_CHECKED}; beta, 330 signatures, 62 public real captures).</li>
+          <li><a href={PACKETTRIAGE_FACTS.site} target="_blank" rel="noopener">packettriage.com</a> (features, limits, privacy, FAQ).</li>
+          <li><a href="https://www.wireshark.org/" target="_blank" rel="noopener">Wireshark.org</a> (free, open source, GPLv2, 20M+ downloads annually).</li>
+          <li><a href="https://apackets.com/price" target="_blank" rel="noopener">A-Packets pricing</a> and <a href="https://apackets.com/" target="_blank" rel="noopener">homepage</a> (25 MB public free tier; private packs $6.99; workspaces from $11.99/month; on-prem).</li>
+          <li><a href="https://www.netresec.com/?page=Networkminer" target="_blank" rel="noopener">Netresec — NetworkMiner</a> (free edition vs Professional $1,300; feature matrix).</li>
+          <li><a href="https://www.packetsafari.com/pricing" target="_blank" rel="noopener">PacketSafari pricing</a> (free evaluation: one qualified small capture; Analyst/Enterprise contact sales).</li>
+          <li><a href="https://upstar.dev/t/networking" target="_blank" rel="noopener">Upstar Networking trending</a> (PacketTriage #1 by weekly stars gained, checked {PACKETTRIAGE_CHECKED}).</li>
+        </ul>
+        <p class="ptg-small">Independent guide. PacketTriage, Wireshark, A-Packets, NetworkMiner and PacketSafari are trademarks of their respective owners. We are not affiliated with any of them.</p>
+      </section>
+    </div>
+  </div>
+</article>
+
+<style>
+  .ptg {
+    --g-bg: #08111f; --g-panel: #0d1a2d; --g-line: rgba(151, 180, 219, 0.2);
+    --g-ink: #eef5ff; --g-muted: #a8bbd6; --g-dim: #7c91ae; --g-cyan: #7bd4ff; --g-green: #8cf5b1;
+    color: var(--g-ink); background: linear-gradient(180deg, #0a1526, #08111f 60%, #0a1424);
+    border: 1px solid #1e3453; border-radius: 24px; padding: 26px 28px 36px;
+    max-width: 100%; overflow: hidden;
+  }
+  .ptg *, .ptg *::before, .ptg *::after { box-sizing: border-box; }
+  .ptg a { color: var(--g-cyan); }
+  .ptg-crumb { display: flex; flex-wrap: wrap; gap: 7px; font-size: 11.5px; color: var(--g-dim); margin-bottom: 18px; }
+  .ptg-crumb a { color: var(--g-muted); text-decoration: none; }
+  .ptg-crumb a:hover { color: var(--g-cyan); }
+  .ptg-hero { max-width: 780px; padding-bottom: 22px; border-bottom: 1px solid var(--g-line); margin-bottom: 22px; }
+  .ptg-kicker { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--g-cyan); margin-bottom: 6px; }
+  .ptg-hero h1 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 42px); line-height: 1.1; letter-spacing: -0.035em; color: var(--g-ink); }
+  .ptg-hero p { margin: 0; font-size: 15.5px; line-height: 1.7; color: var(--g-muted); }
+  .ptg-hero-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .ptg-btn { display: inline-flex; align-items: center; padding: 9px 13px; border-radius: 10px; border: 1px solid rgba(151, 180, 219, 0.38); color: var(--g-ink); font-size: 12.5px; font-weight: 700; text-decoration: none; }
+  .ptg a.ptg-btn { color: var(--g-ink); }
+  .ptg-btn:hover { border-color: var(--g-cyan); text-decoration: none; }
+  .ptg-btn-primary, .ptg a.ptg-btn-primary { border-color: transparent; background: linear-gradient(180deg, #3b82ff, #2464ea); color: #fff; }
+  .ptg-layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .ptg-toc { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 7px; padding: 14px; border: 1px solid var(--g-line); border-radius: 14px; background: rgba(13, 27, 47, 0.7); font-size: 11.5px; }
+  .ptg-toc b { color: var(--g-ink); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 2px; }
+  .ptg-toc a { color: var(--g-muted); text-decoration: none; line-height: 1.4; }
+  .ptg-toc a:hover { color: var(--g-cyan); }
+  .ptg-body { min-width: 0; }
+  .ptg-body section { padding-bottom: 26px; margin-bottom: 26px; border-bottom: 1px solid var(--g-line); }
+  .ptg-body section:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+  .ptg-body h2 { margin: 0 0 12px; font-size: 24px; line-height: 1.2; color: var(--g-ink); letter-spacing: -0.03em; }
+  .ptg-body h3 { margin: 18px 0 9px; font-size: 18px; line-height: 1.25; color: var(--g-ink); }
+  .ptg-body h3 small { font-size: 12px; font-weight: 500; color: var(--g-dim); }
+  .ptg-body p { margin: 0 0 10px; font-size: 14px; line-height: 1.75; color: var(--g-muted); }
+  .ptg-body p b, .ptg-body li b { color: var(--g-ink); }
+  .ptg-body ul { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 7px; }
+  .ptg-body li { font-size: 13.5px; line-height: 1.7; color: var(--g-muted); }
+  .ptg-body code { padding: 1px 4px; border-radius: 4px; background: rgba(4, 10, 19, 0.7); font-size: 12px; color: #c9f0ff; overflow-wrap: anywhere; white-space: normal; word-break: break-word; }
+  .ptg-small { font-size: 11.5px !important; line-height: 1.6 !important; color: var(--g-dim) !important; }
+  .ptg-callout { padding: 12px 14px; border: 1px solid rgba(140, 245, 177, 0.28); border-radius: 12px; background: rgba(79, 224, 138, 0.06); }
+  .ptg-callout b { display: block; color: var(--g-ink); font-size: 13px; margin-bottom: 3px; }
+  .ptg-callout p { margin: 0; font-size: 13px; }
+  .ptg-table-wrap { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; margin: 8px 0 12px; border: 1px solid var(--g-line); border-radius: 12px; background: rgba(7, 15, 27, 0.6); }
+  .ptg-table { width: 100%; min-width: 820px; border-collapse: collapse; font-size: 12px; line-height: 1.55; }
+  .ptg-matrix { min-width: 980px; }
+  .ptg-table th, .ptg-table td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(151, 180, 219, 0.13); color: var(--g-muted); }
+  .ptg-table thead th { background: #10213a; color: var(--g-ink); font-size: 11.5px; }
+  .ptg-table tbody th { color: var(--g-ink); font-weight: 700; }
+  .ptg-table tr:last-child td, .ptg-table tr:last-child th { border-bottom: 0; }
+  .ptg-table a { text-decoration: none; }
+  .ptg-table a:hover { text-decoration: underline; }
+  .ptg-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .ptg-pick { min-width: 0; padding: 12px 13px; border: 1px solid var(--g-line); border-radius: 12px; background: rgba(13, 27, 47, 0.65); }
+  .ptg-pick h3 { margin: 0 0 5px; font-size: 16px; color: var(--g-green); }
+  .ptg-pick p { margin: 0 0 5px; font-size: 12px; line-height: 1.6; }
+  .ptg-pick .ptg-avoid { color: var(--g-dim); margin-bottom: 0; }
+  .ptg-faq { display: grid; gap: 8px; }
+  .ptg-faq details { padding: 11px 13px; border: 1px solid var(--g-line); border-radius: 11px; background: rgba(8, 17, 31, 0.55); }
+  .ptg-faq summary { cursor: pointer; font-size: 13.5px; font-weight: 700; line-height: 1.45; color: var(--g-ink); }
+  .ptg-faq p { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: var(--g-muted); }
+  .ptg-sources li { font-size: 12px; line-height: 1.6; }
+  @media (max-width: 900px) {
+    .ptg { padding: 20px 16px 28px; border-radius: 18px; }
+    .ptg-layout { grid-template-columns: 1fr; gap: 18px; }
+    .ptg-toc { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px 12px; }
+    .ptg-toc b { flex-basis: 100%; }
+  }
+  @media (max-width: 640px) {
+    .ptg-picks { grid-template-columns: 1fr; }
+    .ptg-body h2 { font-size: 21px; }
+    .ptg-hero p { font-size: 14px; }
+  }
+</style>

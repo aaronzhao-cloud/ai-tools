@@ -1,0 +1,621 @@
+---
+import {
+  PACKETTRIAGE_CHECKED,
+  PACKETTRIAGE_FACTS,
+  PCAP_TOOLS,
+  PICKER_GOALS,
+  COMPARE_ROWS,
+  analyzeCapture,
+  buildDemoPcap,
+  fmtBytes,
+  fmtDuration,
+} from '../../lib/pcapTriage';
+
+const demoSummary = analyzeCapture(buildDemoPcap());
+const demo = demoSummary;
+const initialGoal = PICKER_GOALS[0]!;
+const initialPick = PCAP_TOOLS.find((t) => t.id === initialGoal.pick)!;
+const initialRunner = PCAP_TOOLS.find((t) => t.id === initialGoal.runnerUp)!;
+const severityLabel: Record<string, string> = { critical: 'Critical lead', warn: 'Check', info: 'Info' };
+---
+
+<div class="pt" id="pt-root">
+  <div class="pt-strip">
+    <span class="pt-live"><i></i>Checked {PACKETTRIAGE_CHECKED}</span>
+    <span><b>PacketTriage</b> · {PACKETTRIAGE_FACTS.status} · {PACKETTRIAGE_FACTS.license}</span>
+    <a href="/packettriage/guide/">PacketTriage guide →</a>
+  </div>
+
+  <section class="pt-verdict" id="pt-verdict" aria-labelledby="pt-verdict-title">
+    <div class="pt-verdict-top">
+      <div class="pt-verdict-copy">
+        <span class="pt-eyebrow">PCAP triage in your browser · independent comparison</span>
+        <h2 id="pt-verdict-title">Open a PCAP. See what broke. Then pick the right tool.</h2>
+        <p>
+          <b>PacketTriage</b> is a free, open-source browser tool that reads a capture locally and explains
+          network faults in plain language — then hands you the Wireshark filter to confirm. It is in beta,
+          not a Wireshark replacement, and it never uploads your capture. Run the 30-second first look below,
+          then use the comparison to decide between PacketTriage, Wireshark, A-Packets, NetworkMiner and PacketSafari.
+        </p>
+      </div>
+      <div class="pt-fact-card" aria-label="PacketTriage facts">
+        <span>PacketTriage snapshot</span>
+        <b>{PACKETTRIAGE_FACTS.stars}<small> GitHub stars</small></b>
+        <em>{PACKETTRIAGE_FACTS.signatures} signatures · {PACKETTRIAGE_FACTS.signatureGroups} groups</em>
+        <small>Created {PACKETTRIAGE_FACTS.created} · beta · checked {PACKETTRIAGE_CHECKED}</small>
+      </div>
+    </div>
+    <div class="pt-fact-grid">
+      <div class="pt-fact"><span>Runs</span><b>100% in browser</b><small>Single-file offline HTML and CLI also exist</small></div>
+      <div class="pt-fact"><span>Capture privacy</span><b>No upload</b><small>Optional VirusTotal / Flima AI only with your own key</small></div>
+      <div class="pt-fact"><span>Formats</span><b>pcap · pcapng · gzip</b><small>Also pasted tcpdump text</small></div>
+      <div class="pt-fact"><span>Known limit</span><b>Beta accuracy</b><small>Most signature tests are synthetic; 62 public real captures in accuracy table</small></div>
+    </div>
+    <div class="pt-verdict-actions">
+      <a class="pt-btn pt-btn-primary" href="#pt-analyzer">Try the first look ↓</a>
+      <button type="button" class="pt-btn" id="pt-load-demo-top">Load synthetic demo</button>
+      <a class="pt-btn pt-btn-ghost" href="https://packettriage.com" target="_blank" rel="noopener">Open PacketTriage ↗</a>
+    </div>
+  </section>
+
+  <section class="pt-analyzer" id="pt-analyzer" data-track-section="analyzer" aria-labelledby="pt-analyzer-title">
+    <div class="pt-sec-head">
+      <div>
+        <span class="pt-eyebrow">Local first look · nothing uploaded</span>
+        <h2 id="pt-analyzer-title">PCAP First-Look analyzer</h2>
+      </div>
+      <span class="pt-pill" id="pt-file-state">Showing built-in synthetic demo</span>
+    </div>
+    <p class="pt-sub">
+      Drop a <b>.pcap</b> or <b>.pcapng</b> file to get packet/host counts, TCP SYN failures, RSTs, DNS queries,
+      TLS SNI and HTTP hosts — with Wireshark filters and the next command. Everything is parsed in this tab.
+    </p>
+
+    <div class="pt-drop" id="pt-drop" tabindex="0" role="button" aria-label="Choose or drop a PCAP file">
+      <input type="file" id="pt-file" class="pt-file-input" accept=".pcap,.cap,.pcapng,application/vnd.tcpdump.pcap" />
+      <div class="pt-drop-icon" aria-hidden="true">⇧</div>
+      <div class="pt-drop-copy">
+        <b>Drop your capture here or choose a file</b>
+        <small>Classic pcap or pcapng · stays on this device · no account · no upload</small>
+      </div>
+      <div class="pt-drop-actions">
+        <button type="button" class="pt-btn pt-btn-primary" id="pt-choose">Choose file</button>
+        <button type="button" class="pt-btn" id="pt-demo">Load synthetic demo</button>
+      </div>
+    </div>
+    <p class="pt-msg" id="pt-msg" role="status">Ready. The report below is from the built-in synthetic demo capture.</p>
+
+    <div class="pt-summary" id="pt-summary">
+      <div class="pt-stats" id="pt-stats">
+        <div class="pt-stat"><span>Packets</span><b>{demo.totalPackets}</b><small>{demo.decodedPackets} decoded · {demo.skippedPackets} skipped</small></div>
+        <div class="pt-stat"><span>Capture size</span><b>{fmtBytes(demo.totalBytes)}</b><small>{demo.format} · link type {demo.linkTypes.join(', ')}</small></div>
+        <div class="pt-stat"><span>Time span</span><b>{fmtDuration(demo.durationSec)}</b><small>TCP flows: {demo.tcpFlows}</small></div>
+        <div class="pt-stat"><span>Hosts seen</span><b>{demo.hosts.length}</b><small>Top {Math.min(6, demo.hosts.length)} shown below</small></div>
+      </div>
+
+      <div class="pt-findings-head">
+        <h3>What stands out</h3>
+        <div class="pt-report-actions">
+          <button type="button" class="pt-btn pt-btn-small" id="pt-copy-report">Copy report</button>
+          <button type="button" class="pt-btn pt-btn-small pt-btn-ghost" id="pt-reset">Reset to demo</button>
+        </div>
+      </div>
+      <div class="pt-findings" id="pt-findings">
+        {demo.findings.map((f) => (
+          <article class:list={['pt-finding', `is-${f.severity}`]}>
+            <div class="pt-finding-head">
+              <span class="pt-sev">{severityLabel[f.severity]}</span>
+              <h4>{f.title}</h4>
+            </div>
+            <p>{f.detail}</p>
+            <div class="pt-filter-row">
+              <code>{f.filter}</code>
+              <button type="button" class="pt-copy-mini" data-copy-filter={f.filter}>Copy filter</button>
+            </div>
+            <p class="pt-next"><b>Next:</b> {f.next}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="pt-cols" id="pt-cols">
+        <div class="pt-panel">
+          <h3>Top talkers</h3>
+          <div class="pt-kv" id="pt-hosts">
+            {demo.hosts.slice(0, 6).map((h) => (
+              <div><span>{h.ip}</span><b>{fmtBytes(h.bytes)}</b><small>{h.packets} pkts</small></div>
+            ))}
+          </div>
+        </div>
+        <div class="pt-panel">
+          <h3>Services seen</h3>
+          <div class="pt-kv" id="pt-services">
+            {demo.services.slice(0, 6).map((s) => (
+              <div><span>{s.protocol} {s.port} · {s.service}</span><b>{s.packets} pkts</b></div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-intel" id="pt-intel">
+        <div class="pt-panel"><h3>DNS queries</h3><div class="pt-chips" id="pt-dns">{demo.dnsQueries.map((q) => <code>{q}</code>)}</div></div>
+        <div class="pt-panel"><h3>TLS SNI hosts</h3><div class="pt-chips" id="pt-tls">{demo.tlsServers.map((q) => <code>{q}</code>)}</div></div>
+        <div class="pt-panel"><h3>HTTP Host headers</h3><div class="pt-chips" id="pt-http">{demo.httpHosts.map((q) => <code>{q}</code>)}</div></div>
+      </div>
+    </div>
+
+    <p class="pt-fine">
+      First look only. This parser reads classic pcap and common pcapng blocks; it does not reassemble TCP streams,
+      decrypt TLS, carve files or run PacketTriage’s 330 signatures. For a full local triage use
+      <a href={PACKETTRIAGE_FACTS.site} target="_blank" rel="noopener">PacketTriage</a>, and confirm findings in Wireshark before acting.
+    </p>
+  </section>
+
+  <section class="pt-picker" id="pt-picker" data-track-section="picker" aria-labelledby="pt-picker-title">
+    <div class="pt-sec-head">
+      <div>
+        <span class="pt-eyebrow">Tool selector</span>
+        <h2 id="pt-picker-title">Which PCAP tool should you open first?</h2>
+      </div>
+    </div>
+    <p class="pt-sub">Pick the job you are trying to finish. The recommendation uses the tool facts checked on {PACKETTRIAGE_CHECKED}.</p>
+    <div class="pt-goals" id="pt-goals" role="group" aria-label="PCAP task">
+      {PICKER_GOALS.map((g) => (
+        <button type="button" class:list={['pt-goal', { 'is-active': g.id === initialGoal.id }]} data-goal={g.id} aria-pressed={g.id === initialGoal.id ? 'true' : 'false'}>
+          <b>{g.label}</b><small>{g.desc}</small>
+        </button>
+      ))}
+    </div>
+    <div class="pt-rec" aria-live="polite">
+      <div class="pt-rec-main">
+        <span class="pt-eyebrow" id="pt-rec-kicker">Recommended for “{initialGoal.label}”</span>
+        <h3 id="pt-rec-pick">{initialPick.name}</h3>
+        <p id="pt-rec-why">{initialGoal.why}</p>
+      </div>
+      <div class="pt-rec-side">
+        <div><span>Runner-up</span><b id="pt-rec-runner">{initialRunner.name}</b></div>
+        <div><span>Avoid / note</span><b id="pt-rec-avoid">{initialGoal.avoid}</b></div>
+        <div class="pt-rec-actions">
+          <a class="pt-btn pt-btn-small pt-btn-primary" id="pt-rec-link" href="#pt-analyzer">Run the first look ↓</a>
+          <button type="button" class="pt-btn pt-btn-small" id="pt-copy-rec">Copy pick</button>
+          <span class="pt-msg" id="pt-rec-msg" role="status"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pt-compare" id="pt-compare" data-track-section="compare" aria-labelledby="pt-compare-title">
+    <div class="pt-sec-head">
+      <div>
+        <span class="pt-eyebrow">6-way comparison · checked {PACKETTRIAGE_CHECKED}</span>
+        <h2 id="pt-compare-title">PacketTriage vs Wireshark vs A-Packets vs NetworkMiner</h2>
+      </div>
+    </div>
+    <div class="pt-table-wrap" tabindex="0" aria-label="PCAP tool comparison table (scroll horizontally on small screens)">
+      <table class="pt-table">
+        <thead>
+          <tr>
+            <th>Capability</th>
+            {PCAP_TOOLS.map((t) => <th class:list={{ 'is-us': t.id === 'firstlook' }}>{t.name}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {COMPARE_ROWS.map((r) => (
+            <tr>
+              <th scope="row">{r.label}</th>
+              {r.values.map((v, i) => <td class:list={{ 'is-us': PCAP_TOOLS[i]?.id === 'firstlook' }}>{v}</td>)}
+            </tr>
+          ))}
+          <tr>
+            <th scope="row">Official site</th>
+            {PCAP_TOOLS.map((t) => (
+              <td class:list={{ 'is-us': t.id === 'firstlook' }}>
+                {t.id === 'firstlook' ? <a href="#pt-analyzer">This page</a> : <a href={t.url} target="_blank" rel="noopener">Visit ↗</a>}
+              </td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="pt-fine">
+      Prices and limits come from each vendor’s public page on {PACKETTRIAGE_CHECKED}: PacketTriage README/site,
+      Wireshark.org, A-Packets pricing, Netresec NetworkMiner, PacketSafari pricing. Vendor facts can change — check the
+      official page before buying. Full breakdown in the <a href="/packettriage/guide/">PacketTriage guide</a>.
+    </p>
+  </section>
+</div>
+
+<script>
+  import {
+    analyzeCapture,
+    buildDemoPcap,
+    buildPcapReport,
+    fmtBytes,
+    fmtDuration,
+    PICKER_GOALS,
+    PCAP_TOOLS,
+    PACKETTRIAGE_FACTS,
+  } from '../../lib/pcapTriage';
+
+  const root = document.getElementById('pt-root')!;
+  const fileInput = document.getElementById('pt-file') as HTMLInputElement;
+  const drop = document.getElementById('pt-drop')!;
+  const chooseBtn = document.getElementById('pt-choose')!;
+  const demoBtn = document.getElementById('pt-demo')!;
+  const demoTopBtn = document.getElementById('pt-load-demo-top')!;
+  const msg = document.getElementById('pt-msg')!;
+  const statePill = document.getElementById('pt-file-state')!;
+  const summaryEl = document.getElementById('pt-summary')!;
+  const copyBtn = document.getElementById('pt-copy-report')!;
+  const resetBtn = document.getElementById('pt-reset')!;
+  let currentFileName = 'demo-synthetic.pcap';
+  let currentSummary = analyzeCapture(buildDemoPcap());
+
+  const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+  const sevLabel: Record<string, string> = { critical: 'Critical lead', warn: 'Check', info: 'Info' };
+  const say = (text: string) => { msg.textContent = text; };
+
+  function renderSummary(s: ReturnType<typeof analyzeCapture>, fileName: string) {
+    const hosts = s.hosts.slice(0, 6).map((h) => `<div><span>${esc(h.ip)}</span><b>${fmtBytes(h.bytes)}</b><small>${h.packets} pkts</small></div>`).join('');
+    const services = s.services.slice(0, 6).map((sv) => `<div><span>${esc(sv.protocol)} ${sv.port} · ${esc(sv.service)}</span><b>${sv.packets} pkts</b></div>`).join('') || '<p class="pt-empty">No common service ports seen.</p>';
+    const findings = s.findings.map((f) => `
+      <article class="pt-finding is-${esc(f.severity)}">
+        <div class="pt-finding-head"><span class="pt-sev">${esc(sevLabel[f.severity] ?? f.severity)}</span><h4>${esc(f.title)}</h4></div>
+        <p>${esc(f.detail)}</p>
+        <div class="pt-filter-row"><code>${esc(f.filter)}</code><button type="button" class="pt-copy-mini" data-copy-filter="${esc(f.filter)}">Copy filter</button></div>
+        <p class="pt-next"><b>Next:</b> ${esc(f.next)}</p>
+      </article>`).join('');
+    const chips = (items: string[], empty: string) => items.length ? items.slice(0, 20).map((x) => `<code>${esc(x)}</code>`).join('') : `<span class="pt-empty">${empty}</span>`;
+    summaryEl.innerHTML = `
+      <div class="pt-stats">
+        <div class="pt-stat"><span>Packets</span><b>${s.totalPackets}</b><small>${s.decodedPackets} decoded · ${s.skippedPackets} skipped</small></div>
+        <div class="pt-stat"><span>Capture size</span><b>${fmtBytes(s.totalBytes)}</b><small>${esc(s.format)} · link type ${esc(s.linkTypes.join(', ') || '?')}</small></div>
+        <div class="pt-stat"><span>Time span</span><b>${fmtDuration(s.durationSec)}</b><small>TCP flows: ${s.tcpFlows}</small></div>
+        <div class="pt-stat"><span>Hosts seen</span><b>${s.hosts.length}</b><small>Top ${Math.min(6, s.hosts.length)} shown below</small></div>
+      </div>
+      <div class="pt-findings-head">
+        <h3>What stands out</h3>
+        <div class="pt-report-actions">
+          <button type="button" class="pt-btn pt-btn-small" id="pt-copy-report-2">Copy report</button>
+          <button type="button" class="pt-btn pt-btn-small pt-btn-ghost" id="pt-reset-2">Reset to demo</button>
+        </div>
+      </div>
+      <div class="pt-findings">${findings}</div>
+      <div class="pt-cols">
+        <div class="pt-panel"><h3>Top talkers</h3><div class="pt-kv">${hosts || '<p class="pt-empty">No IP hosts decoded.</p>'}</div></div>
+        <div class="pt-panel"><h3>Services seen</h3><div class="pt-kv">${services}</div></div>
+      </div>
+      <div class="pt-intel">
+        <div class="pt-panel"><h3>DNS queries</h3><div class="pt-chips">${chips(s.dnsQueries, 'No DNS queries decoded.')}</div></div>
+        <div class="pt-panel"><h3>TLS SNI hosts</h3><div class="pt-chips">${chips(s.tlsServers, 'No TLS ClientHello SNI decoded.')}</div></div>
+        <div class="pt-panel"><h3>HTTP Host headers</h3><div class="pt-chips">${chips(s.httpHosts, 'No cleartext HTTP Host header decoded.')}</div></div>
+      </div>`;
+    currentSummary = s;
+    currentFileName = fileName;
+    statePill.textContent = fileName.startsWith('demo-') ? 'Showing built-in synthetic demo' : `Analyzed locally · ${fileName}`;
+    document.getElementById('pt-copy-report-2')?.addEventListener('click', copyReport);
+    document.getElementById('pt-reset-2')?.addEventListener('click', () => loadDemo());
+  }
+
+  async function handleFile(file: File) {
+    if (!file) return;
+    if (file.size > 200 * 1024 * 1024) {
+      say('That file is over 200 MB. Open it in PacketTriage or trim the capture first — this first-look runs in the tab and loads the whole file in memory.');
+      return;
+    }
+    say(`Reading ${file.name} locally…`);
+    statePill.textContent = 'Parsing locally…';
+    try {
+      await new Promise((r) => setTimeout(r, 30));
+      const buf = await file.arrayBuffer();
+      const summary = analyzeCapture(buf);
+      renderSummary(summary, file.name);
+      const crit = summary.findings.filter((f) => f.severity === 'critical').length;
+      say(crit ? `Found ${crit} critical lead${crit === 1 ? '' : 's'} in ${file.name}. Nothing left your browser.` : `Analyzed ${file.name} locally — nothing left your browser.`);
+    } catch (err) {
+      statePill.textContent = currentFileName.startsWith('demo-') ? 'Showing built-in synthetic demo' : `Analyzed locally · ${currentFileName}`;
+      say(err instanceof Error ? err.message : 'Could not parse this capture. Export it as .pcap or .pcapng and try again.');
+    }
+  }
+
+  async function loadDemo() {
+    renderSummary(analyzeCapture(buildDemoPcap()), 'demo-synthetic.pcap');
+    say('Loaded the built-in synthetic demo capture. The demo is fake traffic, labeled synthetic, generated for this page.');
+    fileInput.value = '';
+  }
+
+  function copyReport() {
+    const text = buildPcapReport(currentSummary, currentFileName);
+    copyText(text, 'Report copied.');
+  }
+
+  function copyText(text: string, ok: string) {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(() => say(ok)).catch(() => fallbackCopy(text, ok));
+    } else fallbackCopy(text, ok);
+  }
+  function fallbackCopy(text: string, ok: string) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); say(ok); } catch { say('Could not copy automatically — select the report text manually.'); }
+    ta.remove();
+  }
+
+  chooseBtn.addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+  fileInput.addEventListener('change', () => { const f = fileInput.files?.[0]; if (f) handleFile(f); });
+  drop.addEventListener('click', (e) => { if (e.target === drop || (e.target as HTMLElement).classList.contains('pt-drop-copy') || (e.target as HTMLElement).closest('.pt-drop-copy')) fileInput.click(); });
+  drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('is-dragover'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('is-dragover'); }));
+  drop.addEventListener('drop', (e) => { const f = (e as DragEvent).dataTransfer?.files?.[0]; if (f) handleFile(f); });
+  demoBtn.addEventListener('click', (e) => { e.stopPropagation(); loadDemo(); });
+  demoTopBtn.addEventListener('click', () => { loadDemo(); document.getElementById('pt-analyzer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  resetBtn.addEventListener('click', () => loadDemo());
+  copyBtn.addEventListener('click', copyReport);
+  root.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy-filter]');
+    if (btn) copyText(btn.dataset.copyFilter ?? '', 'Wireshark filter copied.');
+  });
+
+  // Tool picker
+  const goalBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-goal]'));
+  const recKicker = document.getElementById('pt-rec-kicker')!;
+  const recPick = document.getElementById('pt-rec-pick')!;
+  const recWhy = document.getElementById('pt-rec-why')!;
+  const recRunner = document.getElementById('pt-rec-runner')!;
+  const recAvoid = document.getElementById('pt-rec-avoid')!;
+  const recLink = document.getElementById('pt-rec-link') as HTMLAnchorElement;
+  const recMsg = document.getElementById('pt-rec-msg')!;
+  let activeGoal = PICKER_GOALS[0]!;
+
+  function renderGoal(id: string) {
+    const goal = PICKER_GOALS.find((g) => g.id === id);
+    if (!goal) return;
+    activeGoal = goal;
+    const pick = PCAP_TOOLS.find((t) => t.id === goal.pick)!;
+    const runner = PCAP_TOOLS.find((t) => t.id === goal.runnerUp)!;
+    recKicker.textContent = `Recommended for “${goal.label}”`;
+    recPick.textContent = pick.name;
+    recWhy.textContent = goal.why;
+    recRunner.textContent = runner.name;
+    recAvoid.textContent = goal.avoid;
+    if (pick.id === 'firstlook') {
+      recLink.href = '#pt-analyzer'; recLink.textContent = 'Run the first look ↓'; recLink.removeAttribute('target');
+    } else {
+      recLink.href = pick.url; recLink.textContent = `Open ${pick.name} ↗`; recLink.target = '_blank'; recLink.rel = 'noopener';
+    }
+    goalBtns.forEach((b) => {
+      const on = b.dataset.goal === id;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    recMsg.textContent = '';
+  }
+
+  goalBtns.forEach((b) => b.addEventListener('click', () => renderGoal(b.dataset.goal ?? '')));
+  document.getElementById('pt-copy-rec')!.addEventListener('click', () => {
+    const text = `${activeGoal.label}: ${recPick.textContent} (runner-up: ${recRunner.textContent}). ${activeGoal.why}`;
+    copyText(text, 'Recommendation copied.');
+  });
+
+  // Keep initial state coherent even if the browser restores form values.
+  fileInput.value = '';
+  void PACKETTRIAGE_FACTS;
+</script>
+
+<style is:global>
+  .pt {
+    --p-bg: #08111f;
+    --p-panel: #0d1a2d;
+    --p-panel-2: #112238;
+    --p-line: rgba(151, 180, 219, 0.2);
+    --p-line-strong: rgba(151, 180, 219, 0.38);
+    --p-ink: #eef5ff;
+    --p-muted: #9db2ce;
+    --p-dim: #7389a7;
+    --p-cyan: #7bd4ff;
+    --p-green: #8cf5b1;
+    --p-amber: #ffc266;
+    --p-red: #ff8f8f;
+    --p-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    padding: 16px;
+    border: 1px solid #1e3453;
+    border-radius: 24px;
+    color: var(--p-ink);
+    background:
+      radial-gradient(circle at 8% 0%, rgba(65, 180, 255, 0.15), transparent 32%),
+      radial-gradient(circle at 96% 8%, rgba(111, 255, 177, 0.08), transparent 28%),
+      linear-gradient(180deg, #0a1526 0%, #08111f 55%, #0a1424 100%);
+    box-shadow: 0 24px 60px rgba(8, 20, 38, 0.26);
+  }
+  .pt *, .pt *::before, .pt *::after { box-sizing: border-box; }
+  .pt [hidden] { display: none !important; }
+  .pt h2, .pt h3, .pt h4 { margin: 0; color: var(--p-ink); letter-spacing: -0.02em; }
+  .pt h2 { font-size: 22px; line-height: 1.2; }
+  .pt h3 { font-size: 18px; line-height: 1.25; }
+  .pt h4 { font-size: 15px; line-height: 1.35; }
+  .pt p { margin: 0; }
+  .pt a { color: var(--p-cyan); }
+  .pt code { font-family: var(--p-mono); white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+  .pt button { font: inherit; }
+  .pt-eyebrow { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--p-cyan); margin-bottom: 5px; }
+  .pt-fine { font-size: 11.5px; line-height: 1.65; color: var(--p-dim); margin-top: 11px; }
+  .pt-empty { font-size: 12.5px; color: var(--p-dim); }
+
+  .pt-strip {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+    padding: 9px 13px; margin-bottom: 12px; border: 1px solid var(--p-line);
+    border-radius: 14px; background: rgba(12, 26, 45, 0.72);
+    font-size: 12px; color: var(--p-muted);
+  }
+  .pt-strip b { color: var(--p-ink); font-family: var(--p-mono); }
+  .pt-strip a { margin-left: auto; font-weight: 700; text-decoration: none; }
+  .pt-strip a:hover { text-decoration: underline; }
+  .pt-live { display: inline-flex; align-items: center; gap: 7px; color: var(--p-green); font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; font-size: 10.5px; }
+  .pt-live i { width: 7px; height: 7px; border-radius: 50%; background: #4fe08a; box-shadow: 0 0 0 4px rgba(79, 224, 138, 0.14); }
+
+  .pt-verdict {
+    border: 1px solid var(--p-line); border-radius: 18px; padding: 18px; margin-bottom: 12px;
+    background: radial-gradient(circle at 92% 0%, rgba(79, 224, 138, 0.11), transparent 42%), rgba(13, 27, 47, 0.8);
+  }
+  .pt-verdict-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: start; }
+  .pt-verdict-copy h2 { font-size: clamp(25px, 3.4vw, 35px); line-height: 1.08; margin-bottom: 9px; letter-spacing: -0.035em; }
+  .pt-verdict-copy p { font-size: 14px; line-height: 1.65; color: #c5d6ec; max-width: 680px; }
+  .pt-verdict-copy p b { color: var(--p-ink); }
+  .pt-fact-card {
+    display: flex; flex-direction: column; gap: 4px; min-width: 190px; padding: 13px 15px;
+    border: 1px solid rgba(140, 245, 177, 0.32); border-radius: 16px; background: rgba(79, 224, 138, 0.07);
+  }
+  .pt-fact-card span { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--p-dim); }
+  .pt-fact-card b { font-size: 31px; line-height: 1.1; color: var(--p-ink); font-family: var(--p-mono); }
+  .pt-fact-card b small { font-size: 12px; color: var(--p-muted); font-family: inherit; font-weight: 600; }
+  .pt-fact-card em { font-style: normal; font-size: 12px; color: var(--p-green); font-weight: 700; }
+  .pt-fact-card > small:last-child { font-size: 10.5px; line-height: 1.45; color: var(--p-dim); }
+
+  .pt-fact-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0 12px; }
+  .pt-fact { min-width: 0; padding: 10px 11px; border: 1px solid var(--p-line); border-radius: 13px; background: rgba(9, 19, 34, 0.62); }
+  .pt-fact span { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); margin-bottom: 3px; }
+  .pt-fact b { display: block; font-size: 13px; line-height: 1.3; color: var(--p-ink); overflow-wrap: anywhere; }
+  .pt-fact small { display: block; margin-top: 3px; font-size: 10.5px; line-height: 1.45; color: var(--p-muted); overflow-wrap: anywhere; }
+
+  .pt-verdict-actions, .pt-drop-actions, .pt-report-actions, .pt-rec-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pt-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 36px; padding: 8px 13px; border-radius: 10px; border: 1px solid var(--p-line-strong);
+    background: rgba(13, 29, 50, 0.75); color: var(--p-ink); font-size: 12.5px; font-weight: 700;
+    text-decoration: none; cursor: pointer; transition: border-color 0.14s ease, background 0.14s ease, transform 0.14s ease;
+  }
+  .pt-btn:hover { border-color: rgba(123, 212, 255, 0.65); background: rgba(18, 40, 67, 0.9); text-decoration: none; }
+  .pt-btn:active { transform: translateY(1px); }
+  .pt-btn-primary { border-color: transparent; background: linear-gradient(180deg, #3b82ff, #2464ea); color: #fff; box-shadow: 0 8px 22px rgba(47, 107, 255, 0.32); }
+  .pt-btn-primary:hover { background: linear-gradient(180deg, #4b8dff, #2e6df0); }
+  .pt-btn-ghost { background: transparent; }
+  .pt-btn-small { min-height: 31px; padding: 6px 10px; font-size: 11.5px; border-radius: 9px; }
+
+  .pt-analyzer, .pt-picker, .pt-compare {
+    border: 1px solid var(--p-line); border-radius: 18px; padding: 18px; margin-bottom: 12px;
+    background: rgba(13, 27, 47, 0.74); min-width: 0;
+  }
+  .pt-sec-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 14px; margin-bottom: 8px; }
+  .pt-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--p-line); background: rgba(8, 17, 31, 0.65); font-size: 10.5px; color: var(--p-muted); }
+  .pt-sub { font-size: 12.5px; line-height: 1.65; color: var(--p-muted); max-width: 820px; margin-bottom: 11px; }
+  .pt-sub b { color: var(--p-ink); }
+
+  .pt-drop {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px;
+    padding: 14px; border: 1.5px dashed rgba(123, 212, 255, 0.36); border-radius: 14px;
+    background: rgba(8, 18, 33, 0.62); cursor: pointer; transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .pt-drop:hover, .pt-drop.is-dragover, .pt-drop:focus-visible { border-color: var(--p-cyan); background: rgba(13, 32, 54, 0.78); outline: none; }
+  .pt-drop-icon { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: rgba(123, 212, 255, 0.12); color: var(--p-cyan); font-size: 19px; font-weight: 800; }
+  .pt-drop-copy { flex: 1 1 220px; min-width: 0; }
+  .pt-drop-copy b { display: block; font-size: 14px; line-height: 1.35; color: var(--p-ink); }
+  .pt-drop-copy small { display: block; margin-top: 2px; font-size: 11px; line-height: 1.45; color: var(--p-dim); }
+  .pt-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .pt-msg { min-height: 1.2em; margin: 7px 0 11px; font-size: 11.5px; line-height: 1.5; color: var(--p-green); }
+
+  .pt-summary { min-width: 0; }
+  .pt-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .pt-stat { min-width: 0; padding: 11px 12px; border: 1px solid var(--p-line); border-radius: 13px; background: rgba(8, 17, 31, 0.66); }
+  .pt-stat span { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); }
+  .pt-stat b { display: block; margin: 2px 0; font-family: var(--p-mono); font-size: 22px; line-height: 1.15; color: var(--p-ink); overflow-wrap: anywhere; }
+  .pt-stat small { display: block; font-size: 10.5px; line-height: 1.4; color: var(--p-muted); overflow-wrap: anywhere; }
+  .pt-findings-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 8px; }
+  .pt-findings { display: grid; gap: 8px; }
+  .pt-finding { border: 1px solid var(--p-line); border-left-width: 4px; border-radius: 13px; padding: 11px 12px; background: rgba(8, 17, 31, 0.62); min-width: 0; }
+  .pt-finding.is-critical { border-left-color: var(--p-red); background: rgba(255, 143, 143, 0.06); }
+  .pt-finding.is-warn { border-left-color: var(--p-amber); background: rgba(255, 194, 102, 0.05); }
+  .pt-finding.is-info { border-left-color: var(--p-cyan); }
+  .pt-finding-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 5px; }
+  .pt-sev { display: inline-block; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--p-line-strong); font-size: 9px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-muted); }
+  .is-critical .pt-sev { color: var(--p-red); border-color: rgba(255, 143, 143, 0.45); }
+  .is-warn .pt-sev { color: var(--p-amber); border-color: rgba(255, 194, 102, 0.45); }
+  .is-info .pt-sev { color: var(--p-cyan); border-color: rgba(123, 212, 255, 0.42); }
+  .pt-finding p { font-size: 12.5px; line-height: 1.6; color: #c5d6ec; overflow-wrap: anywhere; }
+  .pt-next { margin-top: 6px !important; color: var(--p-muted) !important; }
+  .pt-next b { color: var(--p-ink); }
+  .pt-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; }
+  .pt-filter-row code {
+    flex: 1 1 220px; min-width: 0; padding: 6px 8px; border: 1px solid var(--p-line); border-radius: 8px;
+    background: rgba(4, 10, 19, 0.85); color: #c9f0ff; font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; white-space: normal; word-break: break-word;
+  }
+  .pt-copy-mini { flex: none; padding: 5px 8px; border-radius: 7px; border: 1px solid var(--p-line-strong); background: transparent; color: var(--p-muted); font-size: 10.5px; cursor: pointer; }
+  .pt-copy-mini:hover { color: var(--p-ink); border-color: var(--p-cyan); }
+
+  .pt-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .pt-intel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .pt-panel { min-width: 0; border: 1px solid var(--p-line); border-radius: 13px; padding: 11px 12px; background: rgba(8, 17, 31, 0.52); }
+  .pt-panel h3 { font-size: 13px; margin-bottom: 7px; }
+  .pt-kv { display: grid; gap: 5px; }
+  .pt-kv > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; font-size: 11.5px; line-height: 1.45; }
+  .pt-kv span { color: var(--p-ink); overflow-wrap: anywhere; }
+  .pt-kv b { color: var(--p-cyan); font-family: var(--p-mono); font-size: 11px; white-space: nowrap; }
+  .pt-kv small { grid-column: 1 / -1; color: var(--p-dim); font-size: 10px; margin-top: -3px; }
+  .pt-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pt-chips code { display: inline-block; max-width: 100%; padding: 3px 6px; border: 1px solid var(--p-line); border-radius: 6px; background: rgba(4, 10, 19, 0.6); color: #c9f0ff; font-size: 10.5px; line-height: 1.4; overflow-wrap: anywhere; white-space: normal; word-break: break-word; }
+
+  .pt-goals { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
+  .pt-goal {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; padding: 9px 10px;
+    border: 1px solid var(--p-line); border-radius: 12px; background: rgba(8, 17, 31, 0.55); color: var(--p-ink);
+    text-align: left; cursor: pointer; transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .pt-goal:hover { border-color: rgba(123, 212, 255, 0.55); }
+  .pt-goal.is-active { border-color: var(--p-green); background: rgba(79, 224, 138, 0.1); box-shadow: 0 0 0 1px rgba(140, 245, 177, 0.16) inset; }
+  .pt-goal b { font-size: 11.5px; line-height: 1.3; }
+  .pt-goal small { font-size: 10px; line-height: 1.35; color: var(--p-dim); overflow-wrap: anywhere; }
+  .pt-rec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 0.44fr); gap: 14px; padding: 13px 14px; border: 1px solid rgba(140, 245, 177, 0.28); border-radius: 14px; background: rgba(79, 224, 138, 0.06); }
+  .pt-rec-main h3 { font-size: 22px; color: var(--p-green); margin-bottom: 5px; letter-spacing: -0.03em; }
+  .pt-rec-main p { font-size: 12.5px; line-height: 1.65; color: #c5d6ec; }
+  .pt-rec-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .pt-rec-side > div { display: flex; flex-direction: column; gap: 2px; }
+  .pt-rec-side span:not(.pt-msg) { font-size: 9.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); }
+  .pt-rec-side b { font-size: 12px; line-height: 1.4; color: var(--p-ink); overflow-wrap: anywhere; }
+  .pt-rec-actions { flex-direction: row !important; flex-wrap: wrap; align-items: center; gap: 7px !important; margin-top: 2px; }
+  .pt-rec-actions .pt-msg { min-height: 0; margin: 0; font-size: 10.5px; }
+
+  .pt-table-wrap { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; border: 1px solid var(--p-line); border-radius: 14px; background: rgba(7, 15, 27, 0.7); -webkit-overflow-scrolling: touch; }
+  .pt-table { width: 100%; border-collapse: collapse; min-width: 1040px; font-size: 11.5px; line-height: 1.5; }
+  .pt-table th, .pt-table td { padding: 9px 10px; border-bottom: 1px solid rgba(151, 180, 219, 0.13); vertical-align: top; text-align: left; color: var(--p-muted); }
+  .pt-table thead th { position: sticky; top: 0; background: #10213a; color: var(--p-ink); font-size: 11.5px; z-index: 1; }
+  .pt-table tbody th { color: var(--p-ink); font-weight: 700; width: 150px; }
+  .pt-table tbody tr:last-child th, .pt-table tbody tr:last-child td { border-bottom: 0; }
+  .pt-table .is-us { background: rgba(79, 224, 138, 0.06); color: var(--p-ink); }
+  .pt-table thead .is-us { background: #14332c; }
+  .pt-table a { font-weight: 700; text-decoration: none; }
+  .pt-table a:hover { text-decoration: underline; }
+
+  @media (max-width: 980px) {
+    .pt-verdict-top { grid-template-columns: 1fr; gap: 12px; }
+    .pt-fact-card { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 7px 12px; min-width: 0; }
+    .pt-fact-card > span { flex-basis: 100%; }
+    .pt-fact-card b { font-size: 26px; }
+    .pt-fact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pt-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pt-goals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pt-rec { grid-template-columns: 1fr; }
+    .pt-intel { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 700px) {
+    .pt { padding: 12px; border-radius: 18px; }
+    .pt-verdict, .pt-analyzer, .pt-picker, .pt-compare { padding: 13px; border-radius: 15px; }
+    .pt-verdict-copy h2 { font-size: 24px; }
+    .pt-strip a { margin-left: 0; }
+    .pt-fact-grid, .pt-stats { grid-template-columns: 1fr; }
+    .pt-cols { grid-template-columns: 1fr; }
+    .pt-goals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pt-drop { align-items: flex-start; }
+    .pt-drop-actions { width: 100%; }
+    .pt-drop-actions .pt-btn { flex: 1 1 140px; }
+    .pt-rec-main h3 { font-size: 20px; }
+    .pt-filter-row code { flex-basis: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pt * { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
