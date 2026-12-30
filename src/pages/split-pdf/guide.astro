@@ -1,0 +1,209 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolGuidePage from '../../components/ToolGuidePage.astro';
+import { toolBySlug } from '../../data/tools';
+import { site } from '../../config/site';
+
+const tool = toolBySlug('split-pdf')!;
+const canonical = `${site.domain}/split-pdf/guide/`;
+const title = 'How to Split a PDF Without Uploading It — Page Ranges & FAQ';
+const description =
+  'See how the browser-only Split PDF tool extracts page ranges, builds a zip of single pages, handles limits, and keeps your document on your device.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: canonical,
+      isPartOf: { '@type': 'WebSite', name: site.name, url: site.domain },
+      breadcrumb: { '@id': `${canonical}#breadcrumb` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: tool.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      '@type': 'HowTo',
+      name: 'How to split a PDF without uploading it',
+      totalTime: 'PT1M',
+      step: tool.steps.map((s, i) => ({
+        '@type': 'HowToStep',
+        position: i + 1,
+        text: s,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonical}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.domain}/` },
+        { '@type': 'ListItem', position: 2, name: 'Split PDF', item: `${site.domain}/split-pdf/` },
+        { '@type': 'ListItem', position: 3, name: 'Split PDF guide', item: canonical },
+      ],
+    },
+  ],
+};
+
+const facts = [
+  { label: 'Runs in', value: 'Your browser', note: 'pdf-lib and fflate load in the tab' },
+  { label: 'Files uploaded', value: '0 bytes', note: 'The PDF is read in memory' },
+  { label: 'Outputs', value: 'Zip or one PDF', note: 'Per-page files or selected pages' },
+  { label: 'Price', value: '$0', note: 'No signup or email' },
+];
+
+const sections = [
+  {
+    id: 'steps',
+    title: 'How to split a PDF',
+    paragraphs: [
+      'The Split PDF tool takes one PDF and creates new files from its pages. It runs the same way on desktop and mobile: choose a file, pick a mode, and download the result. Nothing is sent to a server.',
+    ],
+    steps: tool.steps,
+    note: 'The Split PDF button stays disabled until a file is chosen. While the tool works, the button shows "Working…" and the result box appears underneath when the new file is ready.',
+  },
+  {
+    id: 'modes',
+    title: 'The two split modes',
+    paragraphs: [
+      'One mode is for getting every page as a separate document; the other is for pulling out a specific set of pages into one file. Both leave your original PDF untouched.',
+    ],
+    table: {
+      head: ['Mode', 'What you get', 'Best for'],
+      rows: [
+        [
+          'One PDF per page (zip)',
+          'Every page becomes its own PDF named page-001.pdf, page-002.pdf and so on, packed into a single zip named after your original file (for example report-pages.zip).',
+          'Uploading pages one at a time, sending a single page to someone, or archiving each page separately.',
+        ],
+        [
+          'Extract a page range',
+          'One new PDF named extracted.pdf containing only the pages you list. Pages keep their original order and duplicates appear once.',
+          'Sharing a few relevant pages from a long contract, report or manual without sending the whole document.',
+        ],
+      ],
+    },
+  },
+  {
+    id: 'range-syntax',
+    title: 'Page range syntax and errors',
+    paragraphs: [
+      'The range box accepts comma-separated page numbers and dash ranges. Spaces around commas or dashes are ignored, and all numbers are 1-based — page 1 is the first page.',
+    ],
+    table: {
+      head: ['You type', 'What happens'],
+      rows: [
+        ['7', 'Page 7 is extracted.'],
+        ['1-3', 'Pages 1, 2 and 3 are extracted.'],
+        ['1-3, 7, 12-15', 'Those pages are combined into one extracted.pdf.'],
+        ['1-3, 3, 2', 'Duplicates collapse; the output contains pages 1, 2 and 3 in the original order.'],
+        ['0, or a number past the last page', 'The tool stops before creating a file and shows an error such as "Page 20 is outside 1–10."'],
+        ['5-3 (reversed), or 1,abc (unknown text)', 'The tool shows an error explaining the range or token that could not be read.'],
+      ],
+    },
+    note: 'Extracted pages always follow the order they have in the source document. The tool does not reorder or reverse pages, and an empty range shows "Type at least one page."',
+  },
+  {
+    id: 'keeps',
+    title: 'What the new PDFs keep — and what they leave out',
+    paragraphs: [
+      'Splitting copies pages from the source document into new PDFs. It does not edit page content, run OCR, or recompress images.',
+    ],
+    table: {
+      head: ['Item', 'What happens'],
+      rows: [
+        ['Page content', 'Text, vector graphics, images, page size and page orientation are copied from the selected pages.'],
+        ['Page order', 'New files keep the source order. Reorder the pages in a PDF editor first if you need a different sequence.'],
+        ['Bookmarks and tags', 'Outlines, bookmarks, tags and document-level metadata are not copied because each output is a new document.'],
+        ['Forms and digital signatures', 'Interactive form fields and digital signatures are not carried over. Keep the original if you need a fillable or signed copy.'],
+        ['Password-protected PDFs', 'Encrypted files cannot be opened in the browser. The tool shows an error; remove the password in the app that made the file and split an unlocked copy.'],
+        ['Merging, OCR or editing', 'Not supported. This tool only splits one PDF. Use Merge PDF to combine files, JPG to PDF for images, or a PDF editor for text changes.'],
+      ],
+    },
+  },
+  {
+    id: 'privacy',
+    title: 'Why your file stays on your device',
+    paragraphs: [
+      'The page reads the PDF with the browser File API and keeps the bytes in memory. Page copying uses pdf-lib and zipping uses fflate, both loaded as JavaScript inside the tab. The tool does not send file contents to aivista.app or any other server.',
+      'Like most sites, the page loads its own static scripts. Analytics and ads are only loaded after you accept the cookie banner on this site, and splitting works without them.',
+    ],
+  },
+  {
+    id: 'verify',
+    title: 'How to verify nothing is uploaded',
+    steps: [
+      'Open your browser Developer Tools (F12 or Inspect) and select the Network tab, then clear the request list.',
+      'Add a PDF and click Split PDF. Watch the request list: you may see the site’s own JavaScript files load, but no request should carry your PDF contents.',
+      'For a stronger check, run one split so the PDF libraries are cached, then switch the Network tab to Offline and split another copy without reloading. The tool still creates and downloads the output.',
+    ],
+  },
+  {
+    id: 'troubleshooting',
+    title: 'Common problems',
+    bullets: [
+      '"Cannot read …" means the range box has a typo. Use only page numbers, commas and dashes, such as 1-3, 7, 12-15.',
+      '"Page 20 is outside 1–10" means the number or range goes past the last page. Check the page count in your PDF viewer first.',
+      'If a file fails to open with a pdf-lib error, the PDF may be encrypted, password-protected or damaged. Unlock it in the app that created it, save a fresh copy and try again.',
+      'A 500+ page document takes longer because the zip mode builds one PDF per page. Close other heavy tabs if the browser runs low on memory.',
+    ],
+  },
+  {
+    id: 'limits',
+    title: 'Practical limits and when to use another tool',
+    bullets: [
+      'One PDF per run. To split two documents, run the tool once for each file.',
+      'There is no fixed page or file size limit in the tool; the real ceiling is your device memory. Very large scanned PDFs can be hundreds of megabytes.',
+      'There is no page preview, thumbnail picker, split-every-N-pages option or custom output naming. You type page numbers and download extracted.pdf or the zip.',
+      'Need to combine files instead of cutting them? Use Merge PDF. Need to turn photos or screenshots into a PDF first? Use JPG to PDF.',
+    ],
+  },
+];
+
+const sources = [
+  {
+    href: 'https://github.com/Hopding/pdf-lib',
+    label: 'pdf-lib — JavaScript PDF library',
+    note: 'the client-side library used to read pages and create the split PDFs',
+  },
+  {
+    href: 'https://github.com/101arrowz/fflate',
+    label: 'fflate — JavaScript zip library',
+    note: 'packs the per-page PDF files into a zip in the browser',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/API/File_API',
+    label: 'MDN — File API',
+    note: 'how the browser reads the file you choose',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/API/Blob',
+    label: 'MDN — Blob',
+    note: 'how the generated zip or PDF becomes a download',
+  },
+];
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
+  <ToolGuidePage
+    slug="split-pdf"
+    toolName="Split PDF"
+    eyebrow="PDF tool guide"
+    title={title}
+    lead="The Split PDF tool creates new PDFs from one document inside your browser — either one file per page in a zip, or a single file with the pages you select. This guide covers the range syntax, what the outputs keep, the real limits and how to confirm nothing is uploaded."
+    updated="December 30, 2026"
+    facts={facts}
+    sections={sections}
+    faq={tool.faq}
+    sources={sources}
+    ctaTitle="Ready to split your PDF?"
+    ctaText="Drop one PDF, choose single pages or a range, and download the result without uploading anything."
+    ctaLabel="Open Split PDF"
+  />
+</BaseLayout>

@@ -92,32 +92,55 @@ export const tools: Tool[] = [
     name: 'Split PDF',
     brand: 'SplitPDF',
     brandHtml: 'Split<span>PDF</span>',
-    title: 'Split PDF in Your Browser — Free, No Upload',
+    title: 'Split a PDF in Your Browser — Free, No Upload, No Signup',
     description:
-      'Split a PDF into single pages or extract just the pages you need, without uploading anything. Runs locally in your browser, free, no signup.',
+      'Split a PDF into single pages or extract only the pages you need, right in your browser. Free, no upload, no signup, and nothing leaves your device.',
     h1: 'Split a PDF without uploading it',
     intro:
-      'Two ways to cut: one PDF per page (downloaded as a zip), or pull out a page range like 1-3, 7, 12-15 into a single new file. The document stays on your device.',
+      'Two ways to cut: save every page as its own PDF in a zip, or pull out a page range like 1-3, 7, 12-15 into one new file. The PDF is read in your browser and never uploaded.',
     steps: [
-      'Drop one PDF.',
-      'Choose "one file per page" or type a page range.',
-      'Click Split, then download the zip or the single PDF.',
+      'Drop one PDF into the box, or click to choose a file.',
+      'Pick "One PDF per page (zip)" or "Extract a page range" and type pages like 1-3, 7, 12-15.',
+      'Click Split PDF, then download the zip or the extracted PDF from the result box.',
     ],
     faq: [
       {
         q: 'What page range format can I type?',
-        a: 'Comma separated, with dashes for ranges: 1-3, 7, 12-15. Spaces are ignored.',
+        a: 'Comma-separated page numbers and dash ranges, for example 1-3, 7, 12-15. Spaces around commas or dashes are ignored. Pages outside the document, reversed ranges like 5-3, or unknown characters produce an error before any file is created.',
       },
       {
-        q: 'Will the original file be changed?',
-        a: 'Never. The tool only reads it and writes new files.',
+        q: 'What do the two split modes produce?',
+        a: '"One PDF per page (zip)" copies every page into its own PDF named page-001.pdf, page-002.pdf and so on, packed into one zip. "Extract a page range" creates a single PDF named extracted.pdf containing only the pages you listed.',
       },
       {
-        q: 'Is there a page limit?',
-        a: 'No hard limit. Very large documents (500+ pages) may take a few seconds and more memory.',
+        q: 'Does the extracted PDF keep my page order?',
+        a: 'Yes. Selected pages keep their original order in the document and duplicate page numbers appear once. This tool cannot reorder or reverse pages; rearrange the source PDF first if you need a different sequence.',
+      },
+      {
+        q: 'Will the original PDF be changed?',
+        a: 'No. The tool only reads the file you choose and creates new PDFs in memory. Your original file on disk is never edited or overwritten.',
+      },
+      {
+        q: 'Does splitting reduce quality?',
+        a: 'No rasterization happens. Pages are copied into new PDFs with their original text, vector graphics and images, so the tool does not re-compress page content. Always open the download once before deleting your original.',
+      },
+      {
+        q: 'Are bookmarks, forms and signatures kept?',
+        a: 'No. Each output is a new PDF built from copied pages. Document-level items such as bookmarks or outlines, tags, interactive form fields and digital signatures are not carried over. Keep the original if you need them.',
+      },
+      {
+        q: 'Can I split a password-protected or damaged PDF?',
+        a: 'Not directly. An encrypted or damaged file cannot be opened by the tool and shows an error. Remove the password in the app that created the PDF, save an unlocked copy, and split that copy.',
+      },
+      {
+        q: 'Is there a page or size limit? Does it work offline?',
+        a: 'There is no fixed page limit; the practical limit is your browser memory, and very large documents (500+ pages) may take a few seconds. The tool runs entirely in your browser, so after the page has loaded it keeps working offline and no PDF contents are uploaded.',
       },
     ],
-    updated: '2026-12-15',
+    updated: '2026-12-30',
+    guideOnly: true,
+    guideOnlyLocales: ['en'],
+    guideLabel: 'Split PDF guide',
   },
   {
     slug: 'jpg-to-pdf',
