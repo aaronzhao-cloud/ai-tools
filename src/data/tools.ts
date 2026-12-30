@@ -315,14 +315,14 @@ export const tools: Tool[] = [
     brandHtml: 'Trivia<span>Star</span>',
     title: 'World Trivia Quiz — Free General Knowledge Game, 6 Languages',
     description:
-      'Test your general knowledge across geography, science, history, arts and sports. Timed 10-question rounds, instant explanations, 6 languages, no signup.',
-    h1: 'Quick-fire trivia: 10 questions, 5 topics, 6 languages',
+      'Test your general knowledge across geography, science, history, arts and sports. Timed 5- or 10-question rounds, instant explanations, 6 languages, no signup.',
+    h1: 'Quick-fire trivia: 5 topics, 15-second rounds, 6 languages',
     intro:
-      'Pick a topic and race the clock. Every answer comes with a one-line explanation you can remember. Play in English, 简体中文, Español, Deutsch, Français or 日本語 — best scores are saved in your browser.',
+      'Pick a topic or a mixed 10-question challenge and race the clock. Every answer comes with a one-line explanation you can remember. Play in English, Spanish, German, French, Japanese or Simplified Chinese — best scores are saved in your browser.',
     steps: [
-      'Choose a language, then pick a topic or play mixed.',
-      'Answer 10 questions before the 15-second timer runs out — speed and streaks add bonus points.',
-      'See your score, review every answer, and share the result.',
+      'Choose a quiz language, then pick a topic (5 questions) or the mixed challenge (10 questions).',
+      'Answer before the 15-second timer for each question runs out — correct answers earn 100 points plus up to 50 for speed.',
+      'See your score, review every answer and explanation, and copy the result to share.',
     ],
     faq: [
       {
@@ -334,15 +334,34 @@ export const tools: Tool[] = [
         a: 'English, Simplified Chinese, Spanish, German, French and Japanese. Translations were produced with AI assistance and may still contain wording a native speaker would polish.',
       },
       {
+        q: 'How many questions are in the quiz?',
+        a: 'The bank has 40 questions: 8 in each of 5 topics (Geography, Science, History, Arts and Sports). A single-topic round draws 5 questions; the mixed challenge draws 10, two from each topic.',
+      },
+      {
         q: 'How is my score calculated?',
-        a: 'Each correct answer earns 100 points plus up to 50 for speed, and a streak of three or more adds a bonus. Your best score per topic is kept in your browser only.',
+        a: 'Each correct answer earns 100 points plus up to 50 for speed. A streak of three or more correct answers adds 10 per consecutive answer, capped at 50 bonus points. A wrong answer or timeout resets the streak and scores 0 for that question.',
+      },
+      {
+        q: 'Can I use the keyboard?',
+        a: 'Yes. Press A–D or 1–4 to pick an answer and Enter to move to the next question. Keyboard shortcuts are ignored while the language menu is focused.',
+      },
+      {
+        q: 'Does the timer pause if I switch tabs?',
+        a: 'No. Each 15-second countdown is based on elapsed time, so switching tabs does not pause it. Keep the tab visible while a round is running.',
+      },
+      {
+        q: 'Where are my best scores stored?',
+        a: 'Only in this browser using local storage. Your best score per topic (including the mixed challenge) and your chosen quiz language stay on the device; there is no account and no score upload. Clearing site data removes them.',
       },
       {
         q: 'Can I play offline?',
-        a: 'After the page has loaded, yes — the whole question bank is part of the page.',
+        a: 'Yes, while the page stays open — the whole question bank is already loaded in the page. Reloading while offline depends on your browser cache.',
       },
     ],
-    updated: '2026-12-20',
+    updated: '2026-12-30',
+    guideOnly: true,
+    guideOnlyLocales: ['en'],
+    guideLabel: 'Trivia quiz guide',
   },
   {
     slug: 'claude-code',

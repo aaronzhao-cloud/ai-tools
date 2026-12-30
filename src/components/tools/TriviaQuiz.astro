@@ -8,7 +8,7 @@ const { locale } = Astro.props;
 ---
 <div id="tq" class="tq" data-pro-url={proUrl} data-locale={locale}>
   <div class="tq-top">
-    <label class="opt" for="tq-lang">Language / 语言</label>
+    <label id="tq-lang-label" class="opt" for="tq-lang">Language</label>
     <select id="tq-lang" aria-label="Language">
       <option value="en">English</option>
       <option value="zh">简体中文</option>
@@ -161,6 +161,7 @@ const { locale } = Astro.props;
   const $ = (id: string) => document.getElementById(id) as any;
   const root = $('tq');
   const langSel: HTMLSelectElement = $('tq-lang');
+  const langLabelEl: HTMLElement = $('tq-lang-label');
   const startSec: HTMLElement = $('tq-start');
   const pickTitle: HTMLElement = $('tq-pick');
   const topicsEl: HTMLElement = $('tq-topics');
@@ -201,6 +202,7 @@ const { locale } = Astro.props;
   // ---- UI text in 6 languages ----
   const UI: Record<Lang, Record<string, string>> = {
     en: {
+      langLabel: 'Quiz language',
       pick: 'Pick a topic', mixed: 'Mixed challenge', mixedSub: '10 questions · all topics', nQuestions: '{n} questions',
       best: 'Best {n}', noBest: 'No best yet', qOf: 'Question {i} / {n}', score: 'Score {n}', streak: '🔥 {n} in a row',
       correct: 'Correct!', wrong: 'Not quite', timeUp: 'Time’s up!', answerWas: 'Answer: {a}', points: '+{n} pts',
@@ -215,6 +217,7 @@ const { locale } = Astro.props;
       tGeography: 'Geography', tScience: 'Science', tHistory: 'History', tArts: 'Arts', tSports: 'Sports',
     },
     zh: {
+      langLabel: '题目语言',
       pick: '选个类别开始', mixed: '混合挑战', mixedSub: '10 题 · 覆盖全部类别', nQuestions: '{n} 题',
       best: '最高分 {n}', noBest: '暂无记录', qOf: '第 {i} / {n} 题', score: '得分 {n}', streak: '🔥 连对 {n} 题',
       correct: '答对了！', wrong: '差一点', timeUp: '时间到！', answerWas: '正确答案：{a}', points: '+{n} 分',
@@ -229,6 +232,7 @@ const { locale } = Astro.props;
       tGeography: '地理', tScience: '科学', tHistory: '历史', tArts: '艺术', tSports: '体育',
     },
     es: {
+      langLabel: 'Idioma del quiz',
       pick: 'Elige un tema', mixed: 'Reto mixto', mixedSub: '10 preguntas · todos los temas', nQuestions: '{n} preguntas',
       best: 'Mejor: {n}', noBest: 'Sin récord aún', qOf: 'Pregunta {i} / {n}', score: 'Puntos {n}', streak: '🔥 {n} seguidas',
       correct: '¡Correcto!', wrong: 'Casi', timeUp: '¡Se acabó el tiempo!', answerWas: 'Respuesta: {a}', points: '+{n} pts',
@@ -243,6 +247,7 @@ const { locale } = Astro.props;
       tGeography: 'Geografía', tScience: 'Ciencia', tHistory: 'Historia', tArts: 'Arte', tSports: 'Deportes',
     },
     de: {
+      langLabel: 'Quiz-Sprache',
       pick: 'Wähle ein Thema', mixed: 'Gemischte Runde', mixedSub: '10 Fragen · alle Themen', nQuestions: '{n} Fragen',
       best: 'Bestwert {n}', noBest: 'Noch kein Rekord', qOf: 'Frage {i} / {n}', score: 'Punkte {n}', streak: '🔥 {n} in Folge',
       correct: 'Richtig!', wrong: 'Leider falsch', timeUp: 'Zeit um!', answerWas: 'Antwort: {a}', points: '+{n} Pkt.',
@@ -257,6 +262,7 @@ const { locale } = Astro.props;
       tGeography: 'Geografie', tScience: 'Wissenschaft', tHistory: 'Geschichte', tArts: 'Kunst', tSports: 'Sport',
     },
     fr: {
+      langLabel: 'Langue du quiz',
       pick: 'Choisis un thème', mixed: 'Défi mixte', mixedSub: '10 questions · tous les thèmes', nQuestions: '{n} questions',
       best: 'Record : {n}', noBest: 'Pas encore de record', qOf: 'Question {i} / {n}', score: 'Score {n}', streak: '🔥 {n} d’affilée',
       correct: 'Bravo !', wrong: 'Presque !', timeUp: 'Temps écoulé !', answerWas: 'Réponse : {a}', points: '+{n} pts',
@@ -271,6 +277,7 @@ const { locale } = Astro.props;
       tGeography: 'Géographie', tScience: 'Sciences', tHistory: 'Histoire', tArts: 'Arts', tSports: 'Sport',
     },
     ja: {
+      langLabel: 'クイズの言語',
       pick: 'ジャンルを選ぼう', mixed: 'ミックス挑戦', mixedSub: '10問・全ジャンル', nQuestions: '{n}問',
       best: 'ベスト {n}', noBest: '記録なし', qOf: '第{i}問 / {n}', score: 'スコア {n}', streak: '🔥 {n}連続正解',
       correct: '正解！', wrong: '残念！', timeUp: '時間切れ！', answerWas: '正解：{a}', points: '+{n}点',
@@ -339,6 +346,7 @@ const { locale } = Astro.props;
 
   function applyStatic() {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+    langLabelEl.textContent = t('langLabel');
     pickTitle.textContent = t('pick');
     kbdEl.textContent = t('keyboard');
     nextBtn.textContent = t('next');
@@ -584,7 +592,19 @@ const { locale } = Astro.props;
       await navigator.clipboard.writeText(lastShare);
       ok = true;
     } catch {
-      /* ignore */
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = lastShare;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch {
+        ok = false;
+      }
     }
     copyBtn.textContent = ok ? t('copied') : t('copy');
     setTimeout(() => (copyBtn.textContent = t('copy')), 1600);

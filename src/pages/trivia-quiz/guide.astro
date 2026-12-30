@@ -1,0 +1,180 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolGuidePage from '../../components/ToolGuidePage.astro';
+import { toolBySlug } from '../../data/tools';
+import { site } from '../../config/site';
+
+const tool = toolBySlug('trivia-quiz')!;
+const canonical = `${site.domain}/trivia-quiz/guide/`;
+const title = 'How to Play World Trivia Quiz — Rules, Scoring & FAQ 2026';
+const description =
+  'See how World Trivia Quiz rounds work: 5 topics, 5- or 10-question timed rounds, scoring, six languages, keyboard controls and browser-only scores.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: canonical,
+      isPartOf: { '@type': 'WebSite', name: site.name, url: site.domain },
+      breadcrumb: { '@id': `${canonical}#breadcrumb` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: tool.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      '@type': 'HowTo',
+      name: 'How to play World Trivia Quiz',
+      totalTime: 'PT3M',
+      step: tool.steps.map((s, i) => ({
+        '@type': 'HowToStep',
+        position: i + 1,
+        text: s,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonical}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.domain}/` },
+        { '@type': 'ListItem', position: 2, name: 'World Trivia Quiz', item: `${site.domain}/trivia-quiz/` },
+        { '@type': 'ListItem', position: 3, name: 'Trivia quiz guide', item: canonical },
+      ],
+    },
+  ],
+};
+
+const facts = [
+  { label: 'Runs in', value: 'Your browser', note: 'No account or uploads' },
+  { label: 'Question bank', value: '40 questions', note: '8 questions in each of 5 topics' },
+  { label: 'Languages', value: '6', note: 'Questions and interface translated' },
+  { label: 'Price', value: '$0', note: 'Ad-supported, no signup' },
+];
+
+const sections = [
+  {
+    id: 'how-to-play',
+    title: 'How to play a round',
+    paragraphs: [
+      'World Trivia Quiz is a timed multiple-choice game. Pick one of five topics for a five-question round, or choose the mixed challenge for ten questions drawn from every topic. Each question has four answers, a 15-second countdown and a one-line explanation that appears after you answer.',
+    ],
+    steps: tool.steps,
+    note: 'After a round ends you can review every question, see the correct answer, copy a short result line, or replay the same topic.',
+  },
+  {
+    id: 'topics',
+    title: 'Topics, question counts and round length',
+    paragraphs: [
+      'The bank contains 40 questions: eight each for Geography, Science, History, Arts and Sports. A topic round shuffles those eight and draws five. The mixed challenge shuffles each topic and takes two questions from each, for ten in total. Answer choices are shuffled on every round, so the correct letter changes.',
+    ],
+    table: {
+      head: ['Mode', 'Questions', 'How they are drawn'],
+      rows: [
+        ['Geography / Science / History / Arts / Sports', '5', "Five shuffled questions from that topic's eight."],
+        ['Mixed challenge', '10', 'Two shuffled questions from each of the five topics, then the ten are shuffled again.'],
+        ['Each question', '15 seconds', 'The countdown starts when the question appears and runs once per question.'],
+      ],
+    },
+  },
+  {
+    id: 'scoring',
+    title: 'Scoring, streaks and grades',
+    bullets: [
+      'A correct answer is worth 100 points plus a speed bonus of up to 50 points, scaled by how much of the 15-second timer is left.',
+      'A streak of three or more correct answers adds 10 bonus points per consecutive answer, capped at 50. A wrong answer or timeout resets the streak to zero.',
+      'The score meter is 1,000 points for a five-question round and 2,000 for a ten-question round. Grade labels are based on the share of that meter: Legend at 80% or more, Expert at 60%, Solid Player at 35%, and Curious Rookie below that.',
+      'Your best score is kept separately for each topic and for the mixed challenge. It updates only when you beat your previous score.',
+    ],
+  },
+  {
+    id: 'languages',
+    title: 'Six quiz languages',
+    paragraphs: [
+      'The language menu switches both the interface and all 40 questions between English, Simplified Chinese, Spanish, German, French and Japanese. You can change the language from the start screen at any time; your chosen language is remembered on this device.',
+      'Translations were produced with AI assistance and may contain wording a native speaker would polish. Best scores are stored per topic rather than per language, so switching languages keeps your existing records.',
+    ],
+  },
+  {
+    id: 'keyboard',
+    title: 'Keyboard and mobile controls',
+    bullets: [
+      'Press A–D or 1–4 to choose an answer. After answering, press Enter to go to the next question or see the results.',
+      'Keyboard shortcuts are ignored while the language menu is focused, so choosing a language will not accidentally answer a question.',
+      'On a phone or tablet, tap an answer and then tap Next. The layout stacks the answer buttons and result ring for narrower screens.',
+      'The Copy result button copies your score, correct count and the page link when clipboard access is available; otherwise the page tries a built-in copy fallback.',
+    ],
+  },
+  {
+    id: 'privacy',
+    title: 'What stays on your device',
+    paragraphs: [
+      'The quiz runs entirely in the browser. There is no account, no sign-in and no score upload. Your best scores and quiz language are stored in this browser using local storage, under the keys tq.best.v1 and tq.lang.v1.',
+      "The question bank is part of the loaded page, so answers are not sent to a server while you play. Analytics and ads are only loaded after you accept the cookie banner; the quiz works without them. Clearing this site's browser data removes your saved scores and language choice.",
+    ],
+    note: 'This page is an independent guide for the Aivista trivia game. It is not affiliated with Sporcle, JetPunk, Britannica or any other quiz site.',
+  },
+  {
+    id: 'verify',
+    title: 'How to check that play stays local',
+    steps: [
+      'Open your browser Developer Tools (F12 or Inspect) and select the Network tab, then clear the request list.',
+      "Pick a topic and answer a couple of questions. You may see the site's own static scripts load, but no request should send your answers or question choices.",
+      'To test offline play, let the page finish loading, switch the Network tab to Offline and start a round without reloading. The quiz continues because the questions are already in the page.',
+    ],
+  },
+  {
+    id: 'limits',
+    title: 'Limits and honest notes',
+    bullets: [
+      'The bank has 40 questions. Rounds are shuffled, but you may see familiar questions if you play many times.',
+      'There is no difficulty setting, daily challenge, multiplayer mode or public leaderboard — this is a quick solo quiz.',
+      'Explanations are short one-line facts, not full articles or citations. If a question is disputed, check a reliable reference before relying on it.',
+      'Each question has a fixed 15-second timer and switching tabs does not pause it. For a slower study session, use a quiz format without a timer.',
+      'The interface and questions are available in six languages; translations are AI-assisted and can be improved by native speakers.',
+    ],
+  },
+];
+
+const sources = [
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage',
+    label: 'MDN — Window.localStorage',
+    note: 'how the browser stores best scores and the chosen quiz language',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event',
+    label: 'MDN — Element: keydown event',
+    note: 'how A–D, 1–4 and Enter keyboard controls are handled',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/writeText',
+    label: 'MDN — Clipboard: writeText()',
+    note: 'how Copy result writes the score line to the clipboard',
+  },
+];
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
+  <ToolGuidePage
+    slug="trivia-quiz"
+    toolName="World Trivia Quiz"
+    eyebrow="Trivia game guide"
+    title={title}
+    lead="World Trivia Quiz is a browser-only round of 5 or 10 multiple-choice questions across five topics. This guide covers round length, scoring, the six languages, keyboard controls and what stays in your browser."
+    updated="December 30, 2026"
+    facts={facts}
+    sections={sections}
+    faq={tool.faq}
+    sources={sources}
+    ctaTitle="Ready to test your general knowledge?"
+    ctaText="Pick a topic or try the mixed challenge — five questions, 15 seconds each, no signup."
+    ctaLabel="Play World Trivia Quiz"
+  />
+</BaseLayout>
