@@ -335,7 +335,7 @@ export const tools: Tool[] = [
     brand: 'DateCalc',
     brandHtml: 'Date<span>Calc</span>',
     guideOnly: true,
-    guideOnlyLocales: ['en', 'id', 'pt'],
+    guideOnlyLocales: ['en', 'id', 'pt', 'vi'],
     guideLabel: 'Date calculator guide',
     title: 'Date Calculator — Days Between Dates & Add or Subtract Days',
     description:

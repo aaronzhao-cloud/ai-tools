@@ -15,12 +15,13 @@ const stripLangWords = (x: string) => {
 
 test('pt date-calculator: Portuguese homepage uses guide-only mode; other locales keep legacy layout', () => {
   const tool = toolBySlug('date-calculator')!;
-  assert.deepEqual(tool.guideOnlyLocales, ['en', 'id', 'pt']);
+  assert.deepEqual(tool.guideOnlyLocales, ['en', 'id', 'pt', 'vi']);
   assert.equal(isGuideMode(tool, 'en'), true);
   assert.equal(isGuideMode(tool, 'id'), true);
   assert.equal(isGuideMode(tool, 'pt'), true);
   assert.equal(isGuideMode(tool, 'de'), false);
-  assert.equal(isGuideMode(tool, 'vi'), false);
+  assert.equal(isGuideMode(tool, 'vi'), true);
+  assert.equal(isGuideMode(tool, 'fr'), false);
 
   const pt = JSON.parse(read('src/i18n/tools/pt.json'))['date-calculator'];
   assert.equal(pt.guideLabel, 'Guia da calculadora de datas');
@@ -74,7 +75,7 @@ test('pt date-calculator: Portuguese guide page has WebPage, FAQPage, HowTo, Bre
   assert.match(src, /locale="pt"/);
   assert.match(src, /homeHref="\/pt\/"/);
   assert.match(src, /toolHref="\/pt\/date-calculator\/"/);
-  assert.match(src, /availableLocales=\{\['en', 'id', 'pt'\]\}/);
+  assert.match(src, /availableLocales=\{\['en', 'id', 'pt', 'vi'\]\}/);
   assert.match(src, /localizeTool\(toolBySlug\('date-calculator'\)!, 'pt'\)/);
   // localized guide chrome labels, not English leftovers
   assert.match(src, /home: 'Início'/);
@@ -146,8 +147,8 @@ test('pt date-calculator: built Portuguese page is guide-only, guide is indexabl
   // other locales intentionally keep the legacy layout until their own pass
   const de = read('dist/de/date-calculator/index.html');
   assert.match(de, /"@type":"FAQPage"/);
-  const vi = read('dist/vi/date-calculator/index.html');
-  assert.match(vi, /"@type":"FAQPage"/);
+  const it = read('dist/it/date-calculator/index.html');
+  assert.match(it, /"@type":"FAQPage"/);
 
   const sitemap = read('dist/sitemap-0.xml');
   assert.ok(sitemap.includes('https://aivista.app/pt/date-calculator/guide/'));

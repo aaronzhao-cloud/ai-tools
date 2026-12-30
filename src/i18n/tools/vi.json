@@ -138,38 +138,67 @@
     ]
   },
   "date-calculator": {
-    "name": "Công cụ đếm ngày",
-    "title": "Công cụ đếm ngày online — tính số ngày giữa hai ngày",
-    "description": "Công cụ đếm ngày miễn phí: tính số ngày, tuần và ngày trong tuần giữa hai ngày hoặc cộng và trừ ngày từ bất kỳ ngày nào. Chạy ngay trong trình duyệt — không cần đăng ký.",
-    "h1": "Công cụ đếm ngày: tính số ngày giữa hai ngày",
-    "intro": "Chọn ngày bắt đầu và ngày kết thúc để xem chính xác số ngày, tuần và ngày trong tuần giữa chúng hoặc cộng và trừ số ngày từ bất kỳ ngày nào. Các phép tính sử dụng ngày theo lịch đơn giản — không có múi giờ, không cần đăng ký, không có gì rời khỏi thiết bị của bạn.",
+    "name": "Công cụ tính ngày",
+    "title": "Công cụ tính ngày online miễn phí — đếm ngày giữa hai ngày",
+    "description": "Tính số ngày, tuần và ngày làm việc giữa hai ngày, hoặc cộng trừ ngày từ bất kỳ ngày nào. Miễn phí, chạy ngay trong trình duyệt, không cần đăng ký.",
+    "h1": "Tính số ngày giữa hai ngày và cộng, trừ ngày",
+    "intro": "Chọn ngày bắt đầu và ngày kết thúc để xem số ngày chênh lệch, số tuần và ngày lẻ, khoảng năm/tháng/ngày và số ngày làm việc (Thứ Hai–Thứ Sáu). Ô thứ hai cộng hoặc trừ ngày theo lịch cho bất kỳ ngày nào. Mọi phép tính chạy trong trình duyệt trên ngày theo lịch thuần — không dùng múi giờ, không cần đăng ký, không gửi dữ liệu đi đâu.",
     "steps": [
-      "Chọn ngày bắt đầu và ngày kết thúc.",
-      "Đọc tổng số ngày, tuần và ngày trong tuần giữa chúng.",
-      "Sử dụng hộp thứ hai để cộng hoặc trừ ngày của bất kỳ ngày nào."
+      "Chọn Ngày bắt đầu và Ngày kết thúc — trang mở sẵn với khoảng 30 ngày gần nhất.",
+      "Đọc tổng số ngày, số tuần và ngày lẻ, khoảng năm/tháng/ngày và số ngày làm việc (Thứ Hai–Thứ Sáu).",
+      "Trong Cộng hoặc trừ ngày, chọn ngày và số ngày rồi bấm Cộng ngày hoặc Trừ ngày."
     ],
     "faq": [
       {
-        "q": "Ngày được tính như thế nào?",
-        "a": "Sự khác biệt là số ngày theo lịch từ ngày bắt đầu đến ngày kết thúc (ngày kết thúc trừ đi ngày bắt đầu). Ví dụ: từ ngày 1 tháng 3 đến ngày 2 tháng 3 là 1 ngày."
+        "q": "Cách tính ngày giữa hai ngày như thế nào?",
+        "a": "Tổng số ngày là số ngày theo lịch từ ngày bắt đầu đến ngày kết thúc (ngày kết thúc trừ ngày bắt đầu). Ví dụ 1/3 đến 2/3 là 1 ngày, còn cùng một ngày là 0 ngày."
       },
       {
-        "q": "Cuối tuần có được tính không?",
-        "a": "Tổng số ngày bao gồm mỗi ngày. Dòng các ngày trong tuần chỉ tính từ Thứ Hai đến Thứ Sáu trong phạm vi (bao gồm cả hai ngày) và không biết về các ngày lễ."
+        "q": "Dòng ngày làm việc có tính cả ngày bắt đầu và ngày kết thúc không?",
+        "a": "Có. Dòng ngày làm việc đếm mọi ngày Thứ Hai đến Thứ Sáu từ ngày bắt đầu đến ngày kết thúc, gồm cả hai ngày. Một ngày Thứ Hai đơn lẻ cho 1 ngày làm việc; một ngày Thứ Bảy hoặc Chủ Nhật đơn lẻ cho 0. Ví dụ 14/12/2026 (Thứ Hai) đến 18/12/2026 (Thứ Sáu) là 4 ngày chênh lệch nhưng 5 ngày làm việc."
       },
       {
-        "q": "Nó có xử lý được năm nhuận không?",
-        "a": "Đúng. Ngày tháng được tính theo lịch thật nên ngày 29/2 được tính chính xác vào năm nhuận."
+        "q": "Công cụ có trừ ngày lễ không?",
+        "a": "Không. Dòng ngày làm việc chỉ bỏ Thứ Bảy và Chủ Nhật, không biết ngày lễ quốc gia hay ngày nghỉ của công ty. Nếu cần, bạn tự trừ ngày lễ sau khi xem kết quả."
       },
       {
-        "q": "Dữ liệu của tôi có được gửi đi đâu không?",
-        "a": "Không. Tất cả các phép tính diễn ra trong trình duyệt của bạn bằng JavaScript; không có gì được tải lên."
+        "q": "Khoảng năm/tháng/ngày được tính thế nào?",
+        "a": "Dùng tháng tròn theo lịch và độ dài thật của từng tháng. Khi ngày kết thúc nhỏ hơn ngày bắt đầu, công cụ mượn độ dài tháng trước, nên khoảng cuối tháng có thể hiện 0 tháng cộng số ngày còn lại — ví dụ 31/1 đến 1/3/2026 cho 0 tháng 29 ngày."
       },
       {
-        "q": "Làm thế nào để đếm ngày online giữa hai ngày?",
-        "a": "Chọn ngày bắt đầu và ngày kết thúc — công cụ hiển thị ngay số ngày, tuần và ngày trong tuần giữa hai ngày, miễn phí và không cần đăng ký."
+        "q": "Có xử lý năm nhuận không?",
+        "a": "Có. Ngày được kiểm tra theo lịch thật: 29/2 được chấp nhận vào năm nhuận như 2024 và bị từ chối vào năm không nhuận như 2026. Từ 28/2 đến 1/3/2024 là 2 ngày."
+      },
+      {
+        "q": "Có tính múi giờ, giờ mùa hè hay giờ trong ngày không?",
+        "a": "Không. Công cụ so sánh ngày theo lịch thuần tại 0h UTC, nên số ngày giống nhau bất kể múi giờ hay thay đổi giờ mùa hè."
+      },
+      {
+        "q": "Nếu ngày kết thúc trước ngày bắt đầu thì sao?",
+        "a": "Công cụ hiện “Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.” và ẩn kết quả. Hãy đổi để ngày sớm hơn làm ngày bắt đầu, kết quả đầy đủ kể cả ngày làm việc sẽ hiện lại."
+      },
+      {
+        "q": "Cộng, trừ ngày có bỏ qua cuối tuần hay ngày lễ không?",
+        "a": "Không. Cộng ngày và Trừ ngày đi theo ngày theo lịch, gồm cả cuối tuần và ngày lễ. Ví dụ 20/12/2026 cộng 30 ngày là 19/1/2027, trừ 20 ngày là 30/11/2026. Khi cần đếm Thứ Hai–Thứ Sáu hãy dùng dòng ngày làm việc ở ô đầu."
+      },
+      {
+        "q": "Dữ liệu của tôi có bị gửi đi đâu không và dùng ngoại tuyến được không?",
+        "a": "Không. Mọi phép tính chạy bằng JavaScript trong thẻ trình duyệt; ngày bạn chọn không bao giờ được tải lên và không cần tài khoản. Sau khi trang và các tệp script tải xong, công cụ vẫn hoạt động khi ngắt mạng."
+      },
+      {
+        "q": "Tôi có thể đếm ngày online giữa hai ngày mà không cần đăng ký không?",
+        "a": "Có. Chọn ngày bắt đầu và ngày kết thúc — công cụ hiện ngay tổng số ngày, tuần và ngày lẻ, khoảng năm/tháng/ngày và số ngày làm việc. Miễn phí, không cần đăng ký, không giới hạn số lần dùng."
+      },
+      {
+        "q": "Có cần bấm nút Tính hay dùng phím tắt không?",
+        "a": "Không cần bấm nút: kết quả tự cập nhật khi bạn đổi ngày. Trên trang tiếng Việt có hàng nút gợi ý nhanh phía trên: 30 ngày qua, 30 ngày tới, Tháng này, Cộng 30 ngày, Trừ 7 ngày — bấm là điền sẵn ngày theo ngày hôm nay."
+      },
+      {
+        "q": "Trang này khác gì các công cụ tính ngày khác?",
+        "a": "Điểm khác là trang tính ngay trong trình duyệt: ngày không được tải lên máy chủ, không cần tài khoản và không giới hạn số lần dùng. Đổi lại, công cụ chỉ làm số học ngày theo lịch: không quy đổi múi giờ, không cộng kiểu “thêm 2 tháng” và không có chế độ hàng loạt hay API."
       }
-    ]
+    ],
+    "guideLabel": "Hướng dẫn công cụ tính ngày"
   },
   "trivia-quiz": {
     "name": "Câu đố đố vui về thế giới",

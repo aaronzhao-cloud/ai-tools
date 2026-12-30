@@ -1,0 +1,227 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ToolGuidePage from '../../../components/ToolGuidePage.astro';
+import { toolBySlug } from '../../../data/tools';
+import { localizeTool } from '../../../i18n/tools/index';
+import { site } from '../../../config/site';
+
+const tool = localizeTool(toolBySlug('date-calculator')!, 'vi');
+const canonical = `${site.domain}/vi/date-calculator/guide/`;
+const title = 'Hướng dẫn công cụ tính ngày — cách đếm ngày và ngày làm việc';
+const description =
+  'Cách công cụ tính ngày trong trình duyệt đếm ngày, tuần, ngày làm việc, khoảng năm/tháng/ngày và cách xử lý cuối tháng, năm nhuận, cộng trừ ngày.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: canonical,
+      inLanguage: 'vi',
+      isPartOf: { '@type': 'WebSite', name: site.name, url: site.domain },
+      breadcrumb: { '@id': `${canonical}#breadcrumb` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: tool.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      '@type': 'HowTo',
+      name: 'Cách đếm ngày giữa hai ngày và cộng hoặc trừ ngày',
+      totalTime: 'PT1M',
+      step: tool.steps.map((s, i) => ({
+        '@type': 'HowToStep',
+        position: i + 1,
+        text: s,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonical}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${site.domain}/vi/` },
+        { '@type': 'ListItem', position: 2, name: 'Công cụ tính ngày', item: `${site.domain}/vi/date-calculator/` },
+        { '@type': 'ListItem', position: 3, name: 'Hướng dẫn công cụ tính ngày', item: canonical },
+      ],
+    },
+  ],
+};
+
+const facts = [
+  { label: 'Chạy trên', value: 'Trình duyệt của bạn', note: 'JavaScript thuần, không máy chủ' },
+  { label: 'Ngày gửi lên', value: 'Không', note: 'Tính ngay trong thẻ trình duyệt' },
+  { label: 'Ngày làm việc', value: 'Thứ Hai đến Thứ Sáu', note: 'Tính cả ngày đầu và ngày cuối' },
+  { label: 'Giá', value: 'Miễn phí', note: 'Không cần đăng ký hay email' },
+];
+
+const sections = [
+  {
+    id: 'steps',
+    title: 'Cách đếm ngày giữa hai ngày',
+    paragraphs: [
+      'Công cụ tính ngày có hai khung riêng. Khung đầu tính khoảng cách giữa ngày bắt đầu và ngày kết thúc. Khung thứ hai cộng hoặc trừ một số ngày vào một ngày bất kỳ. Cả hai chạy giống nhau trên máy tính và điện thoại, tính ngay trong trình duyệt và không gửi gì lên máy chủ.',
+      'Khi mở trang, ngày kết thúc đã được điền sẵn là hôm nay và ngày bắt đầu là 30 ngày trước, nên kết quả hiện ngay. Trên trang tiếng Việt có hàng nút gợi ý nhanh phía trên khung đầu: 30 ngày qua, 30 ngày tới và Tháng này. Đổi một trong hai ngày hoặc bấm nút gợi ý là kết quả được tính lại ngay — khung đầu không có nút Tính riêng.',
+    ],
+    steps: tool.steps,
+    note: 'Nếu một trong hai ngày còn trống, trang hiện “Hãy chọn cả hai ngày trước.”. Nếu ngày kết thúc trước ngày bắt đầu, trang hiện “Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.” và ẩn kết quả cho đến khi thứ tự ngày đúng.',
+  },
+  {
+    id: 'results',
+    title: 'Mỗi dòng kết quả có nghĩa gì',
+    paragraphs: [
+      'Khung kết quả hiện một con số lớn và ba dòng bên dưới. Mỗi dòng trả lời một câu hỏi khác nhau, nên nên xem kỹ từng dòng đang đếm gì.',
+    ],
+    table: {
+      head: ['Dòng', 'Hiển thị gì', 'Ví dụ: 20/12/2026 đến 30/12/2026'],
+      rows: [
+        ['Tổng số ngày', 'Số ngày theo lịch từ ngày bắt đầu đến ngày kết thúc (kết thúc trừ bắt đầu). Cùng một ngày hiện 0 ngày.', '10 ngày'],
+        ['Tuần và ngày', 'Tổng số ngày chia thành tuần tròn (7 ngày) cộng số ngày lẻ còn lại.', '1 tuần và 3 ngày'],
+        ['Năm, tháng, ngày', 'Tháng tròn theo lịch và độ dài thật của các tháng giữa hai ngày.', '0 năm, 0 tháng, 10 ngày'],
+        ['Ngày làm việc (Thứ Hai–Thứ Sáu)', 'Mọi ngày Thứ Hai đến Thứ Sáu từ ngày bắt đầu đến ngày kết thúc, tính cả hai ngày. Thứ Bảy, Chủ Nhật và ngày lễ không được tính.', '8 ngày làm việc (Thứ Hai–Thứ Sáu)'],
+      ],
+    },
+    note: 'Một ví dụ khác để đối chiếu: từ 01/01/2026 đến 15/02/2026 cho 45 ngày, tức 6 tuần 3 ngày / 0 năm, 1 tháng, 14 ngày, với 32 ngày làm việc.',
+  },
+  {
+    id: 'weekdays',
+    title: 'Ngày làm việc và tổng số ngày — đâu là khác biệt',
+    paragraphs: [
+      'Dòng tổng số ngày là chênh lệch thông thường: đếm mọi ngày trong khoảng, kể cả cuối tuần. Dòng ngày làm việc giống như bảng chấm công: đếm Thứ Hai đến Thứ Sáu trong khoảng và tính cả ngày bắt đầu lẫn ngày kết thúc.',
+      'Vì tính cả hai đầu, số ngày làm việc có thể lớn hơn tổng số ngày trong một khoảng ngắn nằm trong cùng tuần. Ví dụ từ Thứ Hai 14/12/2026 đến Thứ Sáu 18/12/2026 là 4 ngày chênh lệch nhưng 5 ngày làm việc. Một ngày Thứ Hai đơn lẻ hiện 1 ngày làm việc; một ngày Thứ Bảy hoặc Chủ Nhật đơn lẻ hiện 0.',
+    ],
+    bullets: [
+      'Cuối tuần: Thứ Bảy và Chủ Nhật chỉ bị bỏ qua ở dòng ngày làm việc.',
+      'Ngày lễ: không được trừ. Công cụ không có lịch ngày lễ của Việt Nam hay bất kỳ quốc gia nào, nên nếu cần bạn hãy tự trừ ngày lễ và ngày nghỉ của công ty.',
+      'Ngày bị đảo: nếu ngày kết thúc trước ngày bắt đầu, kết quả bị ẩn và có thông báo yêu cầu đặt ngày sớm hơn trước. Đổi hai ngày để xem kết quả đầy đủ.',
+      'Giờ: không được tính. Các ngày được so sánh như ngày trọn theo lịch.',
+    ],
+  },
+  {
+    id: 'monthends',
+    title: 'Cuối tháng, năm nhuận và khoảng theo lịch',
+    paragraphs: [
+      'Mỗi tháng có độ dài khác nhau, nên dòng năm/tháng/ngày dùng tháng tròn theo lịch và mượn độ dài tháng trước khi cần. Nếu số ngày kết thúc nhỏ hơn số ngày bắt đầu, khoảng cách hiện thành ít tháng hơn cộng số ngày còn lại, thay vì số ngày âm.',
+      'Các ví dụ cuối tháng đã được kiểm tra bằng chính công cụ: 31/1 đến 1/3/2026 cho 0 tháng 29 ngày (2026 không nhuận); 31/3 đến 30/4/2026 cho 0 tháng 30 ngày; 31/1/2024 đến 5/3/2024 cho 1 tháng 3 ngày vì tháng 2/2024 có 29 ngày.',
+      'Năm nhuận theo lịch thật: ngày 29/2 được chấp nhận vào năm nhuận như 2024 và bị từ chối vào năm như 2026. Từ 28/2 đến 1/3/2024 là 2 ngày. Ô ngày dùng định dạng năm-tháng-ngày, và công cụ so sánh ngày tại 0h UTC nên thay đổi giờ mùa hè không cộng hay trừ ngày.',
+    ],
+  },
+  {
+    id: 'addsubtract',
+    title: 'Cộng hoặc trừ ngày vào một ngày',
+    paragraphs: [
+      'Khung thứ hai, Cộng hoặc trừ ngày, hỏi một ngày gốc và số ngày. Bấm Cộng ngày để tiến hoặc Trừ ngày để lùi, ngày kết quả hiện theo định dạng năm-tháng-ngày. Mặc định ngày gốc là hôm nay và số ngày là 30; bấm một trong hai nút để xem kết quả. Trên trang tiếng Việt có hai nút Cộng 30 ngày và Trừ 7 ngày, lấy ngày hôm nay làm mốc.',
+      'Hai nút đi theo ngày theo lịch, nên cuối tuần và ngày lễ vẫn được tính. Muốn tìm ngày sau 45 ngày, nhập 45 rồi bấm Cộng ngày. Muốn lùi 7 ngày, nhập 7 rồi bấm Trừ ngày. Qua tháng hoặc qua năm vẫn hoạt động bình thường: 20/12/2026 cộng 30 ngày là 19/1/2027, trừ 20 ngày là 30/11/2026.',
+    ],
+    note: 'Chỉ dùng ngày trọn. Không có nút riêng để cộng tháng hay năm; muốn vậy hãy tính trước số ngày tương ứng hoặc so với dòng năm/tháng/ngày ở khung đầu.',
+  },
+  {
+    id: 'privacy',
+    title: 'Vì sao ngày của bạn ở lại trên thiết bị',
+    paragraphs: [
+      'Đây là trang tĩnh. Mọi phép tính dùng đối tượng ngày của JavaScript ngay trong thẻ trình duyệt, với các hàm có sẵn trong trang. Ngày bạn chọn không bao giờ được gửi tới aivista.app hay bất kỳ máy chủ nào khác, và không cần tài khoản hay email.',
+      'Như mọi trang web, trang tải các tệp tĩnh của chính nó. Phân tích và quảng cáo chỉ được tải sau khi bạn chấp nhận banner cookie của trang, và công cụ vẫn hoạt động nếu không có chúng.',
+    ],
+  },
+  {
+    id: 'verify',
+    title: 'Cách tự kiểm tra rằng không có ngày nào bị gửi đi',
+    steps: [
+      'Mở Developer Tools của trình duyệt (F12 hoặc Kiểm tra), chọn thẻ Network và xóa danh sách yêu cầu.',
+      'Chọn hai ngày rồi bấm Cộng ngày. Quan sát danh sách: có thể thấy tệp JavaScript của trang được tải, nhưng không được có yêu cầu nào mang ngày bạn đã nhập.',
+      'Để chắc chắn hơn, tải lại trang một lần cho script vào bộ nhớ đệm, chuyển thẻ Network sang Offline rồi đổi ngày lần nữa. Kết quả vẫn cập nhật bình thường.',
+    ],
+  },
+  {
+    id: 'troubleshooting',
+    title: 'Trục trặc thường gặp và giới hạn thực tế',
+    bullets: [
+      '“Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.” — ngày kết thúc đang trước ngày bắt đầu. Đổi hai ngày để xem khoảng cách.',
+      '“Hãy chọn cả hai ngày trước.” — một trong hai ô ngày đang trống. Điền cả hai để xem kết quả.',
+      'Số ngày làm việc không khớp bảng chấm công — dòng ngày làm việc tính cả ngày bắt đầu và ngày kết thúc, không trừ ngày lễ. Hãy tự trừ ngày lễ của bạn.',
+      'Dòng năm/tháng/ngày trông lạ vào cuối tháng — đó là chủ ý: công cụ mượn độ dài thật của tháng trước, nên 31/1 đến 1/3 hiện 0 tháng 29 ngày chứ không phải số ngày âm.',
+      'Ngày ở định dạng khác bị từ chối — ô ngày dùng bộ chọn ngày gốc của trình duyệt và lưu giá trị theo dạng năm-tháng-ngày. Hãy chọn trên lịch hoặc nhập năm-tháng-ngày.',
+      'Không có quy đổi múi giờ hay đếm giờ — công cụ chỉ làm việc với ngày theo lịch thuần. Với giờ hoặc khoảng thời gian theo giờ, hãy dùng công cụ thời gian chuyên dụng.',
+    ],
+  },
+  {
+    id: 'limits',
+    title: 'Khi nào nên dùng công cụ khác',
+    bullets: [
+      'Cần cộng hoặc trừ chỉ ngày làm việc, bỏ cuối tuần? Hãy dùng dòng ngày làm việc cho khoảng cách hoặc ứng dụng lịch có quy tắc ngày làm việc.',
+      'Cần đổi giờ hoặc so sánh múi giờ? Hãy dùng công cụ đổi múi giờ; trang này cố ý bỏ qua múi giờ.',
+      'Cần đếm ngược có giờ, phút, giây? Hãy dùng đồng hồ bấm giờ hoặc công cụ đếm ngược thay vì công cụ tính ngày.',
+      'Cần lên kế hoạch sự kiện lặp lại hay nhắc nhở? Hãy dùng ứng dụng lịch; trang này để kiểm tra nhanh số học ngày một cách riêng tư.',
+    ],
+  },
+];
+
+const sources = [
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date',
+    label: 'MDN — JavaScript Date',
+    note: 'cách ngày theo lịch được biểu diễn và so sánh trong trình duyệt',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/UTC',
+    label: 'MDN — Date.UTC()',
+    note: 'mốc 0h UTC để giờ mùa hè không làm thay đổi số ngày',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/date',
+    label: 'MDN — <input type="date">',
+    note: 'ô ngày gốc cho ngày bắt đầu, ngày kết thúc và ngày cộng trừ',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getUTCDay',
+    label: 'MDN — Date.prototype.getUTCDay()',
+    note: 'cách đọc thứ trong tuần để đếm Thứ Hai đến Thứ Sáu',
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  locale="vi"
+  canonical={canonical}
+  pathNoLocale="/date-calculator/guide/"
+  availableLocales={['en', 'id', 'pt', 'vi']}
+  jsonLd={jsonLd}
+>
+  <ToolGuidePage
+    slug="date-calculator"
+    toolName="Công cụ tính ngày"
+    homeHref="/vi/"
+    toolHref="/vi/date-calculator/"
+    eyebrow="Hướng dẫn công cụ tính ngày"
+    title={title}
+    lead="Công cụ tính ngày đếm số ngày theo lịch, số tuần, ngày làm việc và khoảng năm/tháng/ngày giữa hai ngày, sau đó cộng hoặc trừ ngày từ bất kỳ ngày nào ngay trong trình duyệt. Hướng dẫn này giải thích từng dòng kết quả, cách xử lý cuối tháng và năm nhuận, những gì dòng ngày làm việc không tính, giới hạn thực tế và cách tự kiểm tra rằng không có ngày nào bị gửi đi."
+    updated="30 tháng 12 năm 2026"
+    facts={facts}
+    sections={sections}
+    faq={tool.faq}
+    sources={sources}
+    labels={{
+      breadcrumb: 'Điều hướng',
+      home: 'Trang chủ',
+      guide: 'Hướng dẫn',
+      openTool: 'Mở công cụ {tool}',
+      checked: 'Đã kiểm tra ngày {date}',
+      quickFacts: 'Tóm tắt nhanh',
+      onThisPage: 'Trong trang này',
+      faq: 'Câu hỏi thường gặp',
+      sources: 'Nguồn tham khảo',
+      sourcesNote:
+        'Nguồn và hoạt động của công cụ được kiểm tra ngày {date}. Đây là hướng dẫn độc lập, không liên kết với các dự án được dẫn.',
+    }}
+    ctaTitle="Sẵn sàng đếm số ngày giữa hai ngày?"
+    ctaText="Chọn ngày bắt đầu và ngày kết thúc để xem tổng số ngày và ngày làm việc, hoặc cộng và trừ ngày — mọi thứ chạy ngay trong trình duyệt của bạn."
+    ctaLabel="Mở công cụ tính ngày"
+  />
+</BaseLayout>

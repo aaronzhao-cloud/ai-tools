@@ -29,6 +29,17 @@ const presetSets: Record<string, { label: string; aria: string; items: { id: str
       { id: 'sub7', label: 'Subtrair 7 dias' },
     ],
   },
+  vi: {
+    label: 'Chọn nhanh:',
+    aria: 'Nút gợi ý nhanh',
+    items: [
+      { id: 'last30', label: '30 ngày qua' },
+      { id: 'next30', label: '30 ngày tới' },
+      { id: 'month', label: 'Tháng này' },
+      { id: 'add30', label: 'Cộng 30 ngày' },
+      { id: 'sub7', label: 'Trừ 7 ngày' },
+    ],
+  },
 };
 const presetSet = presetSets[locale];
 ---
@@ -191,7 +202,7 @@ const presetSet = presetSets[locale];
   if (!baseEl.value) baseEl.value = formatYmd(now);
   updateDiff();
 
-  // 印尼语 / 葡萄牙语页快捷预设：一键套用常见日期范围/加减天数（按当前日期计算）。
+  // 印尼语 / 葡萄牙语 / 越南语页快捷预设：一键套用常见日期范围/加减天数（按当前日期计算）。
   document.querySelectorAll<HTMLButtonElement>('[data-dc-preset]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const today = parseYmd(todayYmd())!;

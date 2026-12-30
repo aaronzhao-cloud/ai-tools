@@ -207,13 +207,13 @@
       "resultDays": "{n} ngày",
       "weeksDays": "{w} tuần và {d} ngày",
       "calendarSpan": "{y} năm, {m} tháng, {d} ngày",
-      "businessDays": "{n} các ngày trong tuần (Thứ Hai–Thứ Sáu)",
-      "errorOrder": "Ngày kết thúc phải trùng hoặc sau ngày bắt đầu.",
-      "invalid": "Chọn cả hai ngày đầu tiên.",
+      "businessDays": "{n} ngày làm việc (Thứ Hai–Thứ Sáu)",
+      "errorOrder": "Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.",
+      "invalid": "Hãy chọn cả hai ngày trước.",
       "adjTitle": "Cộng hoặc trừ ngày",
       "adjDate": "Ngày",
       "adjCount": "Ngày",
-      "add": "Thêm ngày",
+      "add": "Cộng ngày",
       "subtract": "Trừ ngày",
       "adjResult": "Ngày kết quả"
     }
