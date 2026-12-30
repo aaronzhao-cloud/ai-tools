@@ -1,0 +1,241 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolGuidePage from '../../components/ToolGuidePage.astro';
+import { toolBySlug } from '../../data/tools';
+import { site } from '../../config/site';
+
+const tool = toolBySlug('jpg-to-pdf')!;
+const canonical = `${site.domain}/jpg-to-pdf/guide/`;
+const title = 'How to Turn JPG, PNG and WebP Images into One PDF — Guide';
+const description =
+  'See how the browser-only JPG to PDF tool handles A4 margins, match-image pages, WebP files, image order, practical limits and privacy — with no upload.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: canonical,
+      isPartOf: { '@type': 'WebSite', name: site.name, url: site.domain },
+      breadcrumb: { '@id': `${canonical}#breadcrumb` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: tool.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      '@type': 'HowTo',
+      name: 'How to convert JPG, PNG and WebP images to one PDF without uploading',
+      totalTime: 'PT1M',
+      step: tool.steps.map((s, i) => ({
+        '@type': 'HowToStep',
+        position: i + 1,
+        text: s,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonical}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.domain}/` },
+        { '@type': 'ListItem', position: 2, name: 'JPG to PDF', item: `${site.domain}/jpg-to-pdf/` },
+        { '@type': 'ListItem', position: 3, name: 'JPG to PDF guide', item: canonical },
+      ],
+    },
+  ],
+};
+
+const facts = [
+  { label: 'Runs in', value: 'Your browser', note: 'pdf-lib loads in the tab' },
+  { label: 'Files uploaded', value: '0 bytes', note: 'Images are read in memory' },
+  { label: 'Page sizes', value: 'A4 or image', note: 'A4 margins 0–40 mm' },
+  { label: 'Price', value: '$0', note: 'No signup or email' },
+];
+
+const sections = [
+  {
+    id: 'steps',
+    title: 'How to turn images into a PDF',
+    paragraphs: [
+      'The JPG to PDF tool creates one new PDF from the images you add. It works the same way on desktop and mobile: add files, set the order, pick a page size, convert, then download. Nothing is sent to a server.',
+    ],
+    steps: tool.steps,
+    note: 'Convert stays disabled until at least one image is in the list. During conversion the button shows a working label; when the PDF is ready, a Download PDF button appears in the result box.',
+  },
+  {
+    id: 'formats',
+    title: 'Supported image formats',
+    paragraphs: [
+      'The file picker accepts JPEG, PNG and WebP. The tool checks the file type reported by your browser and ignores other file types when you drop or pick them, so an unsupported file will not appear in the list.',
+    ],
+    table: {
+      head: ['Format', 'What the tool does', 'Notes'],
+      rows: [
+        [
+          'JPEG (.jpg, .jpeg)',
+          'Embeds the original JPEG bytes directly with pdf-lib. No re-compression.',
+          'One image becomes one PDF page. Damaged or unusual JPEG variants may fail to embed and show an error.',
+        ],
+        [
+          'PNG (.png)',
+          'Embeds the original PNG bytes directly with pdf-lib. No re-compression.',
+          'Transparent areas stay transparent over the white PDF page.',
+        ],
+        [
+          'WebP (.webp)',
+          'Decodes the image in the browser, draws it to a canvas and converts it to PNG before embedding.',
+          'Because it is re-encoded to PNG, a WebP file may produce a larger PDF than the original image size.',
+        ],
+        [
+          'HEIC, GIF, BMP, TIFF, SVG, AVIF',
+          'Not accepted. The file is ignored when added.',
+          'Convert these to JPG or PNG in another app first. Animated GIF frames are not handled.',
+        ],
+      ],
+    },
+  },
+  {
+    id: 'sizes',
+    title: 'A4 versus Match image — and how margins work',
+    paragraphs: [
+      'The page size menu has two choices. A4 is the default and is best for documents you plan to print or send as a standard letter-style page. Match image creates a page at the image’s own size, which is best when you want the PDF to look exactly like the original image.',
+    ],
+    table: {
+      head: ['Setting', 'What happens on the page', 'When to use it'],
+      rows: [
+        [
+          'A4 (default)',
+          'Every page is A4 portrait (595 × 842 PDF points). The image is scaled proportionally to fit inside the margins and centred horizontally and vertically. It is never cropped or stretched.',
+          'Printing receipts, forms, screenshots or scanned pages, or combining mixed image sizes into a consistent document.',
+        ],
+        [
+          'A4 margin',
+          'A margin of 0 to 40 mm (10 mm by default) is applied on all four sides. The margin box is hidden when Match image is selected.',
+          'Leave space for printers that cannot print to the edge, or add a clean white border around each image.',
+        ],
+        [
+          'Match image',
+          'The page is created at the image’s pixel dimensions, using 1 pixel = 1 PDF point (72 points per inch). A 1200 × 800 image becomes a 1200 × 800 point page with the image drawn at full size.',
+          'Keeping an image at its native pixel size or creating a PDF where each page matches the picture exactly. Remember that a large phone photo creates a very large physical page if printed.',
+        ],
+      ],
+    },
+    note: 'Portrait images stay portrait and landscape images stay landscape in A4 mode. There is no auto-rotate, landscape A4 option or custom page size field.',
+  },
+  {
+    id: 'order',
+    title: 'Page order, reordering and removing images',
+    paragraphs: [
+      'Each image in the list becomes one page, in the order shown. The number on the left is its position, followed by the file name and size. Use the up arrow and down arrow on a row to move that image one step, or the ✕ button to remove it. The first row cannot move up and the last row cannot move down.',
+      'Adding more files appends them to the end of the list; it does not replace the images already there. The Clear button empties the entire list and hides any previous result. To start over with the same files, clear the list and add them again.',
+    ],
+    note: 'There is no drag-to-reorder inside the list and no duplicate button. If you need a page twice, add the same image file again.',
+  },
+  {
+    id: 'output',
+    title: 'What the PDF keeps — and what it leaves out',
+    paragraphs: [
+      'The tool builds a brand-new PDF document with pdf-lib and draws each image on its own page. It does not edit the source images or read an existing PDF.',
+    ],
+    table: {
+      head: ['Item', 'What happens'],
+      rows: [
+        ['Image pixels', 'JPEG and PNG files are embedded as-is, with no server-side re-compression. WebP is decoded and re-encoded to PNG locally.'],
+        ['Page order', 'Matches the file list order exactly. Use the arrows before converting to change it.'],
+        ['Page dimensions', 'A4 portrait pages, or pages matching each image’s pixel size in Match image mode.'],
+        ['Watermark or cover page', 'None. The PDF contains only your image pages.'],
+        ['OCR, text layer and search', 'Not supported. Scanned pages stay as images and the text is not selectable or searchable.'],
+        ['Crop, rotate, filters or annotations', 'Not available. Images are placed as supplied; rotate or crop them in an image editor first.'],
+        ['Existing PDF pages', 'Not supported. The tool creates a new PDF from images only. Use Merge PDF to combine PDFs.'],
+        ['Password protection or encryption', 'Not added. The output is a plain PDF named images.pdf. Add a password in a PDF editor afterwards if needed.'],
+      ],
+    },
+  },
+  {
+    id: 'privacy',
+    title: 'Why your images stay on your device',
+    paragraphs: [
+      'The page reads each image with the browser File API and keeps the bytes in memory. JPEG and PNG embedding, WebP conversion and PDF writing all happen in JavaScript inside the tab; pdf-lib is loaded as a script by the page. The tool does not send image contents to aivista.app or any other server.',
+      'Like most sites, the page loads its own static scripts. Analytics and ads are only loaded after you accept the cookie banner on this site, and converting images works without them.',
+    ],
+  },
+  {
+    id: 'verify',
+    title: 'How to verify nothing is uploaded',
+    steps: [
+      'Open your browser Developer Tools (F12 or Inspect), select the Network tab and clear the request list.',
+      'Add a few images and click Convert. Watch the request list: you may see the site’s own JavaScript files load, but no request should carry your image contents.',
+      'For a stronger check, convert once so the PDF script is cached, then switch the Network tab to Offline and convert another set of images without reloading. The tool still creates and downloads the PDF.',
+    ],
+  },
+  {
+    id: 'troubleshooting',
+    title: 'Common problems and practical limits',
+    bullets: [
+      'A dropped file does not show up: check that it is JPEG, PNG or WebP. HEIC photos from some phones, GIFs and SVGs are ignored by design; convert them first.',
+      'A WebP file makes the PDF bigger: WebP is converted to PNG before embedding, and PNG is lossless, so the output can be larger than the original WebP. Use JPEG or PNG inputs if size matters.',
+      'The tab slows down or runs out of memory with many large photos: all images and the finished PDF are held in memory at once. Convert in smaller batches and close other heavy tabs.',
+      'The PDF is not searchable: the tool does not run OCR. Run OCR in a PDF editor afterwards if you need selectable text.',
+      'There is no fixed file-count or file-size limit in the tool; the practical ceiling is your device memory and browser limits. Very large images or long lists can take several seconds to process.',
+      'The output is always named images.pdf and is not encrypted. Rename it after downloading if you need a different file name.',
+    ],
+  },
+  {
+    id: 'limits',
+    title: 'When to use another tool',
+    bullets: [
+      'Need to combine existing PDFs, add pages to a PDF, or reorder pages across documents? Use Merge PDF.',
+      'Need to cut pages out of a PDF or split one PDF into separate files? Use Split PDF.',
+      'Need to convert HEIC, GIF, BMP or AVIF images before making a PDF? Use the Image Converter, then bring the JPG or PNG files back here.',
+      'Need OCR, compression controls, page rotation, crop marks or passwords? Use a full PDF editor; this page stays a focused, local image-to-PDF converter.',
+    ],
+  },
+];
+
+const sources = [
+  {
+    href: 'https://github.com/Hopding/pdf-lib',
+    label: 'pdf-lib — JavaScript PDF library',
+    note: 'the client-side library used to embed images and create the PDF',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/API/File_API',
+    label: 'MDN — File API',
+    note: 'how the browser reads the images you choose',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/API/Window/createImageBitmap',
+    label: 'MDN — createImageBitmap()',
+    note: 'how WebP images are decoded in the browser before PNG conversion',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/API/Blob',
+    label: 'MDN — Blob',
+    note: 'how the generated PDF becomes a download',
+  },
+];
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
+  <ToolGuidePage
+    slug="jpg-to-pdf"
+    toolName="JPG to PDF"
+    eyebrow="Image to PDF guide"
+    title={title}
+    lead="The JPG to PDF tool turns JPEG, PNG and WebP images into one PDF inside your browser. This guide covers supported formats, A4 versus match-image pages, margins, page order, what the PDF keeps, real limits and how to confirm nothing is uploaded."
+    updated="December 30, 2026"
+    facts={facts}
+    sections={sections}
+    faq={tool.faq}
+    sources={sources}
+    ctaTitle="Ready to turn your images into a PDF?"
+    ctaText="Drop JPG, PNG or WebP files, set the page order and size, and download one PDF without uploading anything."
+    ctaLabel="Open JPG to PDF"
+  />
+</BaseLayout>

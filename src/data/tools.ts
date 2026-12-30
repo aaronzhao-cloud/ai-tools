@@ -149,32 +149,56 @@ export const tools: Tool[] = [
     name: 'JPG to PDF',
     brand: 'JPGtoPDF',
     brandHtml: 'JPG<span>toPDF</span>',
-    title: 'JPG to PDF Converter — No Upload, Free, No Signup',
+    title: 'JPG to PDF Converter — Free, Local, No Upload, No Signup',
     description:
-      'Turn JPG and PNG images into one PDF without uploading your files. Runs entirely in your browser — free, no watermark, no signup, no limit on pages.',
-    h1: 'Convert JPG and PNG to PDF locally',
+      'Turn JPG, PNG and WebP images into one PDF in your browser. Pick A4 or match each image, reorder pages, add margins — no upload, no watermark, no signup.',
+    h1: 'Turn JPG, PNG and WebP images into one PDF locally',
     intro:
-      'Screenshots, receipts, scanned pages — drop them in, pick A4 or keep the original size, and get one clean PDF. No watermark, no upload.',
+      'Drop screenshots, receipts or scanned pages, reorder them, choose A4 with margins or match each image, and download one PDF. Everything runs in your browser — no upload, no watermark.',
     steps: [
-      'Drop your JPG or PNG images.',
-      'Pick a page size (A4 with margins, or match the image).',
-      'Click Convert, then Download the PDF.',
+      'Add JPG, PNG or WebP images — drag and drop them onto the box, or click it to pick files.',
+      'Use the up and down arrows to put the list in the page order you want; ✕ removes a file.',
+      'Choose A4 with a margin (0–40 mm) or Match image, then click Convert.',
+      'Click Download PDF to save images.pdf.',
     ],
     faq: [
       {
         q: 'Does it add a watermark?',
-        a: 'No. The PDF contains only your images.',
+        a: 'No. The PDF contains only your images on plain pages — there is no watermark, logo or extra cover page.',
       },
       {
-        q: 'Can I mix JPG and PNG?',
-        a: 'Yes, and they keep their order in the list, which becomes the page order.',
+        q: 'Can I mix JPG, PNG and WebP in one PDF?',
+        a: 'Yes. JPEG and PNG files are embedded directly, and WebP images are decoded in the browser and converted to PNG before embedding. Pages follow the order of the file list, so use the up and down arrows to rearrange them.',
       },
       {
-        q: 'What happens to the image quality?',
-        a: 'The images are embedded as-is, not re-compressed by a server.',
+        q: 'What happens to image quality and page size?',
+        a: 'JPEG and PNG images are embedded as-is, not re-compressed by a server. With Match image, the PDF page takes the image’s pixel dimensions (1 pixel = 1 PDF point), so pixels are kept but the page can be very large on paper. With A4, each image is scaled proportionally to fit inside the margins and centred on an A4 page.',
+      },
+      {
+        q: 'Which image formats are supported?',
+        a: 'JPEG, PNG and WebP only. Other formats such as HEIC, GIF, BMP, TIFF or SVG are ignored when you add them; convert them to JPG or PNG first. There is no batch folder picker — add files together or one after another.',
+      },
+      {
+        q: 'How do A4 margins work?',
+        a: 'In A4 mode the margin box accepts 0 to 40 mm (10 mm by default). The margin is applied on all four sides and the image is never cropped. In Match image mode the margin setting is hidden and not used.',
+      },
+      {
+        q: 'Can I reorder, rotate, crop or merge an existing PDF?',
+        a: 'You can reorder added images with the up and down arrows and remove any image with ✕. This tool does not rotate, crop, annotate or run OCR, and it creates a new PDF from images only — it cannot add pages to an existing PDF. Use Merge PDF to combine PDFs or Split PDF to separate pages.',
+      },
+      {
+        q: 'Are my images uploaded? Does it work offline?',
+        a: 'No upload. Files are read with the browser File API and the PDF is created by pdf-lib inside the tab; no image bytes are sent to aivista.app or any other server. After the page and its scripts have loaded, conversion keeps working without a network connection. Analytics and ads load only after you accept the cookie banner.',
+      },
+      {
+        q: 'Is there a file or page limit? What is the output file?',
+        a: 'There is no fixed number-of-images or file-size limit in the tool; the practical ceiling is your device memory, so dozens of large phone photos can take a while or run a tab out of memory. The output is always a plain PDF named images.pdf. It is not password-protected or encrypted; add a password in a PDF editor afterwards if you need one.',
       },
     ],
-    updated: '2026-12-15',
+    updated: '2026-12-30',
+    guideOnly: true,
+    guideOnlyLocales: ['en'],
+    guideLabel: 'JPG to PDF guide',
   },
   {
     slug: 'speak-to-english',
