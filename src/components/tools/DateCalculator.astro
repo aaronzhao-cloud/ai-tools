@@ -128,6 +128,14 @@ const presetSet = presetSets[locale];
     return formatYmd(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
   }
 
+  // 葡萄牙语单复数：1 semana / 1 mês / 1 ano / 1 dia（模板字符串是通用复数形式）。
+  const isPt = document.documentElement.lang.toLowerCase().startsWith('pt');
+  const PT_SINGULAR: Record<string, string> = { anos: 'ano', meses: 'mês', semanas: 'semana', dias: 'dia' };
+  function unitText(value: string): string {
+    if (!isPt) return value;
+    return value.replace(/\b1 (anos|meses|semanas|dias)\b/g, (_, unit: string) => `1 ${PT_SINGULAR[unit]}`);
+  }
+
   function updateDiff() {
     errBox.hidden = true;
     result.hidden = true;
@@ -149,10 +157,10 @@ const presetSet = presetSets[locale];
     const wd = weeksAndDays(days);
     const cal = calendarDiff(a, b);
     const biz = businessDays(a, b);
-    daysEl.textContent = tt('date', 'resultDays', { n: days });
-    weeksEl.textContent = tt('date', 'weeksDays', { w: wd.weeks, d: wd.days });
-    calEl.textContent = tt('date', 'calendarSpan', { y: cal.years, m: cal.months, d: cal.days });
-    bizEl.textContent = tt('date', 'businessDays', { n: biz });
+    daysEl.textContent = unitText(tt('date', 'resultDays', { n: days }));
+    weeksEl.textContent = unitText(tt('date', 'weeksDays', { w: wd.weeks, d: wd.days }));
+    calEl.textContent = unitText(tt('date', 'calendarSpan', { y: cal.years, m: cal.months, d: cal.days }));
+    bizEl.textContent = unitText(tt('date', 'businessDays', { n: biz }));
     result.hidden = false;
   }
 

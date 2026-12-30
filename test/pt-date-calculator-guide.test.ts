@@ -57,6 +57,10 @@ test('pt date-calculator: Portuguese quick presets exist in the shared component
   // other locales render no preset bar
   assert.match(src, /const presetSet = presetSets\[locale\];/);
   assert.match(src, /data-dc-preset/);
+  // Portuguese singular units for 1 week / 1 month / 1 year / 1 day
+  assert.match(src, /PT_SINGULAR/);
+  assert.match(src, /semanas: 'semana'/);
+  assert.match(src, /meses: 'mês'/);
 });
 
 test('pt date-calculator: Portuguese guide page has WebPage, FAQPage, HowTo, Breadcrumb and verified sources', () => {
@@ -85,7 +89,7 @@ test('pt date-calculator: Portuguese guide page has WebPage, FAQPage, HowTo, Bre
   assert.match(src, /Web\/HTML\/Element\/input\/date/);
   assert.match(src, /Global_Objects\/Date\/getUTCDay/);
   // worked examples match src/lib/datecalc.ts
-  for (const fact of ['10 dias', '1 semanas e 3 dias', '8 dias úteis', '45 dias', '32 dias úteis', '0 meses e 29 dias', '0 meses e 30 dias', '1 mês e 3 dias', '19 de janeiro de 2027', '30 de novembro de 2026', '29 de fevereiro']) {
+  for (const fact of ['10 dias', '1 semana e 3 dias', '8 dias úteis', '45 dias', '32 dias úteis', '0 meses e 29 dias', '0 meses e 30 dias', '1 mês e 3 dias', '19 de janeiro de 2027', '30 de novembro de 2026', '29 de fevereiro']) {
     assert.ok(src.includes(fact), `missing worked example: ${fact}`);
   }
   const title = src.match(/const title = '([^']+)'/)![1];
