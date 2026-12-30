@@ -139,37 +139,66 @@
   },
   "date-calculator": {
     "name": "Calcolo giorni tra due date",
-    "title": "Calcolo giorni tra due date online — calcolatore date",
-    "description": "Calcolo giorni tra due date online e gratuito: conta i giorni, le settimane e i giorni della settimana tra due date oppure aggiungi e sottrai giorni da qualsiasi data. Funziona nel browser, senza registrazione.",
+    "title": "Calcolo giorni tra due date online — calcolatore di date",
+    "description": "Calcola i giorni, le settimane e i giorni lavorativi tra due date oppure aggiungi o sottrai giorni a una data. Gratis, nel browser, senza registrazione.",
     "h1": "Calcolo giorni tra due date: calcolatore di date online",
-    "intro": "Scegli una data di inizio e di fine per vedere il numero esatto di giorni, settimane e giorni feriali tra di loro oppure aggiungi e sottrai giorni da qualsiasi data. I calcoli utilizzano semplici date di calendario: nessun fuso orario, nessuna registrazione, niente lascia il tuo dispositivo.",
+    "intro": "Scegli una data di inizio e una data di fine per vedere subito la differenza in giorni di calendario, settimane e giorni restanti, il periodo anni/mesi/giorni e il numero di giorni lavorativi (lunedì–venerdì). La seconda casella aggiunge o sottrae giorni di calendario a qualsiasi data. Tutto funziona nel tuo browser su date pure — nessun fuso orario, nessuna registrazione, niente viene caricato.",
     "steps": [
-      "Scegli una data di inizio e una data di fine.",
-      "Leggi il totale dei giorni, delle settimane e dei giorni feriali tra di loro.",
-      "Utilizza la seconda casella per aggiungere o sottrarre giorni da qualsiasi data."
+      "Scegli una data di inizio e una data di fine — la pagina si apre già con gli ultimi 30 giorni compilati.",
+      "Leggi il totale dei giorni, le settimane con i giorni restanti, il periodo anni/mesi/giorni e i giorni lavorativi (lun–ven).",
+      "Nella sezione Aggiungi o sottrai giorni scegli data e numero di giorni, poi premi Aggiungi giorni o Sottrai giorni."
     ],
     "faq": [
       {
-        "q": "Come vengono contati i giorni?",
-        "a": "La differenza è il numero di giorni di calendario dalla data di inizio alla data di fine (la data di fine meno la data di inizio). Ad esempio, dal 1 marzo al 2 marzo corrisponde a 1 giorno."
+        "q": "Come si calcolano i giorni tra due date?",
+        "a": "Il totale è il numero di giorni di calendario dalla data di inizio alla data di fine (data di fine meno data di inizio). Per esempio dal 1° marzo al 2 marzo è 1 giorno, mentre lo stesso giorno è 0 giorni."
       },
       {
-        "q": "Vengono conteggiati i fine settimana?",
-        "a": "I giorni totali includono ogni giorno. La riga dei giorni feriali conta solo dal lunedì al venerdì all'interno dell'intervallo (entrambe le date incluse) e non tiene conto dei giorni festivi."
+        "q": "La riga dei giorni lavorativi include data di inizio e data di fine?",
+        "a": "Sì. Conta tutti i lunedì–venerdì dalla data di inizio alla data di fine, comprese entrambe. Un solo lunedì dà 1 giorno lavorativo, un solo sabato o domenica dà 0. Per esempio dal lunedì 14/12/2026 al venerdì 18/12/2026 ci sono 4 giorni di differenza ma 5 giorni lavorativi."
+      },
+      {
+        "q": "Vengono esclusi i giorni festivi?",
+        "a": "No. La riga dei giorni lavorativi salta solo sabato e domenica: non conosce le festività nazionali italiane né le chiusure aziendali. Se ti servono, sottraile a mano."
+      },
+      {
+        "q": "Come viene calcolato il periodo anni, mesi e giorni?",
+        "a": "Usa mesi di calendario interi e la lunghezza reale dei mesi. Quando il giorno finale è precedente a quello iniziale, prende in prestito la lunghezza del mese precedente: per questo gli intervalli a fine mese possono mostrare zero mesi più i giorni restanti, ad esempio dal 31/1 al 1/3/2026 risultano 0 mesi e 29 giorni."
       },
       {
         "q": "Gestisce gli anni bisestili?",
-        "a": "SÌ. Le date vengono calcolate sul calendario reale, quindi il 29 febbraio viene conteggiato correttamente negli anni bisestili."
+        "a": "Sì. Le date sono verificate sul calendario reale: il 29 febbraio è accettato negli anni bisestili come il 2024 e rifiutato in quelli non bisestili come il 2026. Dal 28/2 al 1/3/2024 ci sono 2 giorni."
       },
       {
-        "q": "I miei dati vengono inviati ovunque?",
-        "a": "No. Tutti i calcoli avvengono nel tuo browser con JavaScript; non viene caricato nulla."
+        "q": "Tiene conto di fuso orario, ora legale o orario del giorno?",
+        "a": "No. Le date vengono confrontate come date pure di calendario a mezzanotte UTC, quindi il numero di giorni è lo stesso indipendentemente da fuso orario e ora legale."
       },
       {
-        "q": "Come calcolare i giorni tra due date online?",
-        "a": "Inserisci la data di inizio e la data di fine: il calcolatore mostra subito giorni, settimane e giorni della settimana tra le due date, gratis e senza registrazione."
+        "q": "Cosa succede se la data di fine è precedente alla data di inizio?",
+        "a": "Il calcolatore mostra “La data di fine deve essere uguale o successiva alla data di inizio.” e nasconde il risultato. Scambia le date in modo che quella precedente sia la data di inizio e il risultato completo, giorni lavorativi inclusi, ricompare."
+      },
+      {
+        "q": "Aggiungi giorni e Sottrai giorni saltano fine settimana o festivi?",
+        "a": "No. Si spostano di giorni di calendario, weekend e festivi compresi. Per esempio il 20/12/2026 più 30 giorni è il 19/1/2027, meno 20 giorni è il 30/11/2026. Se ti serve un conteggio lunedì–venerdì usa la riga dei giorni lavorativi nella prima casella."
+      },
+      {
+        "q": "I miei dati vengono inviati? Funziona offline?",
+        "a": "No. Tutti i calcoli avvengono nel tuo browser con JavaScript: le date non vengono mai caricate e non serve un account. Dopo il caricamento la pagina continua a funzionare offline."
+      },
+      {
+        "q": "Posso usare il calcolo giorni online gratis e senza registrazione?",
+        "a": "Sì. È gratuito, non richiede iscrizione né email e calcola subito giorni, settimane e giorni lavorativi tra due date."
+      },
+      {
+        "q": "Il risultato si aggiorna da solo? Ci sono scorciatoie?",
+        "a": "Sì, il risultato si aggiorna appena cambi una data, senza pulsanti da premere. In cima alla pagina trovi i pulsanti rapidi Ultimi 30 giorni, Prossimi 30 giorni, Questo mese, Aggiungi 30 giorni e Sottrai 7 giorni, calcolati a partire da oggi."
+      },
+      {
+        "q": "Posso usarlo anche per lavoro o per contare i giorni fino a una data?",
+        "a": "Sì. Per un conto alla rovescia imposta la data di fine come scadenza e la data di inizio come oggi; per l’ufficio usa la riga dei giorni lavorativi e sottrai a mano le festività."
       }
-    ]
+    ],
+    "guideLabel": "Guida al calcolo dei giorni tra due date"
   },
   "trivia-quiz": {
     "name": "Quiz mondiale",

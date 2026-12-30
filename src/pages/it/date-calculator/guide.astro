@@ -1,0 +1,231 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ToolGuidePage from '../../../components/ToolGuidePage.astro';
+import { toolBySlug } from '../../../data/tools';
+import { localizeTool } from '../../../i18n/tools/index';
+import { site } from '../../../config/site';
+
+const tool = localizeTool(toolBySlug('date-calculator')!, 'it');
+const canonical = `${site.domain}/it/date-calculator/guide/`;
+const title = 'Calcolo giorni tra due date — guida ai giorni lavorativi';
+const description =
+  'Come il calcolatore conta giorni, settimane, giorni lavorativi e periodo anni/mesi/giorni tra due date, con fine mese, anni bisestili e aggiunta di giorni.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: canonical,
+      inLanguage: 'it',
+      isPartOf: { '@type': 'WebSite', name: site.name, url: site.domain },
+      breadcrumb: { '@id': `${canonical}#breadcrumb` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: tool.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      '@type': 'HowTo',
+      name: 'Come contare i giorni tra due date e aggiungere o sottrarre giorni',
+      totalTime: 'PT1M',
+      step: tool.steps.map((s, i) => ({
+        '@type': 'HowToStep',
+        position: i + 1,
+        text: s,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonical}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.domain}/it/` },
+        { '@type': 'ListItem', position: 2, name: 'Calcolo giorni tra due date', item: `${site.domain}/it/date-calculator/` },
+        { '@type': 'ListItem', position: 3, name: 'Guida al calcolo dei giorni tra due date', item: canonical },
+      ],
+    },
+  ],
+};
+
+const facts = [
+  { label: 'Dove funziona', value: 'Nel tuo browser', note: 'JavaScript puro, nessun server' },
+  { label: 'Date inviate', value: 'Nessuna', note: 'Calcolo nella scheda del browser' },
+  { label: 'Giorni lavorativi', value: 'Lunedì–venerdì', note: 'Data di inizio e di fine comprese' },
+  { label: 'Prezzo', value: 'Gratis', note: 'Nessuna registrazione né email' },
+];
+
+const sections = [
+  {
+    id: 'steps',
+    title: 'Come contare i giorni tra due date',
+    paragraphs: [
+      'Il calcolatore ha due riquadri separati. Il primo misura la distanza tra la data di inizio e la data di fine. Il secondo aggiunge o sottrae un numero di giorni a una data qualsiasi. Entrambi si comportano allo stesso modo su computer e telefono, calcolano subito nel browser e non inviano nulla a un server.',
+      'All’apertura la data di fine è già impostata su oggi e quella di inizio su 30 giorni prima, così il risultato è visibile da subito. Nella pagina italiana sopra il primo riquadro c’è una fila di pulsanti rapidi: Ultimi 30 giorni, Prossimi 30 giorni e Questo mese. Cambia una delle due date o premi un pulsante rapido e il risultato si ricalcola all’istante: il primo riquadro non ha un pulsante di calcolo separato.',
+    ],
+    steps: tool.steps,
+    note: 'Se una delle due date è vuota, la pagina mostra “Inserisci entrambe le date.”. Se la data di fine precede quella di inizio, mostra “La data di fine deve essere uguale o successiva alla data di inizio.” e nasconde il risultato finché l’ordine delle date non è corretto.',
+  },
+  {
+    id: 'results',
+    title: 'Cosa significa ogni riga del risultato',
+    paragraphs: [
+      'Il riquadro del risultato mostra un numero grande e tre righe sotto. Ogni riga risponde a una domanda diversa, quindi vale la pena controllare quale riga stai leggendo.',
+    ],
+    table: {
+      head: ['Riga', 'Cosa mostra', 'Esempio: dal 20/12/2026 al 30/12/2026'],
+      rows: [
+        ['Giorni totali', 'Numero di giorni di calendario dalla data di inizio alla data di fine (fine meno inizio). Lo stesso giorno mostra 0 giorni.', '10 giorni'],
+        ['Settimane e giorni', 'I giorni totali divisi in settimane intere da 7 giorni più i giorni restanti.', '1 settimana e 3 giorni'],
+        ['Anni, mesi, giorni', 'Mesi di calendario interi e lunghezza reale dei mesi tra le due date.', '0 anni, 0 mesi, 10 giorni'],
+        ['Giorni lavorativi (lun–ven)', 'Ogni lunedì–venerdì dalla data di inizio alla data di fine, estremi compresi. Sabato, domenica e festività non vengono contati.', '8 giorni lavorativi (lun–ven)'],
+      ],
+    },
+    note: 'Un altro esempio per confronto: dal 01/01/2026 al 15/02/2026 risultano 45 giorni, cioè 6 settimane e 3 giorni / 0 anni, 1 mese, 14 giorni, con 32 giorni lavorativi.',
+  },
+  {
+    id: 'weekdays',
+    title: 'Giorni lavorativi e giorni totali: che differenza c’è',
+    paragraphs: [
+      'La riga dei giorni totali è la semplice differenza: conta tutti i giorni dell’intervallo, weekend compresi. La riga dei giorni lavorativi funziona come un cartellino presenze: conta i lunedì–venerdì dell’intervallo e include sia la data di inizio sia quella di fine.',
+      'Proprio perché include entrambi gli estremi, in un intervallo breve dentro la stessa settimana i giorni lavorativi possono superare i giorni totali. Per esempio da lunedì 14/12/2026 a venerdì 18/12/2026 la differenza è di 4 giorni ma i giorni lavorativi sono 5. Un solo lunedì mostra 1 giorno lavorativo; un solo sabato o domenica mostra 0.',
+    ],
+    bullets: [
+      'Fine settimana: sabato e domenica vengono saltati solo nella riga dei giorni lavorativi.',
+      'Festività: non vengono sottratte. Lo strumento non conosce il calendario delle festività italiane né di altri Paesi, quindi se ti servono sottraile tu le festività e i giorni di chiusura aziendali.',
+      'Date invertite: se la data di fine precede quella di inizio, il risultato viene nascosto e compare un avviso che chiede di mettere prima la data più vecchia. Scambia le date per vedere il risultato completo.',
+      'Orario: non viene considerato. Le date vengono confrontate come giorni di calendario interi.',
+    ],
+  },
+  {
+    id: 'monthends',
+    title: 'Fine mese, anni bisestili e periodo di calendario',
+    paragraphs: [
+      'Ogni mese ha una lunghezza diversa, quindi la riga anni/mesi/giorni usa mesi di calendario interi e prende in prestito la lunghezza del mese precedente quando serve. Se il giorno della data di fine è più piccolo del giorno della data di inizio, il periodo risulta in meno mesi più i giorni restanti, invece che in giorni negativi.',
+      'Gli esempi di fine mese sono verificati con lo strumento stesso: dal 31/1 al 1/3/2026 risultano 0 mesi e 29 giorni (il 2026 non è bisestile); dal 31/3 al 30/4/2026 risultano 0 mesi e 30 giorni; dal 31/1/2024 al 5/3/2024 risulta 1 mese e 3 giorni perché febbraio 2024 ha 29 giorni.',
+      'Anni bisestili secondo il calendario reale: il 29 febbraio è accettato negli anni bisestili come il 2024 e rifiutato negli anni non bisestili come il 2026. Dal 28/2 al 1/3/2024 ci sono 2 giorni. I campi data usano il formato anno-mese-giorno e il confronto avviene a mezzanotte UTC, così il cambio dell’ora legale non aggiunge né toglie giorni.',
+    ],
+  },
+  {
+    id: 'addsubtract',
+    title: 'Aggiungere o sottrarre giorni a una data',
+    paragraphs: [
+      'Il secondo riquadro, Aggiungi o sottrai giorni, chiede una data di partenza e un numero di giorni. Premi Aggiungi giorni per andare avanti o Sottrai giorni per andare indietro: la data risultante compare in formato anno-mese-giorno. Per impostazione predefinita la data di partenza è oggi e il numero è 30; premi uno dei due pulsanti per vedere il risultato. Nella pagina italiana ci sono anche i pulsanti Aggiungi 30 giorni e Sottrai 7 giorni, calcolati a partire da oggi.',
+    ],
+    bullets: [
+      'I due pulsanti si spostano di giorni di calendario: weekend e festività vengono contati. Per il giorno tra 45 giorni inserisci 45 e premi Aggiungi giorni; per tornare indietro di 7 giorni inserisci 7 e premi Sottrai giorni.',
+      'Attraversare mesi o anni funziona normalmente: il 20/12/2026 più 30 giorni è il 19/1/2027, meno 20 giorni è il 30/11/2026.',
+      'Il risultato si aggiorna solo quando premi Aggiungi giorni o Sottrai giorni, non mentre digiti.',
+    ],
+    note: 'Si usano solo giorni interi. Non c’è un pulsante dedicato per aggiungere mesi o anni: in quel caso calcola prima il numero di giorni corrispondente oppure confronta con la riga anni/mesi/giorni del primo riquadro.',
+  },
+  {
+    id: 'privacy',
+    title: 'Perché le tue date restano sul dispositivo',
+    paragraphs: [
+      'Questa è una pagina statica. Tutti i calcoli usano l’oggetto Date di JavaScript nella scheda del browser, con le funzioni incluse nella pagina. Le date che scegli non vengono mai inviate ad aivista.app né a nessun altro server, e non servono account o email.',
+      'Come qualsiasi sito web, la pagina carica i propri file statici. Analisi e pubblicità vengono caricate solo dopo che accetti il banner dei cookie, e lo strumento funziona anche senza di esse.',
+    ],
+  },
+  {
+    id: 'verify',
+    title: 'Come verificare da solo che nessuna data viene inviata',
+    steps: [
+      'Apri gli strumenti per sviluppatori del browser (F12 o Ispeziona), scegli la scheda Network e svuota l’elenco delle richieste.',
+      'Scegli due date e premi Aggiungi giorni. Osserva l’elenco: puoi vedere il file JavaScript della pagina, ma non deve comparire nessuna richiesta che contenga le date inserite.',
+      'Per maggiore sicurezza ricarica la pagina una volta per mettere lo script in cache, passa la scheda Network su Offline e cambia di nuovo le date: il risultato continua ad aggiornarsi.',
+    ],
+  },
+  {
+    id: 'troubleshooting',
+    title: 'Problemi comuni e limiti reali',
+    bullets: [
+      '“La data di fine deve essere uguale o successiva alla data di inizio.” — la data di fine è prima di quella di inizio. Scambia le date per vedere la distanza.',
+      '“Inserisci entrambe le date.” — uno dei due campi data è vuoto. Compila entrambi per vedere il risultato.',
+      'Il numero di giorni lavorativi non coincide con il tuo foglio presenze — la riga conta sia la data di inizio sia quella di fine e non sottrae le festività. Sottrai a mano i giorni festivi.',
+      'La riga anni/mesi/giorni sembra strana a fine mese — è voluto: lo strumento prende in prestito la lunghezza reale del mese precedente, quindi dal 31/1 al 1/3 mostra 0 mesi e 29 giorni invece di giorni negativi.',
+      'Una data in un altro formato viene rifiutata — i campi usano il selettore di data nativo del browser e salvano i valori come anno-mese-giorno. Scegli dal calendario oppure digita anno-mese-giorno.',
+      'Non c’è conversione di fuso orario né conteggio di ore — lo strumento lavora solo con date pure di calendario. Per orari o intervalli in ore usa uno strumento dedicato al tempo.',
+    ],
+  },
+  {
+    id: 'limits',
+    title: 'Quando conviene usare un altro strumento',
+    bullets: [
+      'Devi aggiungere o sottrarre solo giorni lavorativi saltando i weekend? Usa la riga dei giorni lavorativi per l’intervallo oppure un’app di calendario con regole lavorative.',
+      'Devi convertire orari o confrontare fusi orari? Usa un convertitore di fusi orari; questa pagina ignora intenzionalmente i fusi.',
+      'Ti serve un conto alla rovescia con ore, minuti e secondi? Usa un cronometro o un timer invece del calcolatore di date.',
+      'Devi pianificare eventi ricorrenti o promemoria? Usa un’app di calendario; questa pagina serve per controllare al volo l’aritmetica delle date in privato.',
+    ],
+  },
+];
+
+const sources = [
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date',
+    label: 'MDN — JavaScript Date',
+    note: 'come le date di calendario vengono rappresentate e confrontate nel browser',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/UTC',
+    label: 'MDN — Date.UTC()',
+    note: 'mezzanotte UTC come base per non far cambiare il conteggio con l’ora legale',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/date',
+    label: 'MDN — <input type="date">',
+    note: 'campo data nativo per data di inizio, data di fine e data di partenza',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getUTCDay',
+    label: 'MDN — Date.prototype.getUTCDay()',
+    note: 'come si legge il giorno della settimana per contare da lunedì a venerdì',
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  locale="it"
+  canonical={canonical}
+  pathNoLocale="/date-calculator/guide/"
+  availableLocales={['en', 'id', 'pt', 'vi', 'it']}
+  jsonLd={jsonLd}
+>
+  <ToolGuidePage
+    slug="date-calculator"
+    toolName="Calcolo giorni tra due date"
+    homeHref="/it/"
+    toolHref="/it/date-calculator/"
+    eyebrow="Guida al calcolo giorni tra due date"
+    title={title}
+    lead="Il calcolatore conta i giorni di calendario, le settimane, i giorni lavorativi e il periodo anni/mesi/giorni tra due date, poi aggiunge o sottrae giorni da qualsiasi data nel tuo browser. Questa guida spiega ogni riga del risultato, come vengono gestiti fine mese e anni bisestili, cosa i giorni lavorativi non contano, i limiti reali e come verificare da solo che nessuna data venga inviata."
+    updated="30 dicembre 2026"
+    facts={facts}
+    sections={sections}
+    faq={tool.faq}
+    sources={sources}
+    labels={{
+      breadcrumb: 'Navigazione',
+      home: 'Home',
+      guide: 'Guida',
+      openTool: 'Apri lo strumento {tool}',
+      checked: 'Verificato il {date}',
+      quickFacts: 'In breve',
+      onThisPage: 'In questa pagina',
+      faq: 'Domande frequenti',
+      sources: 'Fonti',
+      sourcesNote:
+        'Fonti e comportamento dello strumento verificati il {date}. Questa è una guida indipendente, non affiliata ai progetti collegati.',
+    }}
+    ctaTitle="Pronto a contare i giorni tra due date?"
+    ctaText="Scegli data di inizio e data di fine per vedere giorni totali e giorni lavorativi, oppure aggiungi e sottrai giorni: tutto funziona nel tuo browser."
+    ctaLabel="Apri il calcolo giorni tra due date"
+  />
+</BaseLayout>

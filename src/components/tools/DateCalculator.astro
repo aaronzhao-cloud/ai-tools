@@ -40,6 +40,17 @@ const presetSets: Record<string, { label: string; aria: string; items: { id: str
       { id: 'sub7', label: 'Trừ 7 ngày' },
     ],
   },
+  it: {
+    label: 'Prova rapida:',
+    aria: 'Scorciatoie rapide',
+    items: [
+      { id: 'last30', label: 'Ultimi 30 giorni' },
+      { id: 'next30', label: 'Prossimi 30 giorni' },
+      { id: 'month', label: 'Questo mese' },
+      { id: 'add30', label: 'Aggiungi 30 giorni' },
+      { id: 'sub7', label: 'Sottrai 7 giorni' },
+    ],
+  },
 };
 const presetSet = presetSets[locale];
 ---
@@ -139,12 +150,16 @@ const presetSet = presetSets[locale];
     return formatYmd(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
   }
 
-  // 葡萄牙语单复数：1 semana / 1 mês / 1 ano / 1 dia（模板字符串是通用复数形式）。
-  const isPt = document.documentElement.lang.toLowerCase().startsWith('pt');
+  // 葡萄牙语 / 意大利语单复数：1 semana / 1 mês / 1 ano / 1 dia；1 giorno / 1 settimana / 1 giorno lavorativo（模板字符串是通用复数形式）。
+  const lang = document.documentElement.lang.toLowerCase();
+  const isPt = lang.startsWith('pt');
+  const isIt = lang.startsWith('it');
   const PT_SINGULAR: Record<string, string> = { anos: 'ano', meses: 'mês', semanas: 'semana', dias: 'dia' };
+  const IT_SINGULAR: Record<string, string> = { anni: 'anno', mesi: 'mese', settimane: 'settimana', giorni: 'giorno', 'giorni lavorativi': 'giorno lavorativo' };
   function unitText(value: string): string {
-    if (!isPt) return value;
-    return value.replace(/\b1 (anos|meses|semanas|dias)\b/g, (_, unit: string) => `1 ${PT_SINGULAR[unit]}`);
+    if (isPt) return value.replace(/\b1 (anos|meses|semanas|dias)\b/g, (_, unit: string) => `1 ${PT_SINGULAR[unit]}`);
+    if (isIt) return value.replace(/\b1 (giorni lavorativi|anni|mesi|settimane|giorni)\b/g, (_, unit: string) => `1 ${IT_SINGULAR[unit]}`);
+    return value;
   }
 
   function updateDiff() {
@@ -202,7 +217,7 @@ const presetSet = presetSets[locale];
   if (!baseEl.value) baseEl.value = formatYmd(now);
   updateDiff();
 
-  // 印尼语 / 葡萄牙语 / 越南语页快捷预设：一键套用常见日期范围/加减天数（按当前日期计算）。
+  // 印尼语 / 葡萄牙语 / 越南语 / 意大利语页快捷预设：一键套用常见日期范围/加减天数（按当前日期计算）。
   document.querySelectorAll<HTMLButtonElement>('[data-dc-preset]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const today = parseYmd(todayYmd())!;

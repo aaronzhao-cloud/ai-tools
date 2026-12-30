@@ -207,15 +207,15 @@
       "resultDays": "{n} giorni",
       "weeksDays": "{w} settimane e {d} giorni",
       "calendarSpan": "{y} anni, {m} mesi, {d} giorni",
-      "businessDays": "{n} giorni feriali (lun-ven)",
+      "businessDays": "{n} giorni lavorativi (lun–ven)",
       "errorOrder": "La data di fine deve essere uguale o successiva alla data di inizio.",
-      "invalid": "Scegli prima entrambe le date.",
+      "invalid": "Inserisci entrambe le date.",
       "adjTitle": "Aggiungi o sottrai giorni",
       "adjDate": "Data",
       "adjCount": "Giorni",
       "add": "Aggiungi giorni",
-      "subtract": "Sottrarre giorni",
-      "adjResult": "Data del risultato"
+      "subtract": "Sottrai giorni",
+      "adjResult": "Data risultante"
     }
   }
 }

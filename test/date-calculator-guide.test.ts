@@ -16,7 +16,7 @@ const stripLangWords = (x: string) => {
 test('date-calculator: English and Indonesian homepages use guide-only mode; other locales keep legacy layout', () => {
   const tool = toolBySlug('date-calculator')!;
   assert.equal(tool.guideOnly, true);
-  assert.deepEqual(tool.guideOnlyLocales, ['en', 'id', 'pt', 'vi']);
+  assert.deepEqual(tool.guideOnlyLocales, ['en', 'id', 'pt', 'vi', 'it']);
   assert.equal(isGuideMode(tool, 'pt'), true);
   assert.equal(isGuideMode(tool, 'vi'), true);
   assert.equal(tool.guideLabel, 'Date calculator guide');
