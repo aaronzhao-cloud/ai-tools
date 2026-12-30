@@ -6,23 +6,39 @@ interface Props {
 const { locale } = Astro.props;
 const d = t(locale);
 const td = d.tools.date;
-const presets = locale === 'id'
-  ? [
+const presetSets: Record<string, { label: string; aria: string; items: { id: string; label: string }[] }> = {
+  id: {
+    label: 'Coba cepat:',
+    aria: 'Preset cepat',
+    items: [
       { id: 'last30', label: '30 hari terakhir' },
       { id: 'next30', label: '30 hari ke depan' },
       { id: 'month', label: 'Bulan ini' },
       { id: 'add30', label: 'Tambah 30 hari' },
       { id: 'sub7', label: 'Kurangi 7 hari' },
-    ]
-  : [];
+    ],
+  },
+  pt: {
+    label: 'Teste rápido:',
+    aria: 'Atalhos rápidos',
+    items: [
+      { id: 'last30', label: 'Últimos 30 dias' },
+      { id: 'next30', label: 'Próximos 30 dias' },
+      { id: 'month', label: 'Este mês' },
+      { id: 'add30', label: 'Somar 30 dias' },
+      { id: 'sub7', label: 'Subtrair 7 dias' },
+    ],
+  },
+};
+const presetSet = presetSets[locale];
 ---
 <div id="dc-root">
   <div class="badge">{d.common.badge}</div>
 
-  {presets.length > 0 && (
-    <div class="dc-presets" role="group" aria-label="Preset cepat">
-      <span class="dc-presets-label">Coba cepat:</span>
-      {presets.map((p) => (
+  {presetSet && (
+    <div class="dc-presets" role="group" aria-label={presetSet.aria}>
+      <span class="dc-presets-label">{presetSet.label}</span>
+      {presetSet.items.map((p) => (
         <button type="button" class="dc-preset" data-dc-preset={p.id}>{p.label}</button>
       ))}
     </div>
@@ -167,7 +183,7 @@ const presets = locale === 'id'
   if (!baseEl.value) baseEl.value = formatYmd(now);
   updateDiff();
 
-  // 印尼语页快捷预设：一键套用常见日期范围/加减天数。
+  // 印尼语 / 葡萄牙语页快捷预设：一键套用常见日期范围/加减天数（按当前日期计算）。
   document.querySelectorAll<HTMLButtonElement>('[data-dc-preset]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const today = parseYmd(todayYmd())!;

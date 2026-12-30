@@ -15,9 +15,10 @@ const stripLangWords = (x: string) => {
 
 test('id date-calculator: Indonesian homepage uses guide-only mode; other locales keep legacy layout', () => {
   const tool = toolBySlug('date-calculator')!;
-  assert.deepEqual(tool.guideOnlyLocales, ['en', 'id']);
+  assert.deepEqual(tool.guideOnlyLocales, ['en', 'id', 'pt']);
   assert.equal(isGuideMode(tool, 'en'), true);
   assert.equal(isGuideMode(tool, 'id'), true);
+  assert.equal(isGuideMode(tool, 'pt'), true);
   assert.equal(isGuideMode(tool, 'de'), false);
   assert.equal(isGuideMode(tool, 'fr'), false);
 
@@ -52,7 +53,7 @@ test('id date-calculator: Indonesian guide page has WebPage, FAQPage, HowTo, Bre
   assert.match(src, /locale="id"/);
   assert.match(src, /homeHref="\/id\/"/);
   assert.match(src, /toolHref="\/id\/date-calculator\/"/);
-  assert.match(src, /availableLocales=\{\['en', 'id'\]\}/);
+  assert.match(src, /availableLocales=\{\['en', 'id', 'pt'\]\}/);
   assert.match(src, /localizeTool\(toolBySlug\('date-calculator'\)!, 'id'\)/);
   // localized guide chrome labels, not English leftovers
   assert.match(src, /home: 'Beranda'/);

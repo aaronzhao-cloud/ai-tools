@@ -1,0 +1,227 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ToolGuidePage from '../../../components/ToolGuidePage.astro';
+import { toolBySlug } from '../../../data/tools';
+import { localizeTool } from '../../../i18n/tools/index';
+import { site } from '../../../config/site';
+
+const tool = localizeTool(toolBySlug('date-calculator')!, 'pt');
+const canonical = `${site.domain}/pt/date-calculator/guide/`;
+const title = 'Guia da calculadora de datas — dias entre datas e dias úteis';
+const description =
+  'Como a calculadora de datas do navegador conta dias, semanas, dias úteis e anos/meses/dias, soma e subtrai dias e lida com fim de mês e ano bissexto.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: canonical,
+      inLanguage: 'pt',
+      isPartOf: { '@type': 'WebSite', name: site.name, url: site.domain },
+      breadcrumb: { '@id': `${canonical}#breadcrumb` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: tool.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      '@type': 'HowTo',
+      name: 'Como contar dias entre duas datas e somar ou subtrair dias',
+      totalTime: 'PT1M',
+      step: tool.steps.map((s, i) => ({
+        '@type': 'HowToStep',
+        position: i + 1,
+        text: s,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonical}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Início', item: `${site.domain}/pt/` },
+        { '@type': 'ListItem', position: 2, name: 'Calculadora de datas', item: `${site.domain}/pt/date-calculator/` },
+        { '@type': 'ListItem', position: 3, name: 'Guia da calculadora de datas', item: canonical },
+      ],
+    },
+  ],
+};
+
+const facts = [
+  { label: 'Roda em', value: 'Seu navegador', note: 'JavaScript puro, sem servidor' },
+  { label: 'Datas enviadas', value: 'Nenhuma', note: 'Calculado nesta aba' },
+  { label: 'Dias úteis', value: 'Segunda a sexta', note: 'As duas datas incluídas' },
+  { label: 'Preço', value: 'Grátis', note: 'Sem cadastro ou e-mail' },
+];
+
+const sections = [
+  {
+    id: 'steps',
+    title: 'Como contar dias entre duas datas',
+    paragraphs: [
+      'A calculadora de datas tem dois quadros separados. O primeiro calcula o intervalo entre a data de início e a data de término. O segundo soma ou subtrai uma quantidade de dias de uma data. Ambos funcionam do mesmo jeito no computador e no celular, e calculam no seu navegador sem enviar nada ao servidor.',
+      'Ao abrir a página, a data de término já vem preenchida com hoje e a data de início com 30 dias antes, então o resultado aparece na hora. Na página em português há atalhos rápidos acima do primeiro quadro: Últimos 30 dias, Próximos 30 dias e Este mês. Troque uma das datas ou clique em um atalho e o resultado é recalculado na hora — não existe botão Calcular separado para o primeiro quadro.',
+    ],
+    steps: tool.steps,
+    note: 'Se uma das datas ficar vazia, aparece a mensagem “Escolha as duas datas primeiro.”. Se a data de término for anterior à data de início, aparece “A data de término deve ser igual ou posterior à data de início.” e o resultado fica oculto até a ordem ficar correta.',
+  },
+  {
+    id: 'results',
+    title: 'O que cada linha do resultado significa',
+    paragraphs: [
+      'O quadro de resultado mostra um número grande e mais três linhas abaixo. Cada linha responde a uma pergunta diferente, então vale entender o que cada uma conta.',
+    ],
+    table: {
+      head: ['Linha', 'O que mostra', 'Exemplo: 2026-12-20 até 2026-12-30'],
+      rows: [
+        ['Total de dias', 'Número de dias corridos da data de início até a data de término (término menos início). A mesma data mostra 0 dias.', '10 dias'],
+        ['Semanas e dias', 'Total de dias dividido em semanas inteiras (7 dias) mais os dias restantes.', '1 semanas e 3 dias'],
+        ['Anos, meses, dias', 'Meses cheios do calendário e a duração real dos meses entre as duas datas.', '0 anos, 0 meses, 10 dias'],
+        ['Dias úteis (segunda a sexta)', 'Cada segunda a sexta-feira da data de início até a data de término, incluindo as duas datas. Sábados, domingos e feriados não são contados.', '8 dias úteis (segunda a sexta)'],
+      ],
+    },
+    note: 'Outra conferência: 2026-01-01 até 2026-02-15 dá 45 dias, ou 6 semanas e 3 dias / 1 mês e 14 dias, com 32 dias úteis.',
+  },
+  {
+    id: 'weekdays',
+    title: 'Dias úteis versus total de dias — o que entra na conta',
+    paragraphs: [
+      'A linha de total de dias é a diferença comum: conta todos os dias do intervalo, inclusive fins de semana. A linha de dias úteis funciona como uma folha de ponto: conta segunda a sexta-feira ao longo do intervalo e inclui tanto a data de início quanto a data de término.',
+      'Como as duas pontas entram na conta, o número de dias úteis pode ser maior que o total de dias em um intervalo curto dentro da mesma semana. Por exemplo, de segunda 2026-12-14 a sexta 2026-12-18 são 4 dias de diferença, mas 5 dias úteis. Uma única segunda-feira mostra 1 dia útil; um sábado ou domingo sozinho mostra 0.',
+    ],
+    bullets: [
+      'Fins de semana: sábado e domingo só são ignorados pela linha de dias úteis.',
+      'Feriados: não são descontados. A ferramenta não tem calendário de feriados do Brasil, de Portugal ou de qualquer outro país, então subtraia feriados e pontos facultativos manualmente se precisar.',
+      'Datas invertidas: se a data de término for anterior à de início, o resultado fica oculto e aparece um aviso para colocar a data mais antiga primeiro. Troque as datas para ver o resultado completo.',
+      'Horas: não entram na conta. As datas são comparadas como dias inteiros do calendário.',
+    ],
+  },
+  {
+    id: 'monthends',
+    title: 'Fim de mês, ano bissexto e intervalos de calendário',
+    paragraphs: [
+      'Cada mês tem uma duração diferente, então a linha de anos/meses/dias usa meses cheios do calendário e empresta a duração do mês anterior quando precisa. Se o número do dia final for menor que o do dia inicial, o intervalo aparece como menos meses mais os dias restantes, em vez de um número negativo de dias.',
+      'Exemplos de fim de mês conferidos com a ferramenta: 31 de janeiro a 1º de março de 2026 dá 0 meses e 29 dias (2026 não é bissexto); 31 de março a 30 de abril de 2026 dá 0 meses e 30 dias; 31 de janeiro de 2024 a 5 de março de 2024 dá 1 mês e 3 dias porque fevereiro de 2024 tem 29 dias.',
+      'Anos bissextos seguem o calendário real: 29 de fevereiro é aceito em anos bissextos como 2024 e recusado em anos como 2026. De 28 de fevereiro a 1º de março de 2024 são 2 dias. Os campos de data usam o formato ano-mês-dia, e a ferramenta compara as datas à meia-noite UTC, então mudanças de horário de verão não somam nem tiram um dia.',
+    ],
+  },
+  {
+    id: 'addsubtract',
+    title: 'Somar ou subtrair dias de uma data',
+    paragraphs: [
+      'O segundo quadro, Adicionar ou subtrair dias, pede uma data base e uma quantidade de dias. Clique em Adicionar dias para avançar ou Subtrair dias para voltar, e a data resultante aparece no formato ano-mês-dia. Por padrão a data base é hoje e a quantidade é 30; clique em um dos botões para ver o resultado. Na página em português há os atalhos Somar 30 dias e Subtrair 7 dias, que partem da data de hoje.',
+      'Os dois botões andam por dias corridos, então fins de semana e feriados entram na conta. Para achar a data 45 dias à frente, digite 45 e clique em Adicionar dias. Para voltar 7 dias, digite 7 e clique em Subtrair dias. Atravessar mudança de mês ou de ano funciona normalmente: 20 de dezembro de 2026 mais 30 dias é 19 de janeiro de 2027, e menos 20 dias é 30 de novembro de 2026.',
+    ],
+    note: 'Use dias inteiros. Não há botão específico para somar meses ou anos; para isso, calcule antes quantos dias existem ou compare com a linha de anos/meses/dias do primeiro quadro.',
+  },
+  {
+    id: 'privacy',
+    title: 'Por que suas datas ficam no seu aparelho',
+    paragraphs: [
+      'Esta calculadora é uma página estática. Toda a conta usa objetos de data do JavaScript dentro da aba do seu navegador, com funções que já estão na própria página. As datas que você escolhe nunca são enviadas para aivista.app nem para outro servidor, e não é preciso conta nem e-mail.',
+      'Como em qualquer site, a página carrega seus próprios arquivos estáticos. Análise e anúncios só são carregados depois que você aceita o banner de cookies do site, e a calculadora continua funcionando sem eles.',
+    ],
+  },
+  {
+    id: 'verify',
+    title: 'Como confirmar que nada é enviado',
+    steps: [
+      'Abra o Developer Tools do navegador (F12 ou Inspecionar), escolha a aba Network e limpe a lista de requisições.',
+      'Escolha duas datas e clique em Adicionar dias. Observe a lista: algum arquivo JavaScript do site pode ser carregado, mas não deve haver nenhuma requisição levando as datas que você digitou.',
+      'Para uma checagem mais forte, recarregue uma vez para guardar os scripts em cache, mude a aba Network para Offline e troque as datas de novo. O resultado continua atualizando normalmente.',
+    ],
+  },
+  {
+    id: 'troubleshooting',
+    title: 'Problemas comuns e limites práticos',
+    bullets: [
+      '“A data de término deve ser igual ou posterior à data de início.” — a data de término é anterior à de início. Troque as duas para ver o intervalo.',
+      '“Escolha as duas datas primeiro.” — um dos campos de data está vazio. Preencha os dois para ver o resultado.',
+      'Os dias úteis não batem com o seu ponto — a linha de dias úteis conta a data de início e a data de término e não desconta feriados. Subtraia seus feriados manualmente.',
+      'A linha de anos/meses/dias parece estranha no fim do mês — é proposital: a ferramenta empresta a duração real do mês anterior, então 31 de janeiro a 1º de março aparece como 0 meses e 29 dias, não como um número negativo de dias.',
+      'Datas em outro formato são recusadas — os campos usam o seletor de data nativo do navegador e guardam o valor como ano-mês-dia. Escolha no calendário ou digite ano-mês-dia.',
+      'Não há conversão de fuso horário nem contagem de horas — a ferramenta só trabalha com datas simples. Para horários ou durações em horas, use uma ferramenta de tempo própria.',
+    ],
+  },
+  {
+    id: 'limits',
+    title: 'Quando outra ferramenta é melhor',
+    bullets: [
+      'Precisa somar ou subtrair só dias úteis, pulando fins de semana? Use a linha de dias úteis para o intervalo ou um aplicativo de agenda com regras de dias úteis.',
+      'Precisa converter horários ou comparar fusos horários? Use um conversor de fuso horário; esta página ignora fusos de propósito.',
+      'Precisa de contagem regressiva com horas, minutos e segundos? Use um temporizador ou contagem regressiva em vez da calculadora de datas.',
+      'Precisa planejar eventos recorrentes ou lembretes? Use um aplicativo de agenda; esta página é para conferir aritmética de datas de forma rápida e privada.',
+    ],
+  },
+];
+
+const sources = [
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date',
+    label: 'MDN — JavaScript Date',
+    note: 'como as datas de calendário são representadas e comparadas no navegador',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/UTC',
+    label: 'MDN — Date.UTC()',
+    note: 'base à meia-noite UTC para que o horário de verão não altere a contagem de dias',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/date',
+    label: 'MDN — <input type="date">',
+    note: 'campo nativo de data para início, término e data base',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getUTCDay',
+    label: 'MDN — Date.prototype.getUTCDay()',
+    note: 'como o dia da semana é lido para a contagem de segunda a sexta',
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  locale="pt"
+  canonical={canonical}
+  pathNoLocale="/date-calculator/guide/"
+  availableLocales={['en', 'id', 'pt']}
+  jsonLd={jsonLd}
+>
+  <ToolGuidePage
+    slug="date-calculator"
+    toolName="Calculadora de datas"
+    homeHref="/pt/"
+    toolHref="/pt/date-calculator/"
+    eyebrow="Guia da calculadora de datas"
+    title={title}
+    lead="A Calculadora de datas conta dias corridos, semanas, dias úteis e o intervalo em anos/meses/dias entre duas datas, depois soma ou subtrai dias de qualquer data dentro do navegador. Este guia explica o que cada linha do resultado significa, como funcionam fim de mês e ano bissexto, o que a linha de dias úteis não conta, os limites práticos e como confirmar que nenhuma data é enviada."
+    updated="30 de dezembro de 2026"
+    facts={facts}
+    sections={sections}
+    faq={tool.faq}
+    sources={sources}
+    labels={{
+      breadcrumb: 'Trilha de navegação',
+      home: 'Início',
+      guide: 'Guia',
+      openTool: 'Abrir a ferramenta {tool}',
+      checked: 'Verificado em {date}',
+      quickFacts: 'Resumo rápido',
+      onThisPage: 'Nesta página',
+      faq: 'Perguntas frequentes',
+      sources: 'Fontes',
+      sourcesNote:
+        'Fontes e comportamento da ferramenta verificados em {date}. Este é um guia independente, sem vínculo com os projetos linkados.',
+    }}
+    ctaTitle="Pronto para contar os dias entre duas datas?"
+    ctaText="Escolha a data de início e a de término, veja o total de dias e os dias úteis, ou some e subtraia dias — tudo local no seu navegador."
+    ctaLabel="Abrir a calculadora de datas"
+  />
+</BaseLayout>

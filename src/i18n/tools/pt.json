@@ -140,36 +140,65 @@
   "date-calculator": {
     "name": "Calculadora de datas",
     "title": "Calculadora de datas — dias entre datas e somar ou subtrair",
-    "description": "Calculadora de datas gratuita: conte os dias, semanas e dias da semana entre duas datas ou some e subtraia dias de qualquer data. Funciona direto no navegador – sem inscrição.",
-    "h1": "Calculadora de datas: dias entre datas e somar ou subtrair dias",
-    "intro": "Escolha uma data de início e de término para ver o número exato de dias, semanas e dias da semana entre eles ou adicione e subtraia dias de qualquer data. Os cálculos usam datas simples do calendário — sem fusos horários, sem inscrição, nada sai do seu dispositivo.",
+    "description": "Calculadora de datas grátis: conte dias, semanas e dias úteis entre duas datas ou some e subtraia dias de qualquer data, direto no navegador.",
+    "h1": "Calculadora de datas: dias entre duas datas e somar ou subtrair dias",
+    "intro": "Escolha uma data de início e uma data de término para ver o total de dias, as semanas e dias restantes, o intervalo em anos/meses/dias e os dias úteis (segunda a sexta) entre elas. Os atalhos rápidos preenchem Últimos 30 dias, Próximos 30 dias ou Este mês; o segundo quadro soma ou subtrai dias de qualquer data. Os cálculos usam datas simples do calendário — sem fuso horário, sem cadastro e nada é enviado ao servidor.",
     "steps": [
-      "Escolha uma data de início e uma data de término.",
-      "Leia o total de dias, semanas e dias da semana entre eles.",
-      "Use a segunda caixa para adicionar ou subtrair dias de qualquer data."
+      "Escolha a data de início e a data de término, ou clique em um atalho: Últimos 30 dias, Próximos 30 dias ou Este mês.",
+      "Leia o total de dias, as semanas e dias restantes, o intervalo em anos/meses/dias e os dias úteis (segunda a sexta) entre as duas datas.",
+      "Para somar ou subtrair dias, escolha a data base no segundo quadro, digite a quantidade de dias e clique em Adicionar dias ou Subtrair dias — ou use os atalhos Somar 30 dias e Subtrair 7 dias."
     ],
     "faq": [
       {
-        "q": "Como são contados os dias?",
-        "a": "A diferença é o número de dias corridos desde a data de início até a data de término (a data de término menos a data de início). Por exemplo, 1º de março a 2 de março equivale a 1 dia."
+        "q": "Como os dias são contados?",
+        "a": "O total é o número de dias corridos da data de início até a data de término (término menos início). De 1º de março a 2 de março são 1 dia; a mesma data mostra 0 dias."
       },
       {
         "q": "Os fins de semana são contados?",
-        "a": "O total de dias inclui todos os dias. A linha de dias de semana conta apenas de segunda a sexta-feira dentro do intervalo (ambas as datas incluídas) e não considera feriados."
+        "a": "O total de dias inclui todos os dias, inclusive sábados, domingos e feriados. A linha de dias úteis é diferente: conta apenas de segunda a sexta-feira e não conhece feriados."
       },
       {
-        "q": "Ele lida com anos bissextos?",
-        "a": "Sim. As datas são calculadas no calendário real, portanto, 29 de fevereiro é contado corretamente em anos bissextos."
+        "q": "Os dias úteis incluem as duas datas?",
+        "a": "Sim. A linha de dias úteis conta cada segunda a sexta-feira da data de início até a data de término, incluindo as duas datas. Um único dia de semana mostra 1 dia útil; um sábado ou domingo sozinho mostra 0. Por isso, de segunda 14/12/2026 a sexta 18/12/2026 são 4 dias corridos, mas 5 dias úteis."
       },
       {
-        "q": "Meus dados são enviados para algum lugar?",
-        "a": "Não. Todos os cálculos acontecem no seu navegador com JavaScript; nada é carregado."
+        "q": "Os feriados são descontados dos dias úteis?",
+        "a": "Não. A ferramenta não tem calendário de feriados de nenhum país; a linha de dias úteis só ignora sábados e domingos. Se precisar, subtraia feriados e pontos facultativos manualmente."
       },
       {
-        "q": "Como calcular os dias entre duas datas online?",
-        "a": "Escolha a data de início e a data de término: o número de dias, semanas e dias da semana aparece na hora, direto no navegador e sem cadastro."
+        "q": "Como é calculado o intervalo em anos, meses e dias?",
+        "a": "Usa meses cheios do calendário real e o tamanho real de cada mês. Quando o dia final é menor que o dia inicial, empresta a duração do mês anterior, então intervalos no fim do mês aparecem como zero meses mais os dias restantes — por exemplo, 31 de janeiro a 1º de março de 2026 mostra 0 meses e 29 dias."
+      },
+      {
+        "q": "O que acontece em anos bissextos?",
+        "a": "As datas seguem o calendário real: 29 de fevereiro é aceito em anos bissextos como 2024 e recusado em anos como 2026. De 28 de fevereiro a 1º de março de 2024 são 2 dias."
+      },
+      {
+        "q": "Como somar dias a uma data?",
+        "a": "Escolha a data base, digite a quantidade de dias e clique em Adicionar dias; o resultado aparece no formato ano-mês-dia. Por exemplo, 20/12/2026 mais 30 dias é 19/01/2027, e menos 20 dias é 30/11/2026. Os atalhos Somar 30 dias e Subtrair 7 dias partem da data de hoje."
+      },
+      {
+        "q": "Somar dias pula fins de semana ou feriados?",
+        "a": "Não. Adicionar dias e Subtrair dias andam por dias corridos, incluindo fins de semana e feriados. Para contar só segunda a sexta, use a linha de dias úteis do primeiro quadro."
+      },
+      {
+        "q": "O que acontece se a data de término for anterior à data de início?",
+        "a": "A ferramenta mostra “A data de término deve ser igual ou posterior à data de início.” e oculta o resultado. Troque as datas para que a mais antiga fique como data de início."
+      },
+      {
+        "q": "A calculadora considera fuso horário ou horário de verão?",
+        "a": "Não. Ela compara datas simples do calendário à meia-noite UTC, então a contagem de dias é a mesma em qualquer fuso horário ou mudança de horário de verão."
+      },
+      {
+        "q": "Meus dados são enviados para algum lugar? Funciona offline?",
+        "a": "Não. Tudo roda com JavaScript na aba do navegador; as datas não são enviadas e não é preciso conta nem e-mail. Depois de carregada, a página continua funcionando offline."
+      },
+      {
+        "q": "Como usar a calculadora de datas para contar dias entre duas datas?",
+        "a": "Escolha a data de início e a data de término: o total de dias, as semanas e os dias úteis aparecem na hora, direto no navegador e sem cadastro."
       }
-    ]
+    ],
+    "guideLabel": "Guia da calculadora de datas"
   },
   "trivia-quiz": {
     "name": "Questionário mundial de curiosidades",
