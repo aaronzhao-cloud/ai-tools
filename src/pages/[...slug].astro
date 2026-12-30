@@ -10,6 +10,7 @@ import { localesForTool, localizeTool, toolsForLocale } from '../i18n/tools/inde
 import { site, singleTool, toolDomains } from '../config/site';
 import { guideMeta } from '../lib/guide-meta';
 import { isGuideMode } from '../lib/tool-mode';
+import { fitMetaDescription, fitMetaTitle } from '../lib/meta-fit';
 
 export function getStaticPaths() {
   const paths: any[] = [];
@@ -73,8 +74,8 @@ let availableLocales: string[];
 let jsonLd: Record<string, unknown> | null = null;
 
 if (tool) {
-  title = tool.title;
-  description = tool.description;
+  title = fitMetaTitle(tool.title);
+  description = fitMetaDescription(tool.description, { extras: [d.home.youGet1, d.meta.homeDescription] });
   availableLocales = localesForTool(tool);
   jsonLd = {
     '@context': 'https://schema.org',
@@ -116,8 +117,11 @@ if (tool) {
   };
 } else if (kind === 'legal') {
   const key = toolSlug === 'privacy' ? 'privacy' : 'terms';
-  title = key === 'privacy' ? d.meta.privacyTitle : d.meta.termsTitle;
-  description = key === 'privacy' ? d.meta.privacyDescription : d.meta.termsDescription;
+  const legalHost = site.domain.replace(/^https?:\/\//, '');
+  title = fitMetaTitle(key === 'privacy' ? d.meta.privacyTitle : d.meta.termsTitle, { shortSuffixes: [legalHost] });
+  description = fitMetaDescription(key === 'privacy' ? d.meta.privacyDescription : d.meta.termsDescription, {
+    extras: [d.home.youGet1, d.meta.homeDescription],
+  });
   availableLocales = ALL_LANGS;
 } else if (kind === 'guide') {
   const meta = guideMeta(locale, d, site.name);
@@ -148,8 +152,8 @@ if (tool) {
     ],
   };
 } else {
-  title = d.meta.homeTitle;
-  description = d.meta.homeDescription;
+  title = fitMetaTitle(d.meta.homeTitle);
+  description = fitMetaDescription(d.meta.homeDescription, { extras: [d.home.tagline, d.home.youGet1] });
   availableLocales = ALL_LANGS;
   jsonLd = {
     '@context': 'https://schema.org',
