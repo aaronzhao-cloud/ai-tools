@@ -43,6 +43,14 @@ test('datecalc: 年月日差', () => {
   assert.deepEqual(calendarDiff(d('2024-01-15'), d('2025-03-10')), { years: 1, months: 1, days: 23 });
   // 无序也按绝对值算
   assert.deepEqual(calendarDiff(d('2025-03-10'), d('2024-01-15')), { years: 1, months: 1, days: 23 });
+  // 月末跨短月份：不能出现负数天数
+  assert.deepEqual(calendarDiff(d('2026-01-31'), d('2026-03-01')), { years: 0, months: 0, days: 29 });
+  assert.deepEqual(calendarDiff(d('2026-03-31'), d('2026-04-30')), { years: 0, months: 0, days: 30 });
+  assert.deepEqual(calendarDiff(d('2026-01-31'), d('2027-01-01')), { years: 0, months: 11, days: 1 });
+  for (const [from, to] of [['2026-01-31', '2026-03-01'], ['2026-03-31', '2026-04-30'], ['2024-02-29', '2025-02-28'], ['2026-08-31', '2026-09-30']]) {
+    const r = calendarDiff(d(from), d(to));
+    assert.ok(r.years >= 0 && r.months >= 0 && r.months < 12 && r.days >= 0, `${from} → ${to} = ${JSON.stringify(r)}`);
+  }
 });
 
 test('datecalc: 加/减天数（跨月、跨年、闰年）', () => {

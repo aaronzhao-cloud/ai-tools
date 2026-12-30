@@ -1,0 +1,202 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolGuidePage from '../../components/ToolGuidePage.astro';
+import { toolBySlug } from '../../data/tools';
+import { site } from '../../config/site';
+
+const tool = toolBySlug('date-calculator')!;
+const canonical = `${site.domain}/date-calculator/guide/`;
+const title = 'Date Calculator Guide — Day Counts, Weekdays and Date Math';
+const description =
+  'See how the browser-only date calculator counts days, weekdays and calendar spans, adds or subtracts days, handles month-ends and leap years locally.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: canonical,
+      isPartOf: { '@type': 'WebSite', name: site.name, url: site.domain },
+      breadcrumb: { '@id': `${canonical}#breadcrumb` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: tool.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      '@type': 'HowTo',
+      name: 'How to count days between two dates and add or subtract days',
+      totalTime: 'PT1M',
+      step: tool.steps.map((s, i) => ({
+        '@type': 'HowToStep',
+        position: i + 1,
+        text: s,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonical}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.domain}/` },
+        { '@type': 'ListItem', position: 2, name: 'Date Calculator', item: `${site.domain}/date-calculator/` },
+        { '@type': 'ListItem', position: 3, name: 'Date calculator guide', item: canonical },
+      ],
+    },
+  ],
+};
+
+const facts = [
+  { label: 'Runs in', value: 'Your browser', note: 'Plain JavaScript, no server' },
+  { label: 'Dates uploaded', value: 'None', note: 'Calculated in the tab' },
+  { label: 'Weekdays', value: 'Mon–Fri only', note: 'Both dates included' },
+  { label: 'Price', value: '$0', note: 'No signup or email' },
+];
+
+const sections = [
+  {
+    id: 'steps',
+    title: 'How to count the days between two dates',
+    paragraphs: [
+      'The date calculator has two separate boxes. The first box counts the span between a start date and an end date. The second box adds or subtracts a number of days from one date. Both work the same way on desktop and mobile, and both update in your browser without sending anything to a server.',
+      'When the page opens, the end date is set to today and the start date is set to 30 days before today, so you can see a working result straight away. Change either date and the result recalculates immediately — there is no Calculate button for the first box.',
+    ],
+    steps: tool.steps,
+    note: 'If you clear one of the two dates you will see “Pick both dates first.” If the end date is earlier than the start date you will see “The end date must be on or after the start date.” and the result box is hidden until the order is fixed.',
+  },
+  {
+    id: 'results',
+    title: 'What each result line means',
+    paragraphs: [
+      'The result box shows four lines under the headline day count. Each line answers a different question, so it helps to know exactly what is included.',
+    ],
+    table: {
+      head: ['Line', 'What it shows', 'Example: 2026-12-20 to 2026-12-30'],
+      rows: [
+        ['Total days', 'Calendar days from the start date to the end date, calculated as end date minus start date. The same date is 0 days.', '10 days'],
+        ['Weeks and days', 'The total days split into full 7-day weeks plus leftover days.', '1 weeks and 3 days'],
+        ['Years, months, days', 'Whole calendar months and real month lengths between the dates.', '0 years, 0 months, 10 days'],
+        ['Weekdays (Mon–Fri)', 'Every Monday to Friday from the start date through the end date, including both dates. Saturdays, Sundays and public holidays are not counted.', '8 weekdays (Mon–Fri)'],
+      ],
+    },
+    note: 'Another worked check: 2026-01-01 to 2026-02-15 is 45 days, which is 6 weeks and 3 days, or 1 month and 14 days, with 32 weekdays.',
+  },
+  {
+    id: 'weekdays',
+    title: 'Weekdays versus total days — what is included',
+    paragraphs: [
+      'The total days line is a simple difference: it includes every day in the span, including weekends. The weekdays line is different: it works like a working-day calendar, counting Monday to Friday across the whole range and including both the start and end dates.',
+      'Because both dates are included, the weekdays count can be larger than the total days on a short range that sits inside one working week. For example, Monday to Friday of the same week is 4 days by difference but 5 weekdays. A single Monday shows 1 weekday, while a single Saturday or Sunday shows 0 weekdays.',
+    ],
+    bullets: [
+      'Weekends: Saturdays and Sundays are skipped by the weekdays line only.',
+      'Public holidays: not built in. The tool has no country or regional holiday calendar, so subtract company or national holidays yourself if you need them.',
+      'Reversed dates: if you enter the end date before the start date, the result is hidden and an error asks you to put the earlier date first. Swap the two dates to see the full result.',
+      'Time of day: not part of the calculation. Dates are compared as whole calendar days.',
+    ],
+  },
+  {
+    id: 'monthends',
+    title: 'Month-ends, leap years and calendar spans',
+    paragraphs: [
+      'Months have different lengths, so the years, months and days line uses whole calendar months and borrows the real length of the previous month when needed. When the end day number is earlier than the start day number, the range is shown as fewer months plus the remaining days rather than a negative number.',
+      'Month-end examples checked against the tool: January 31 to March 1, 2026 is 0 months and 29 days (2026 is not a leap year); March 31 to April 30, 2026 is 0 months and 30 days; January 31, 2024 to March 5, 2024 is 1 month and 3 days because February 2024 has 29 days.',
+      'Leap years are handled on the real calendar: February 29 is accepted in leap years such as 2024 and rejected in non-leap years such as 2026. February 28 to March 1 in 2024 counts as 2 days. The date inputs use the standard year-month-day format, and the tool compares dates at midnight UTC so daylight saving changes never add or remove an hour.',
+    ],
+  },
+  {
+    id: 'addsubtract',
+    title: 'Adding or subtracting days from a date',
+    paragraphs: [
+      'The second box, Add or subtract days, takes a base date and a day count. Click Add days to move forward or Subtract days to move backward, and the result date appears in year-month-day format. The default is today plus 30 days.',
+      'Both buttons move by calendar days, so weekends and holidays are included. To find a date 45 days from now, enter 45 and click Add days. To go back 7 days, enter 7 and click Subtract days. Crossing a month or year boundary works normally: December 20, 2026 plus 30 days is January 19, 2027, and minus 20 days is November 30, 2026.',
+    ],
+    note: 'Use whole numbers of days. There is no separate add-months or add-years button; for months, count the days or use the years/months/days span above as a cross-check.',
+  },
+  {
+    id: 'privacy',
+    title: 'Why your dates stay on your device',
+    paragraphs: [
+      'The calculator is a static page. Every calculation uses JavaScript date objects inside your browser tab, using the functions in the page itself. The dates you pick are never sent to aivista.app or any other server, and no account or email is required.',
+      'Like most sites, the page loads its own static scripts. Analytics and ads are only loaded after you accept the cookie banner on this site, and the calculator works without them.',
+    ],
+  },
+  {
+    id: 'verify',
+    title: 'How to verify nothing is uploaded',
+    steps: [
+      'Open your browser Developer Tools (F12 or Inspect), select the Network tab and clear the request list.',
+      'Pick two dates and click Add days. Watch the request list: you may see the site’s own JavaScript files load, but no request should carry the dates you entered.',
+      'For a stronger check, reload once so the page scripts are cached, switch the Network tab to Offline and change the dates again. The results still update normally.',
+    ],
+  },
+  {
+    id: 'troubleshooting',
+    title: 'Common problems and practical limits',
+    bullets: [
+      '“The end date must be on or after the start date.” — the end date is earlier than the start date. Swap them to see the span.',
+      '“Pick both dates first.” — one of the two date fields is empty. Fill both to see the result.',
+      'Weekdays do not match your timesheet — the weekdays line includes both the start and end dates and does not subtract public holidays. Remove your holidays manually.',
+      'The years, months, days line looks unusual at month ends — that is intentional: the tool borrows the previous month’s real length, so January 31 to March 1 shows 0 months and 29 days instead of a negative day count.',
+      'Dates entered in another format are rejected — the date fields use your browser’s date picker and store values as year-month-day. Pick dates from the calendar or type year-month-day.',
+      'No time-zone conversion or time-of-day math — the tool works with plain dates only. For timestamps or durations in hours, use a dedicated time tool.',
+    ],
+  },
+  {
+    id: 'limits',
+    title: 'When another tool fits better',
+    bullets: [
+      'Need to add or subtract working days only, skipping weekends? Count the weekdays line for the span, or use a calendar app that supports business-day rules.',
+      'Need to convert a timestamp or compare times across time zones? Use a time-zone converter; this page intentionally ignores time zones.',
+      'Need a countdown with hours, minutes and seconds? Use a countdown timer rather than a whole-day date calculator.',
+      'Need to plan recurring events or reminders? Use a calendar app; this page is a quick, private date arithmetic check.',
+    ],
+  },
+];
+
+const sources = [
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date',
+    label: 'MDN — JavaScript Date',
+    note: 'how calendar dates are represented and compared in the browser',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/UTC',
+    label: 'MDN — Date.UTC()',
+    note: 'the UTC midnight basis used so daylight saving does not change day counts',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/date',
+    label: 'MDN — <input type="date">',
+    note: 'the native date picker fields used for start, end and base dates',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getUTCDay',
+    label: 'MDN — Date.prototype.getUTCDay()',
+    note: 'how weekday numbers are read for the Monday–Friday count',
+  },
+];
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
+  <ToolGuidePage
+    slug="date-calculator"
+    toolName="Date Calculator"
+    eyebrow="Date calculator guide"
+    title={title}
+    lead="The Date Calculator counts calendar days, weeks, weekdays and years/months/days between two dates, and adds or subtracts days from any date inside your browser. This guide explains each result line, how month-ends and leap years work, what the weekday count leaves out, practical limits and how to confirm nothing is uploaded."
+    updated="December 30, 2026"
+    facts={facts}
+    sections={sections}
+    faq={tool.faq}
+    sources={sources}
+    ctaTitle="Ready to count days between two dates?"
+    ctaText="Pick a start and end date, read the day and weekday totals, or add and subtract days — all locally in your browser."
+    ctaLabel="Open Date Calculator"
+  />
+</BaseLayout>

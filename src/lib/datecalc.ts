@@ -58,11 +58,15 @@ export function calendarDiff(a: Date, b: Date): { years: number; months: number;
   let years = to.getUTCFullYear() - from.getUTCFullYear();
   let months = to.getUTCMonth() - from.getUTCMonth();
   let days = to.getUTCDate() - from.getUTCDate();
-  if (days < 0) {
+  // 逐个月往前借天数，直到 days 不为负（处理 1 月 31 日 → 3 月 1 日这类跨过短月份的月末日期）
+  let cursorY = to.getUTCFullYear();
+  let cursorM = to.getUTCMonth() + 1; // 1-12
+  while (days < 0) {
     months -= 1;
-    // 上个月的天数
-    const prevMonthDays = new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth(), 0)).getUTCDate();
-    days += prevMonthDays;
+    const prev = new Date(Date.UTC(cursorY, cursorM - 1, 0));
+    days += prev.getUTCDate();
+    cursorY = prev.getUTCFullYear();
+    cursorM = prev.getUTCMonth() + 1;
   }
   if (months < 0) {
     years -= 1;

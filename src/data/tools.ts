@@ -283,36 +283,59 @@ export const tools: Tool[] = [
     name: 'Date Calculator',
     brand: 'DateCalc',
     brandHtml: 'Date<span>Calc</span>',
+    guideOnly: true,
+    guideOnlyLocales: ['en'],
+    guideLabel: 'Date calculator guide',
     title: 'Date Calculator — Days Between Dates & Add or Subtract Days',
     description:
-      'Count the days, weeks and weekdays between two dates, or add and subtract days from any date. Free, instant and works right in your browser — no signup.',
-    h1: 'Days between dates and date arithmetic, right in your browser',
+      'Count the days, weeks and weekdays between two dates, or add and subtract days from any date. Free in your browser — no signup and no uploads.',
+    h1: 'Count days between dates and add or subtract days locally',
     intro:
-      'Pick a start and end date to see the exact number of days, weeks and weekdays between them, or add and subtract days from any date. Calculations use plain calendar dates — no time zones, no signup, nothing leaves your device.',
+      'Pick a start and end date to see the calendar-day difference, weeks plus days, years/months/days span and Monday–Friday count. A second box adds or subtracts calendar days from any date. Everything runs in your browser on plain dates — no time zones, no signup, nothing uploaded.',
     steps: [
-      'Pick a start date and an end date.',
-      'Read the total days, weeks and weekdays between them.',
-      'Use the second box to add or subtract days from any date.',
+      'Pick a Start date and an End date — the tool opens with the last 30 days filled in.',
+      'Read the total days, weeks and leftover days, calendar span and weekdays (Mon–Fri) between them.',
+      'In Add or subtract days, choose a date and day count, then click Add days or Subtract days.',
     ],
     faq: [
       {
         q: 'How are the days counted?',
-        a: 'The difference is the number of calendar days from the start date to the end date (the end date minus the start date). For example, March 1 to March 2 is 1 day.',
+        a: 'The total is the number of calendar days from the start date to the end date (end date minus start date). For example, March 1 to March 2 is 1 day, and the same date is 0 days.',
       },
       {
-        q: 'Are weekends counted?',
-        a: 'The total days include every day. The weekdays line counts only Monday to Friday inside the range (both dates included) and does not know about public holidays.',
+        q: 'Do the weekdays include the start and end dates?',
+        a: 'Yes. The weekdays line counts every Monday to Friday from the start date through the end date, including both dates. A single weekday shows 1 weekday and a single Saturday or Sunday shows 0.',
+      },
+      {
+        q: 'Are public holidays excluded?',
+        a: 'No. The weekdays line only skips Saturdays and Sundays. It does not know about public holidays in your country or company days off.',
+      },
+      {
+        q: 'How is the years, months and days span calculated?',
+        a: 'It uses whole calendar months and real month lengths. When the end day number is earlier than the start day number, it borrows the previous month’s length, so month-end ranges can show as zero months plus remaining days — for example January 31 to March 1, 2026 shows 0 months and 29 days.',
       },
       {
         q: 'Does it handle leap years?',
-        a: 'Yes. Dates are calculated on the real calendar, so February 29 is counted correctly in leap years.',
+        a: 'Yes. Dates are checked against the real calendar, so February 29 is accepted in leap years such as 2024 and rejected in non-leap years such as 2026. February 28 to March 1 in 2024 is 2 days.',
       },
       {
-        q: 'Is my data sent anywhere?',
-        a: 'No. All calculations happen in your browser with JavaScript; nothing is uploaded.',
+        q: 'Does it account for time zones, daylight saving time or the time of day?',
+        a: 'No. The tool compares plain calendar dates at midnight UTC, so the day count is the same regardless of your time zone or daylight saving changes.',
+      },
+      {
+        q: 'What happens if the end date is before the start date?',
+        a: 'The tool shows “The end date must be on or after the start date.” and hides the result. Swap the dates so the earlier date is the start date, and the full result including weekdays appears.',
+      },
+      {
+        q: 'Does adding days skip weekends or holidays?',
+        a: 'No. Add days and Subtract days move by calendar days, including weekends and holidays. Use the weekdays line in the first section when you need a Monday–Friday count.',
+      },
+      {
+        q: 'Is my data sent anywhere, and does it work offline?',
+        a: 'No. All calculations run in your browser tab with JavaScript; dates are never uploaded and no account is needed. Once loaded, the page keeps working offline.',
       },
     ],
-    updated: '2026-12-20',
+    updated: '2026-12-30',
   },
   {
     slug: 'bazi-ziwei',
