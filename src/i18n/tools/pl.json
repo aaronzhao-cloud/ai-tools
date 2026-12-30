@@ -138,38 +138,67 @@
     ]
   },
   "date-calculator": {
-    "name": "Kalkulator dni",
-    "title": "Kalkulator dni pomiędzy datami — ile dni między datami",
-    "description": "Kalkulator dni pomiędzy datami: policz dni, tygodnie i dni tygodnia między dwiema datami lub dodaj i odejmij dni od dowolnej daty. Bezpłatnie, bez rejestracji — działa w Twojej przeglądarce.",
-    "h1": "Kalkulator dni pomiędzy datami — policz dni między dwiema datami",
-    "intro": "Wybierz datę początkową i końcową, aby zobaczyć dokładną liczbę dni, tygodni i dni tygodnia między nimi, lub dodaj i odejmij dni od dowolnej daty. Obliczenia wykorzystują zwykłe daty kalendarzowe — bez stref czasowych, bez rejestracji, nic nie opuszcza Twojego urządzenia.",
+    "name": "Kalkulator dni między datami",
+    "title": "Kalkulator dni między datami online — ile dni między datami",
+    "description": "Policz dni, tygodnie i dni robocze między dwiema datami albo dodaj lub odejmij dni od dowolnej daty. Za darmo, w przeglądarce, bez rejestracji.",
+    "h1": "Kalkulator dni między datami — policz dni między dwiema datami",
+    "intro": "Wybierz datę początkową i końcową, aby od razu zobaczyć różnicę w dniach kalendarzowych, tygodnie i pozostałe dni, okres lata/miesiące/dni oraz liczbę dni roboczych (poniedziałek–piątek). Drugie pole dodaje lub odejmuje dni kalendarzowe od dowolnej daty. Wszystko działa w Twojej przeglądarce na zwykłych datach — bez stref czasowych, bez rejestracji, nic nie jest wysyłane.",
     "steps": [
-      "Wybierz datę początkową i końcową.",
-      "Przeczytaj całkowitą liczbę dni, tygodni i dni tygodnia pomiędzy nimi.",
-      "Użyj drugiego pola, aby dodać lub odjąć dni od dowolnej daty."
+      "Wybierz datę początkową i końcową — strona otwiera się z uzupełnionymi ostatnimi 30 dniami.",
+      "Odczytaj łączną liczbę dni, tygodnie z pozostałymi dniami, okres lata/miesiące/dni oraz dni robocze (pon.–pt.).",
+      "W sekcji Dodaj lub odejmij dni wybierz datę i liczbę dni, a potem kliknij Dodaj dni albo Odejmij dni."
     ],
     "faq": [
       {
-        "q": "Jak liczone są dni?",
-        "a": "Różnica polega na liczbie dni kalendarzowych od daty początkowej do daty końcowej (data końcowa minus data początkowa). Na przykład okres od 1 marca do 2 marca to 1 dzień."
+        "q": "Jak obliczyć liczbę dni między dwiema datami?",
+        "a": "Łączna liczba dni to dni kalendarzowe od daty początkowej do końcowej (data końcowa minus data początkowa). Na przykład od 1 marca do 2 marca to 1 dzień, a ta sama data daje 0 dni."
       },
       {
-        "q": "Czy weekendy są liczone?",
-        "a": "Całkowita liczba dni obejmuje każdy dzień. Linia dni tygodnia uwzględnia w danym zakresie tylko dni od poniedziałku do piątku (w tym obie daty) i nie uwzględnia dni ustawowo wolnych od pracy."
+        "q": "Czy wiersz dni roboczych wlicza datę początkową i końcową?",
+        "a": "Tak. Liczy wszystkie dni od poniedziałku do piątku od daty początkowej do końcowej, łącznie z obiema. Sam poniedziałek daje 1 dzień roboczy, a sama sobota lub niedziela 0. Na przykład od poniedziałku 14.12.2026 do piątku 18.12.2026 różnica wynosi 4 dni, ale dni roboczych jest 5."
       },
       {
-        "q": "Czy uwzględnia lata przestępne?",
-        "a": "Tak. Daty obliczane są na podstawie prawdziwego kalendarza, więc 29 lutego jest liczony poprawnie w latach przestępnych."
+        "q": "Czy dni świąteczne są wykluczane?",
+        "a": "Nie. Wiersz dni roboczych pomija tylko soboty i niedziele — nie zna polskich świąt ustawowych ani dni wolnych w firmie. Jeśli ich potrzebujesz, odejmij je ręcznie."
       },
       {
-        "q": "Czy moje dane są gdzieś przesyłane?",
-        "a": "Nie. Wszystkie obliczenia odbywają się w Twojej przeglądarce z JavaScriptem; nic nie jest przesyłane."
+        "q": "Jak liczony jest okres lata, miesiące i dni?",
+        "a": "Używa pełnych miesięcy kalendarzowych i rzeczywistej długości miesięcy. Gdy dzień końcowy jest mniejszy niż początkowy, pożycza długość poprzedniego miesiąca — dlatego zakresy na przełomie miesiąca mogą pokazać zero miesięcy i pozostałe dni, np. od 31.01 do 01.03.2026 wychodzi 0 miesięcy i 29 dni."
       },
       {
-        "q": "Jak obliczyć liczbę dni pomiędzy datami?",
-        "a": "Wybierz datę początkową i końcową — kalkulator od razu pokaże liczbę dni, tygodni i dni tygodnia pomiędzy nimi, bez rejestracji."
+        "q": "Czy kalkulator obsługuje lata przestępne?",
+        "a": "Tak. Daty liczone są według prawdziwego kalendarza: 29 lutego jest akceptowany w latach przestępnych, np. 2024, a odrzucany w latach zwykłych, np. 2026. Od 28.02 do 01.03.2024 są 2 dni."
+      },
+      {
+        "q": "Czy uwzględnia strefę czasową, czas letni lub godzinę dnia?",
+        "a": "Nie. Daty porównywane są jako czyste daty kalendarzowe o północy UTC, więc liczba dni jest taka sama niezależnie od strefy czasowej i zmiany czasu."
+      },
+      {
+        "q": "Co się stanie, gdy data końcowa jest wcześniejsza niż początkowa?",
+        "a": "Kalkulator pokaże „Data końcowa musi być taka sama jak data początkowa lub późniejsza.” i ukryje wynik. Zamień daty, aby wcześniejsza była datą początkową, a pełny wynik znów się pojawi."
+      },
+      {
+        "q": "Czy Dodaj dni i Odejmij dni pomijają weekendy lub święta?",
+        "a": "Nie. Przesuwają o dni kalendarzowe, łącznie z weekendami i świętami. Na przykład 20.12.2026 plus 30 dni to 19.01.2027, a minus 20 dni to 30.11.2026. Jeśli potrzebujesz liczenia od poniedziałku do piątku, użyj wiersza dni roboczych w pierwszym polu."
+      },
+      {
+        "q": "Czy moje dane są gdzieś wysyłane? Czy działa offline?",
+        "a": "Nie. Wszystkie obliczenia dzieją się w Twojej przeglądarce w JavaScripcie: daty nigdy nie są wysyłane i nie potrzebujesz konta. Po załadowaniu strona działa dalej offline."
+      },
+      {
+        "q": "Czy kalkulator dni online jest darmowy i bez rejestracji?",
+        "a": "Tak. Jest darmowy, nie wymaga zapisu ani e-maila i od razu liczy dni, tygodnie i dni robocze między dwiema datami."
+      },
+      {
+        "q": "Czy wynik aktualizuje się sam? Są skróty?",
+        "a": "Tak, wynik zmienia się od razu po zmianie daty, bez klikania przycisku. Na górze strony są przyciski szybkie: Ostatnie 30 dni, Następne 30 dni, Ten miesiąc, Dodaj 30 dni i Odejmij 7 dni, liczone od dzisiejszej daty."
+      },
+      {
+        "q": "Czy mogę użyć go w pracy lub policzyć dni do terminu?",
+        "a": "Tak. Dla odliczania ustaw datę końcową jako termin i datę początkową jako dziś; w pracy użyj wiersza dni roboczych i odejmij ręcznie dni świąteczne."
       }
-    ]
+    ],
+    "guideLabel": "Przewodnik po kalkulatorze dni"
   },
   "trivia-quiz": {
     "name": "Quiz ciekawostek o świecie",

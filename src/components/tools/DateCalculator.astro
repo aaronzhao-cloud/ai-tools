@@ -51,6 +51,17 @@ const presetSets: Record<string, { label: string; aria: string; items: { id: str
       { id: 'sub7', label: 'Sottrai 7 giorni' },
     ],
   },
+  pl: {
+    label: 'Szybki wybór:',
+    aria: 'Szybkie skróty',
+    items: [
+      { id: 'last30', label: 'Ostatnie 30 dni' },
+      { id: 'next30', label: 'Następne 30 dni' },
+      { id: 'month', label: 'Ten miesiąc' },
+      { id: 'add30', label: 'Dodaj 30 dni' },
+      { id: 'sub7', label: 'Odejmij 7 dni' },
+    ],
+  },
 };
 const presetSet = presetSets[locale];
 ---
@@ -151,9 +162,12 @@ const presetSet = presetSets[locale];
   }
 
   // 葡萄牙语 / 意大利语单复数：1 semana / 1 mês / 1 ano / 1 dia；1 giorno / 1 settimana / 1 giorno lavorativo（模板字符串是通用复数形式）。
+  // 波兰语按波兰语数词规则整套拼：1 dzień / 2–4 dni (dni) / 5+ dni；1 tydzień / 2–4 tygodnie / 5+ tygodni；
+  // 1 miesiąc / 2–4 miesiące / 5+ miesięcy；1 rok / 2–4 lata / 5+ lat；1 dzień roboczy / 2–4 dni robocze / 5+ dni roboczych。
   const lang = document.documentElement.lang.toLowerCase();
   const isPt = lang.startsWith('pt');
   const isIt = lang.startsWith('it');
+  const isPl = lang.startsWith('pl');
   const PT_SINGULAR: Record<string, string> = { anos: 'ano', meses: 'mês', semanas: 'semana', dias: 'dia' };
   const IT_SINGULAR: Record<string, string> = { anni: 'anno', mesi: 'mese', settimane: 'settimana', giorni: 'giorno', 'giorni lavorativi': 'giorno lavorativo' };
   function unitText(value: string): string {
@@ -161,6 +175,19 @@ const presetSet = presetSets[locale];
     if (isIt) return value.replace(/\b1 (giorni lavorativi|anni|mesi|settimane|giorni)\b/g, (_, unit: string) => `1 ${IT_SINGULAR[unit]}`);
     return value;
   }
+  function plNum(n: number, one: string, few: string, many: string): string {
+    const abs = Math.abs(n);
+    if (abs === 1) return `${n} ${one}`;
+    const last = abs % 10;
+    const lastTwo = abs % 100;
+    if (last >= 2 && last <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) return `${n} ${few}`;
+    return `${n} ${many}`;
+  }
+  const plDay = (n: number) => plNum(n, 'dzień', 'dni', 'dni');
+  const plWeek = (n: number) => plNum(n, 'tydzień', 'tygodnie', 'tygodni');
+  const plMonth = (n: number) => plNum(n, 'miesiąc', 'miesiące', 'miesięcy');
+  const plYear = (n: number) => plNum(n, 'rok', 'lata', 'lat');
+  const plBiz = (n: number) => plNum(n, 'dzień roboczy', 'dni robocze', 'dni roboczych');
 
   function updateDiff() {
     errBox.hidden = true;
@@ -183,10 +210,17 @@ const presetSet = presetSets[locale];
     const wd = weeksAndDays(days);
     const cal = calendarDiff(a, b);
     const biz = businessDays(a, b);
-    daysEl.textContent = unitText(tt('date', 'resultDays', { n: days }));
-    weeksEl.textContent = unitText(tt('date', 'weeksDays', { w: wd.weeks, d: wd.days }));
-    calEl.textContent = unitText(tt('date', 'calendarSpan', { y: cal.years, m: cal.months, d: cal.days }));
-    bizEl.textContent = unitText(tt('date', 'businessDays', { n: biz }));
+    if (isPl) {
+      daysEl.textContent = plDay(days);
+      weeksEl.textContent = `${plWeek(wd.weeks)} i ${plDay(wd.days)}`;
+      calEl.textContent = `${plYear(cal.years)}, ${plMonth(cal.months)}, ${plDay(cal.days)}`;
+      bizEl.textContent = `${plBiz(biz)} (pon.–pt.)`;
+    } else {
+      daysEl.textContent = unitText(tt('date', 'resultDays', { n: days }));
+      weeksEl.textContent = unitText(tt('date', 'weeksDays', { w: wd.weeks, d: wd.days }));
+      calEl.textContent = unitText(tt('date', 'calendarSpan', { y: cal.years, m: cal.months, d: cal.days }));
+      bizEl.textContent = unitText(tt('date', 'businessDays', { n: biz }));
+    }
     result.hidden = false;
   }
 
@@ -217,7 +251,7 @@ const presetSet = presetSets[locale];
   if (!baseEl.value) baseEl.value = formatYmd(now);
   updateDiff();
 
-  // 印尼语 / 葡萄牙语 / 越南语 / 意大利语页快捷预设：一键套用常见日期范围/加减天数（按当前日期计算）。
+  // 印尼语 / 葡萄牙语 / 越南语 / 意大利语 / 波兰语页快捷预设：一键套用常见日期范围/加减天数（按当前日期计算）。
   document.querySelectorAll<HTMLButtonElement>('[data-dc-preset]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const today = parseYmd(todayYmd())!;

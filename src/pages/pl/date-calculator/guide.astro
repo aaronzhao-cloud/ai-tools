@@ -1,0 +1,231 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ToolGuidePage from '../../../components/ToolGuidePage.astro';
+import { toolBySlug } from '../../../data/tools';
+import { localizeTool } from '../../../i18n/tools/index';
+import { site } from '../../../config/site';
+
+const tool = localizeTool(toolBySlug('date-calculator')!, 'pl');
+const canonical = `${site.domain}/pl/date-calculator/guide/`;
+const title = 'Kalkulator dni między datami — przewodnik i dni robocze';
+const description =
+  'Jak kalkulator liczy dni, tygodnie, dni robocze i okres lata/miesiące/dni między datami, z końcem miesiąca, latami przestępnymi i dodawaniem dni.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: canonical,
+      inLanguage: 'pl',
+      isPartOf: { '@type': 'WebSite', name: site.name, url: site.domain },
+      breadcrumb: { '@id': `${canonical}#breadcrumb` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: tool.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      '@type': 'HowTo',
+      name: 'Jak policzyć dni między dwiema datami i dodać lub odjąć dni',
+      totalTime: 'PT1M',
+      step: tool.steps.map((s, i) => ({
+        '@type': 'HowToStep',
+        position: i + 1,
+        text: s,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonical}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Strona główna', item: `${site.domain}/pl/` },
+        { '@type': 'ListItem', position: 2, name: 'Kalkulator dni między datami', item: `${site.domain}/pl/date-calculator/` },
+        { '@type': 'ListItem', position: 3, name: 'Przewodnik po kalkulatorze dni', item: canonical },
+      ],
+    },
+  ],
+};
+
+const facts = [
+  { label: 'Gdzie działa', value: 'W Twojej przeglądarce', note: 'Czysty JavaScript, bez serwera' },
+  { label: 'Wysyłane daty', value: 'Żadne', note: 'Obliczenia w karcie przeglądarki' },
+  { label: 'Dni robocze', value: 'Poniedziałek–piątek', note: 'Data początkowa i końcowa wliczone' },
+  { label: 'Cena', value: 'Za darmo', note: 'Bez rejestracji i e-maila' },
+];
+
+const sections = [
+  {
+    id: 'steps',
+    title: 'Jak policzyć dni między dwiema datami',
+    paragraphs: [
+      'Kalkulator ma dwa osobne pola. Pierwsze mierzy odległość między datą początkową a datą końcową. Drugie dodaje lub odejmuje liczbę dni od dowolnej daty. Oba działają tak samo na komputerze i telefonie, liczą od razu w przeglądarce i nie wysyłają nic do serwera.',
+      'Po otwarciu strony data końcowa jest już ustawiona na dziś, a początkowa na 30 dni wcześniej, więc wynik widać od razu. Na polskiej stronie nad pierwszym polem jest rząd przycisków szybkich: Ostatnie 30 dni, Następne 30 dni i Ten miesiąc. Zmień jedną z dat albo kliknij przycisk szybki, a wynik przeliczy się natychmiast — pierwsze pole nie ma osobnego przycisku Oblicz.',
+    ],
+    steps: tool.steps,
+    note: 'Jeśli jedna z dat jest pusta, strona pokazuje „Najpierw wybierz obie daty.”. Gdy data końcowa jest wcześniejsza niż początkowa, pokazuje „Data końcowa musi być taka sama jak data początkowa lub późniejsza.” i ukrywa wynik, dopóki kolejność dat nie będzie poprawna.',
+  },
+  {
+    id: 'results',
+    title: 'Co oznacza każdy wiersz wyniku',
+    paragraphs: [
+      'Pole wyniku pokazuje dużą liczbę i trzy wiersze pod nią. Każdy wiersz odpowiada na inne pytanie, warto więc sprawdzić, który wiersz czytasz.',
+    ],
+    table: {
+      head: ['Wiersz', 'Co pokazuje', 'Przykład: od 20.12.2026 do 30.12.2026'],
+      rows: [
+        ['Dni razem', 'Liczba dni kalendarzowych od daty początkowej do końcowej (koniec minus początek). Ten sam dzień pokazuje 0 dni.', '10 dni'],
+        ['Tygodnie i dni', 'Dni razem podzielone na pełne tygodnie po 7 dni plus pozostałe dni.', '1 tydzień i 3 dni'],
+        ['Lata, miesiące, dni', 'Pełne miesiące kalendarzowe i rzeczywista długość miesięcy między datami.', '0 lat, 0 miesięcy, 10 dni'],
+        ['Dni robocze (pon.–pt.)', 'Każdy poniedziałek–piątek od daty początkowej do końcowej, z obiema datami. Soboty, niedziele i święta nie są liczone.', '8 dni roboczych (pon.–pt.)'],
+      ],
+    },
+    note: 'Inny przykład: od 01.01.2026 do 15.02.2026 to 45 dni, czyli 6 tygodni i 3 dni, 0 lat, 1 miesiąc, 14 dni oraz 32 dni robocze.',
+  },
+  {
+    id: 'weekdays',
+    title: 'Dni robocze a dni kalendarzowe: jaka jest różnica',
+    paragraphs: [
+      'Wiersz Dni razem to zwykła różnica: liczy wszystkie dni przedziału, razem z weekendami. Wiersz Dni robocze działa jak karta obecności: liczy poniedziałki–piątki przedziału i wlicza zarówno datę początkową, jak i końcową.',
+      'Właśnie dlatego, że wlicza oba końce, w krótkim przedziale w tym samym tygodniu dni roboczych może być więcej niż dni razem. Na przykład od poniedziałku 14.12.2026 do piątku 18.12.2026 różnica to 4 dni, ale dni roboczych jest 5. Sam poniedziałek daje 1 dzień roboczy; sama sobota lub niedziela daje 0.',
+    ],
+    bullets: [
+      'Weekend: sobota i niedziela są pomijane tylko w wierszu dni roboczych.',
+      'Święta: nie są odejmowane. Narzędzie nie zna polskich świąt ustawowych ani firmowych dni wolnych, więc jeśli ich potrzebujesz, odejmij je ręcznie.',
+      'Odwrócone daty: gdy data końcowa jest wcześniejsza niż początkowa, wynik jest ukryty i pojawia się komunikat z prośbą o ustawienie wcześniejszej daty jako początkowej. Zamień daty, aby zobaczyć pełny wynik.',
+      'Godzina: nie jest brana pod uwagę. Daty są porównywane jako całe dni kalendarzowe.',
+    ],
+  },
+  {
+    id: 'monthends',
+    title: 'Koniec miesiąca, lata przestępne i okres kalendarzowy',
+    paragraphs: [
+      'Każdy miesiąc ma inną długość, dlatego wiersz lata/miesiące/dni używa pełnych miesięcy kalendarzowych i pożycza długość poprzedniego miesiąca, gdy to potrzebne. Jeśli dzień daty końcowej jest mniejszy niż dzień daty początkowej, okres wychodzi jako mniej miesięcy plus pozostałe dni, a nie jako ujemne dni.',
+      'Przykłady na koniec miesiąca sprawdzone samym narzędziem: od 31.01 do 01.03.2026 wychodzi 0 miesięcy i 29 dni (2026 nie jest rokiem przestępnym); od 31.03 do 30.04.2026 wychodzi 0 miesięcy i 30 dni; od 31.01.2024 do 05.03.2024 wychodzi 1 miesiąc i 3 dni, bo luty 2024 ma 29 dni.',
+      'Lata przestępne według prawdziwego kalendarza: 29 lutego jest przyjmowany w latach przestępnych, np. 2024, i odrzucany w latach zwykłych, np. 2026. Od 28.02 do 01.03.2024 są 2 dni. Pola dat używają formatu rok-miesiąc-dzień, a porównanie odbywa się o północy UTC, więc zmiana czasu nie dodaje ani nie odejmuje dni.',
+    ],
+  },
+  {
+    id: 'addsubtract',
+    title: 'Dodawanie i odejmowanie dni od daty',
+    paragraphs: [
+      'Drugie pole, Dodaj lub odejmij dni, prosi o datę początkową i liczbę dni. Kliknij Dodaj dni, aby iść do przodu, albo Odejmij dni, aby iść do tyłu: wynikowa data pojawia się w formacie rok-miesiąc-dzień. Domyślnie datą początkową jest dziś, a liczbą dni 30; kliknij jeden z przycisków, aby zobaczyć wynik. Na polskiej stronie są też przyciski Dodaj 30 dni i Odejmij 7 dni, liczone od dzisiejszej daty.',
+    ],
+    bullets: [
+      'Oba przyciski przesuwają o dni kalendarzowe: weekendy i święta są liczone. Dla daty za 45 dni wpisz 45 i kliknij Dodaj dni; aby cofnąć się o 7 dni, wpisz 7 i kliknij Odejmij dni.',
+      'Przechodzenie przez miesiące i lata działa normalnie: 20.12.2026 plus 30 dni to 19.01.2027, a minus 20 dni to 30.11.2026.',
+      'Wynik aktualizuje się dopiero po kliknięciu Dodaj dni lub Odejmij dni, nie podczas wpisywania.',
+    ],
+    note: 'Liczone są tylko całe dni. Nie ma osobnego przycisku do dodawania miesięcy lub lat: w takim przypadku policz najpierw odpowiednią liczbę dni albo porównaj z wierszem lata/miesiące/dni w pierwszym polu.',
+  },
+  {
+    id: 'privacy',
+    title: 'Dlaczego Twoje daty zostają na urządzeniu',
+    paragraphs: [
+      'To jest strona statyczna. Wszystkie obliczenia używają obiektu Date w JavaScripcie w karcie przeglądarki, z funkcjami zawartymi w stronie. Wybrane daty nigdy nie są wysyłane do aivista.app ani do żadnego innego serwera i nie potrzebujesz konta ani e-maila.',
+      'Jak każda strona internetowa, strona ładuje własne pliki statyczne. Analityka i reklamy ładują się dopiero po zaakceptowaniu banera cookies, a narzędzie działa także bez nich.',
+    ],
+  },
+  {
+    id: 'verify',
+    title: 'Jak samodzielnie sprawdzić, że żadna data nie jest wysyłana',
+    steps: [
+      'Otwórz narzędzia deweloperskie przeglądarki (F12 lub Zbadaj), wybierz kartę Network i wyczyść listę żądań.',
+      'Wybierz dwie daty i kliknij Dodaj dni. Obserwuj listę: widać plik JavaScript strony, ale nie powinno pojawić się żadne żądanie zawierające wpisane daty.',
+      'Dla pewności odśwież stronę raz, aby skrypt trafił do pamięci podręcznej, ustaw kartę Network na Offline i zmień daty ponownie: wynik nadal będzie się aktualizować.',
+    ],
+  },
+  {
+    id: 'troubleshooting',
+    title: 'Częste problemy i realne ograniczenia',
+    bullets: [
+      '„Data końcowa musi być taka sama jak data początkowa lub późniejsza.” — data końcowa jest wcześniejsza niż początkowa. Zamień daty, aby zobaczyć odległość.',
+      '„Najpierw wybierz obie daty.” — jedno z pól daty jest puste. Uzupełnij oba, aby zobaczyć wynik.',
+      'Liczba dni roboczych nie zgadza się z Twoją kartą obecności — wiersz liczy zarówno datę początkową, jak i końcową, i nie odejmuje świąt. Odejmij ręcznie dni świąteczne.',
+      'Wiersz lata/miesiące/dni wygląda dziwnie na koniec miesiąca — to celowe: narzędzie pożycza rzeczywistą długość poprzedniego miesiąca, więc od 31.01 do 01.03 pokazuje 0 miesięcy i 29 dni zamiast ujemnych dni.',
+      'Data w innym formacie jest odrzucana — pola używają natywnego selektora daty przeglądarki i zapisują wartości jako rok-miesiąc-dzień. Wybierz datę z kalendarza albo wpisz rok-miesiąc-dzień.',
+      'Nie ma konwersji stref czasowych ani liczenia godzin — narzędzie pracuje tylko na czystych datach kalendarzowych. Do godzin lub przedziałów w godzinach użyj dedykowanego narzędzia.',
+    ],
+  },
+  {
+    id: 'limits',
+    title: 'Kiedy lepiej użyć innego narzędzia',
+    bullets: [
+      'Chcesz dodać lub odjąć tylko dni robocze, pomijając weekendy? Użyj wiersza dni roboczych dla przedziału albo aplikacji kalendarza z regułami pracy.',
+      'Chcesz przeliczyć godziny lub porównać strefy czasowe? Użyj konwertera stref czasowych; ta strona celowo pomija strefy.',
+      'Potrzebujesz odliczania z godzinami, minutami i sekundami? Użyj stopera lub minutnika zamiast kalkulatora dat.',
+      'Planujesz powtarzające się wydarzenia lub przypomnienia? Użyj aplikacji kalendarza; ta strona służy do szybkiego sprawdzenia arytmetyki dat prywatnie.',
+    ],
+  },
+];
+
+const sources = [
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date',
+    label: 'MDN — JavaScript Date',
+    note: 'jak daty kalendarzowe są reprezentowane i porównywane w przeglądarce',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/UTC',
+    label: 'MDN — Date.UTC()',
+    note: 'północ UTC jako podstawa, aby zmiana czasu nie zmieniała liczenia',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/date',
+    label: 'MDN — <input type="date">',
+    note: 'natywne pole daty dla daty początkowej, końcowej i daty startowej',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getUTCDay',
+    label: 'MDN — Date.prototype.getUTCDay()',
+    note: 'jak odczytać dzień tygodnia do liczenia od poniedziałku do piątku',
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  locale="pl"
+  canonical={canonical}
+  pathNoLocale="/date-calculator/guide/"
+  availableLocales={['en', 'id', 'pt', 'vi', 'it', 'pl']}
+  jsonLd={jsonLd}
+>
+  <ToolGuidePage
+    slug="date-calculator"
+    toolName="Kalkulator dni między datami"
+    homeHref="/pl/"
+    toolHref="/pl/date-calculator/"
+    eyebrow="Przewodnik po kalkulatorze dni"
+    title={title}
+    lead="Kalkulator liczy dni kalendarzowe, tygodnie, dni robocze i okres lata/miesiące/dni między dwiema datami, a potem dodaje lub odejmuje dni od dowolnej daty w Twojej przeglądarce. Ten przewodnik wyjaśnia każdy wiersz wyniku, jak obsługiwane są koniec miesiąca i lata przestępne, czego nie liczą dni robocze, realne ograniczenia i jak samodzielnie sprawdzić, że żadna data nie jest wysyłana."
+    updated="30 grudnia 2026"
+    facts={facts}
+    sections={sections}
+    faq={tool.faq}
+    sources={sources}
+    labels={{
+      breadcrumb: 'Nawigacja',
+      home: 'Strona główna',
+      guide: 'Przewodnik',
+      openTool: 'Otwórz narzędzie {tool}',
+      checked: 'Sprawdzono {date}',
+      quickFacts: 'W skrócie',
+      onThisPage: 'Na tej stronie',
+      faq: 'Często zadawane pytania',
+      sources: 'Źródła',
+      sourcesNote:
+        'Źródła i działanie narzędzia sprawdzono {date}. To niezależny przewodnik, niepowiązany z wymienionymi projektami.',
+    }}
+    ctaTitle="Gotowy policzyć dni między dwiema datami?"
+    ctaText="Wybierz datę początkową i końcową, aby zobaczyć dni razem i dni robocze, albo dodaj i odejmij dni: wszystko działa w Twojej przeglądarce."
+    ctaLabel="Otwórz kalkulator dni między datami"
+  />
+</BaseLayout>

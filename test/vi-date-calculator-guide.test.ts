@@ -15,7 +15,7 @@ const stripLangWords = (x: string) => {
 
 test('vi date-calculator: Vietnamese homepage uses guide-only mode; other locales keep legacy layout', () => {
   const tool = toolBySlug('date-calculator')!;
-  assert.deepEqual(tool.guideOnlyLocales, ['en', 'id', 'pt', 'vi', 'it']);
+  assert.deepEqual(tool.guideOnlyLocales, ['en', 'id', 'pt', 'vi', 'it', 'pl']);
   assert.equal(isGuideMode(tool, 'en'), true);
   assert.equal(isGuideMode(tool, 'id'), true);
   assert.equal(isGuideMode(tool, 'pt'), true);
@@ -79,7 +79,7 @@ test('vi date-calculator: Vietnamese guide page has WebPage, FAQPage, HowTo, Bre
   assert.match(src, /locale="vi"/);
   assert.match(src, /homeHref="\/vi\/"/);
   assert.match(src, /toolHref="\/vi\/date-calculator\/"/);
-  assert.match(src, /availableLocales=\{\['en', 'id', 'pt', 'vi', 'it'\]\}/);
+  assert.match(src, /availableLocales=\{\['en', 'id', 'pt', 'vi', 'it', 'pl'\]\}/);
   assert.match(src, /localizeTool\(toolBySlug\('date-calculator'\)!, 'vi'\)/);
   // localized guide chrome labels, not English leftovers
   assert.match(src, /home: 'Trang chủ'/);

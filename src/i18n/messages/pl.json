@@ -202,20 +202,20 @@
       "done": "Przekonwertowano: {n} wskazówki."
     },
     "date": {
-      "startLabel": "Data rozpoczęcia",
+      "startLabel": "Data początkowa",
       "endLabel": "Data końcowa",
       "resultDays": "{n} dni",
       "weeksDays": "{w} tygodni i {d} dni",
       "calendarSpan": "{y} lat, {m} miesięcy, {d} dni",
-      "businessDays": "{n} dni powszednie (poniedziałek–piątek)",
-      "errorOrder": "Data zakończenia musi przypadać w dniu rozpoczęcia lub po nim.",
+      "businessDays": "{n} dni roboczych (pon.–pt.)",
+      "errorOrder": "Data końcowa musi być taka sama jak data początkowa lub późniejsza.",
       "invalid": "Najpierw wybierz obie daty.",
       "adjTitle": "Dodaj lub odejmij dni",
       "adjDate": "Data",
-      "adjCount": "Dni",
+      "adjCount": "Liczba dni",
       "add": "Dodaj dni",
       "subtract": "Odejmij dni",
-      "adjResult": "Data wyniku"
+      "adjResult": "Wynikowa data"
     }
   }
 }
