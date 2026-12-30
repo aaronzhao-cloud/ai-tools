@@ -51,7 +51,7 @@ const tones = [
         <span id="ste-mic-label">{tv.tapToSpeak}</span>
       </button>
       <span id="ste-count" class="ste-count">0 / 4000</span>
-      <button id="ste-clear" class="iconbtn" type="button">{tv.clear}</button>
+      <button id="ste-clear" class="iconbtn" type="button">{t(locale).common.clear}</button>
     </div>
     <p id="ste-mic-hint" class="ste-hint" hidden></p>
     <details class="ste-more">
@@ -193,7 +193,7 @@ const tones = [
   } from '../../lib/rewrite';
   import type { HistoryItem, RewriteRequest, MessageKind, Tone } from '../../lib/rewrite';
   import { asrLanguage, encodeWavPcm16, MAX_RECORD_MS } from '../../lib/asr';
-  import { tt } from '../../i18n/client';
+  import { ct, tt } from '../../i18n/client';
 
   const $ = (id: string) => document.getElementById(id) as any;
   const root = $('ste');
@@ -243,7 +243,7 @@ const tones = [
 
   // ---- static text that has to be refreshed by script ----
   textEl.placeholder = t('placeholder');
-  clearBtn.textContent = t('clear');
+  clearBtn.textContent = ct('clear') || 'Clear';
   micLabel.textContent = t('tapToSpeak');
   goBtn.textContent = t('go');
   outTitle.textContent = t('resultTitle');

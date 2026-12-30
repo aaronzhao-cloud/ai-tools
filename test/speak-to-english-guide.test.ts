@@ -65,6 +65,9 @@ test('speak-to-english: component maps 404/405 API responses to not-configured e
   assert.match(comp, /res\.status === 404 \|\| res\.status === 405/);
   assert.match(comp, /ToolError\('ai_not_configured'/);
   assert.match(comp, /ToolError\('asr_not_configured'/);
+  // the Clear button label comes from the shared common dictionary (speak block has no clear key)
+  assert.match(comp, /\{t\(locale\)\.common\.clear\}/);
+  assert.match(comp, /ct\('clear'\)/);
 });
 
 test('speak-to-english: built English page has no guide blocks, FAQPage or Chinese text; guide is indexable', () => {
