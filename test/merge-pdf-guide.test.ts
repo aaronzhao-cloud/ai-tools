@@ -16,8 +16,8 @@ test('merge-pdf: English homepage uses guide-only mode; other locales keep the o
   assert.equal(isGuideMode(tool, 'en'), true);
   assert.equal(isGuideMode(tool, 'de'), false);
   assert.equal(isGuideMode(tool, 'zh'), false);
-  // untouched legacy tool
-  assert.equal(isGuideMode(toolBySlug('srt-to-vtt')!, 'en'), false);
+  // srt-to-vtt English page is guide-only now; its localized pages still keep the legacy layout
+  assert.equal(isGuideMode(toolBySlug('srt-to-vtt')!, 'de'), false);
   // existing guide-only task tools keep working everywhere they exist
   assert.equal(isGuideMode(toolBySlug('sha-512')!, 'en'), true);
 

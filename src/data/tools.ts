@@ -268,36 +268,64 @@ export const tools: Tool[] = [
     name: 'SRT to VTT Converter',
     brand: 'SubtitleConvert',
     brandHtml: 'Subtitle<span>Convert</span>',
-    title: 'SRT to VTT Converter — Free, No Upload, Works Offline',
+    guideOnly: true,
+    guideOnlyLocales: ['en'],
+    guideLabel: 'SRT to VTT guide',
+    title: 'SRT to VTT Converter — Free, Local, No Upload, Offline Tool',
     description:
-      'Convert SRT subtitles to VTT (WebVTT) or VTT back to SRT right in your browser. Files stay on your device — free, no signup, no watermark, no limits.',
-    h1: 'Convert SRT to VTT (and VTT to SRT) in your browser',
+      'Convert SRT subtitles to WebVTT or VTT back to SRT in your browser. Live result, timestamp shift, line-by-line warnings, copy and download — no upload.',
+    h1: 'Convert SRT to WebVTT (and VTT to SRT) in your browser',
     intro:
-      'Paste a subtitle file or drop an .srt / .vtt file, pick a direction and download the result. Timestamps, line breaks and styling tags are handled automatically, and nothing is uploaded — the conversion runs on your device.',
+      'Paste or drop an .srt or .vtt file and the converted subtitle appears instantly — the page opens with a two-cue SRT sample already turned into WebVTT. Timestamps keep millisecond precision, malformed cues are listed with line numbers instead of vanishing, and the whole conversion runs in this tab: nothing is uploaded and no signup is needed.',
     steps: [
-      'Drop an .srt or .vtt file (or paste the text).',
-      'Pick the direction: SRT → VTT or VTT → SRT.',
-      'Click Convert, then copy the result or download the file.',
+      'Paste subtitle text or drop an .srt, .vtt or .txt file (up to 2 MB).',
+      'The direction is detected automatically — SRT becomes WebVTT and WebVTT becomes SRT. Use the toggle or Swap to force the other way.',
+      'Optionally type a shift in seconds to move every timestamp earlier or later, and read any notes about skipped cues, removed tags or overlaps.',
+      'Click Copy result or Download .vtt / .srt. The download keeps your file name with the new extension.',
     ],
     faq: [
       {
-        q: 'What is the difference between SRT and VTT?',
-        a: 'SRT is the older, simple format used by most video players; VTT (WebVTT) is the web standard used by HTML5 video players and streaming platforms. The main visual difference is the WEBVTT header and a dot instead of a comma before the milliseconds.',
+        q: 'What is the difference between SRT and WebVTT?',
+        a: 'SRT is the older, simple subtitle format used by most desktop players and video editors. WebVTT (VTT) is the web standard used by HTML5 video, streaming players and most browser-based video tools. The visible differences are at the top and in the timestamps: a WebVTT file starts with the line WEBVTT and uses a dot before the milliseconds (00:00:01.000), while SRT cues are numbered and use a comma (00:00:01,000).',
       },
       {
-        q: 'Are my files uploaded?',
-        a: 'No. The conversion runs entirely in your browser tab with JavaScript. Your subtitle file never leaves your device.',
+        q: 'Are my subtitle files uploaded, and does it work offline?',
+        a: 'No upload. Files are read with the browser File API and converted by JavaScript in this tab; no subtitle text is sent to aivista.app or any other server, and no account is needed. Once the page and its scripts have loaded, conversion keeps working with Wi-Fi switched off. Like most sites, analytics and ads load only after you accept the cookie banner, and the tool works without them.',
       },
       {
-        q: 'Does it keep the timing and line breaks?',
-        a: 'Yes. Cue start and end times are kept to the millisecond, and multi-line subtitles stay on separate lines. SRT position tags like {\\an8} are removed because VTT does not use them.',
+        q: 'Does it keep the timing, line breaks and styling?',
+        a: 'Start and end times are kept to the millisecond and multi-line cue text stays on separate lines. Bold, italic and underline tags (<b>, <i>, <u>) are kept in both directions. SRT-to-VTT removes ASS positioning codes such as {\an8} and <font> tags, which WebVTT does not use; VTT-to-SRT removes WebVTT-only tags like <v>, <c> and timestamp tags, NOTE/STYLE blocks and cue settings such as align or position. Every removal is counted in the notes under the output.',
       },
       {
-        q: 'Is there a file size limit?',
-        a: 'No fixed limit — it depends on your browser memory. A typical 2-hour film subtitle (around 100 KB) converts instantly.',
+        q: 'Which files can I open, and is there a size limit?',
+        a: 'You can paste text, drop an .srt, .vtt or .txt file, or click the drop area to pick one. Files are capped at 2 MB to keep the tab responsive; a typical two-hour film subtitle is around 100 KB, so the cap only affects unusually large files. There is no fixed cue-count limit beyond your browser memory, and one file is converted at a time.',
+      },
+      {
+        q: 'What happens to malformed cues or overlaps?',
+        a: 'Nothing is dropped silently. A cue with an unreadable timestamp or one that ends at or before it starts is skipped and listed with the line number in the input. A cue that starts before the previous cue ends is kept as written but flagged with the overlap length. If no valid cue is found at all, the output stays empty and the page explains what a cue needs: a timing line like 00:00:01,000 --> 00:00:03,000 followed by text.',
+      },
+      {
+        q: 'Can I shift subtitle timing to fix out-of-sync captions?',
+        a: 'Yes. The Shift all timestamps box takes a number of seconds, for example 0.5 to make subtitles appear half a second later or -2 earlier. The shift is applied to every cue in both directions. Cues that would fall before 00:00 are dropped with a note, and a cue that starts before 00:00 but ends after it is clamped to start at 00:00:00.000. Reset puts the shift back to 0.',
+      },
+      {
+        q: 'Does it change the original file on my computer?',
+        a: 'No. The tool reads the file you choose into memory and creates a new download named after your file with the new extension (for example movie.srt becomes movie.vtt). Your original file is never edited, moved or overwritten. Open the download once in your player before deleting or replacing the original.',
+      },
+      {
+        q: 'Can it convert SRT to plain text, burn subtitles, or translate them?',
+        a: 'No. This page only converts between SRT and WebVTT. It does not strip timestamps to make a text transcript, burn subtitles into video, translate them or convert other formats such as ASS, SSA, SBV or TTML. Use a video editor for burn-in or a transcription tool for plain text.',
+      },
+      {
+        q: 'Is there a batch mode or an API?',
+        a: 'No. There is no batch upload, zip download or public API — one subtitle at a time keeps the page simple and fully local. For several files, convert them one after another; each takes a moment and the download keeps the original file name with the new extension.',
+      },
+      {
+        q: 'What do the notes and error messages mean?',
+        a: 'Errors mean the input could not be converted yet: an empty box, no cues found, or every cue pushed before 00:00 by a large negative shift. Notes are non-fatal: an input that already matches the chosen output format, style tags or cue settings removed, skipped bad cues with their line numbers, and overlaps between consecutive cues. Fix the listed line or switch direction, and the output updates immediately.',
       },
     ],
-    updated: '2026-12-20',
+    updated: '2026-12-30',
   },
   {
     slug: 'date-calculator',

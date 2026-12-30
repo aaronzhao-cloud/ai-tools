@@ -11,6 +11,7 @@ import SpeakToEnglish from './tools/SpeakToEnglish.astro';
 import BaziZiwei from './tools/BaziZiwei.astro';
 import TriviaQuiz from './tools/TriviaQuiz.astro';
 import SubtitleConvert from './tools/SubtitleConvert.astro';
+import SubtitleConvertEn from './tools/SubtitleConvertEn.astro';
 import DateCalculator from './tools/DateCalculator.astro';
 import ClaudeCodeCost from './tools/ClaudeCodeCost.astro';
 import AnthropicMaxCost from './tools/AnthropicMaxCost.astro';
@@ -51,7 +52,8 @@ const registry: Record<string, any> = {
   'bazi-ziwei': BaziZiwei,
   'trivia-quiz': TriviaQuiz,
 };
-const ToolUi = registry[tool.slug];
+// English /srt-to-vtt/ uses the upgraded local converter; localized pages keep the legacy component.
+const ToolUi = tool.slug === 'srt-to-vtt' && locale === 'en' ? SubtitleConvertEn : registry[tool.slug];
 // 目录站：互链兄弟工具（只链该语种下存在的，最多 6 个）；单工具站：只链已经拆出去的独立域名
 const otherTools = toolsForLocale(locale)
   .filter((x) => x.slug !== tool.slug && (!isSingleSite || Boolean(toolDomains[x.slug])))

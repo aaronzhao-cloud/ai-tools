@@ -1,0 +1,560 @@
+---
+import { SUBTITLE_EXAMPLES, convertSubtitleDetailed, formatSubtitleDuration } from '../../lib/subtitle';
+const examples = SUBTITLE_EXAMPLES.map(({ id, label, hint }) => ({ id, label, hint }));
+// Server-render the default sample and its conversion so the first screen has a real result even before scripts run.
+const initialExample = SUBTITLE_EXAMPLES[0];
+const initial = convertSubtitleDetailed(initialExample.text, 'vtt');
+const fmtB = (n: number) => (n < 1024 ? `${n} B` : `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB`);
+const initialInputBytes = new TextEncoder().encode(initialExample.text).length;
+const initialDuration = formatSubtitleDuration(initial.durationMs);
+---
+<div id="sct-root" class="sct">
+  <div class="sct-top">
+    <span class="sct-badge">Runs in your browser · nothing uploaded</span>
+    <span class="sct-privacy">Up to 2 MB per file · no signup</span>
+  </div>
+
+  <div class="sct-bar">
+    <div class="sct-dir" role="tablist" aria-label="Conversion direction">
+      <button type="button" class="sct-dir-btn is-active" id="sct-dir-vtt" data-target="vtt" role="tab" aria-selected="true">SRT → VTT</button>
+      <button type="button" class="sct-dir-btn" id="sct-dir-srt" data-target="srt" role="tab" aria-selected="false">VTT → SRT</button>
+    </div>
+    <button type="button" class="btn ghost btn-sm sct-swap" id="sct-swap" title="Switch between SRT → VTT and VTT → SRT">⇄ Swap</button>
+    <span class="sct-detect" id="sct-detect">Detected: SRT</span>
+  </div>
+
+  <div class="sct-examples" role="group" aria-label="Sample subtitles">
+    <span class="sct-examples-label">Try a sample:</span>
+    {examples.map((ex) => (
+      <button type="button" class="sct-chip" data-example={ex.id} title={ex.hint}>{ex.label}</button>
+    ))}
+  </div>
+
+  <div class="sct-grid">
+    <section class="sct-panel" aria-label="Input subtitle">
+      <div class="sct-panel-head">
+        <h2 class="sct-h">Input</h2>
+        <span class="sct-meta" id="sct-in-meta">SRT · {fmtB(initialInputBytes)}</span>
+      </div>
+      <div class="sct-drop" id="sct-drop" tabindex="0" role="button" aria-label="Drop an .srt or .vtt file here, or click to choose one">
+        <span class="sct-drop-main">Drop an .srt or .vtt file, or click to choose</span>
+        <span class="sct-drop-sub">Read inside this tab — never uploaded · up to 2 MB</span>
+        <input id="sct-file" type="file" accept=".srt,.vtt,.txt,text/vtt,application/x-subrip" hidden />
+      </div>
+      <div class="sct-file" id="sct-file-card" hidden>
+        <span class="sct-file-ico" aria-hidden="true">📄</span>
+        <span class="sct-file-name" id="sct-file-name"></span>
+        <span class="sct-file-size" id="sct-file-size"></span>
+        <button type="button" class="iconbtn" id="sct-file-remove" title="Remove file" aria-label="Remove file">✕</button>
+      </div>
+      <textarea id="sct-in" class="sct-area" rows="12" spellcheck="false" aria-label="Subtitle text input" placeholder="Paste SRT or WebVTT text here, or drop a file above.">{initialExample.text}</textarea>
+      <div class="sct-under">
+        <span class="sct-hint">Live conversion — edit the text and the output follows.</span>
+        <button type="button" class="btn ghost btn-sm" id="sct-clear">Clear</button>
+      </div>
+    </section>
+
+    <section class="sct-panel" aria-label="Converted subtitle">
+      <div class="sct-panel-head">
+        <h2 class="sct-h">Output <span class="sct-tag" id="sct-out-tag">WebVTT</span></h2>
+        <span class="sct-meta" id="sct-out-meta">{initial.cueCount} cues · {fmtB(initial.sizeBytes)}</span>
+      </div>
+      <textarea id="sct-out" class="sct-area" rows="12" spellcheck="false" readonly aria-label="Converted subtitle text">{initial.output}</textarea>
+      <div class="sct-actions">
+        <button type="button" class="btn" id="sct-copy">Copy result</button>
+        <button type="button" class="btn ghost" id="sct-download">Download .vtt</button>
+      </div>
+      <div class="sct-kpis" aria-label="Conversion summary">
+        <div class="sct-kpi"><span>Cues</span><b id="sct-k-cues">{initial.cueCount}</b></div>
+        <div class="sct-kpi"><span>Duration</span><b id="sct-k-dur">{initialDuration}</b></div>
+        <div class="sct-kpi"><span>Output size</span><b id="sct-k-size">{fmtB(initial.sizeBytes)}</b></div>
+        <div class="sct-kpi"><span>Shift</span><b id="sct-k-shift">0s</b></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="sct-shiftrow">
+    <label class="opt" for="sct-shift">Shift all timestamps (seconds)
+      <input type="number" id="sct-shift" value="0" step="0.1" inputmode="decimal" />
+    </label>
+    <div class="sct-shiftbtns">
+      <button type="button" class="btn ghost btn-sm" data-shift="-0.5">− 0.5s</button>
+      <button type="button" class="btn ghost btn-sm" data-shift="0.5">+ 0.5s</button>
+      <button type="button" class="btn ghost btn-sm" data-shift="0">Reset</button>
+    </div>
+    <span class="sct-hint">Positive = subtitles appear later, negative = earlier. Cues pushed before 00:00 are dropped with a note.</span>
+  </div>
+
+  <div class="error sct-msg" id="sct-error" hidden role="alert"></div>
+  <div class="sct-warns" id="sct-warns" hidden>
+    <b id="sct-warns-title">Notes on this conversion</b>
+    <ul id="sct-warns-list"></ul>
+  </div>
+
+  <section class="sct-preview" id="sct-preview" hidden>
+    <div class="sct-panel-head">
+      <h3 class="sct-h">Cue preview <span class="sct-meta" id="sct-preview-meta">first 4 cues</span></h3>
+    </div>
+    <div class="sct-table-wrap">
+      <table class="sct-table">
+        <thead><tr><th>#</th><th>Start</th><th>End</th><th>Text</th></tr></thead>
+        <tbody id="sct-preview-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="sct-foot">Nothing is uploaded: the conversion runs in this tab with JavaScript and keeps working offline once the page has loaded. Press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> in the input box to copy the result.</p>
+</div>
+
+<style is:global>
+  #sct-root.sct { min-width: 0; }
+  #sct-root *, #sct-root *::before, #sct-root *::after { box-sizing: border-box; }
+  #sct-root .sct-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 12px; }
+  #sct-root .sct-badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 11px; background: var(--accent-soft, #eef4ff); color: var(--accent-dark, #1f55e0); border: 1px solid #dbe6ff; font-size: 12px; font-weight: 700; }
+  #sct-root .sct-privacy { font-size: 12.5px; color: var(--muted, #5f6b7a); }
+  #sct-root .sct-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 10px; }
+  #sct-root .sct-dir { display: inline-flex; padding: 3px; border: 1px solid var(--line-strong, #d7dce5); border-radius: 999px; background: #f6f8fc; gap: 2px; }
+  #sct-root .sct-dir-btn { appearance: none; border: 0; background: transparent; border-radius: 999px; padding: 6px 13px; font: inherit; font-size: 13px; font-weight: 700; color: var(--muted, #5f6b7a); cursor: pointer; white-space: nowrap; }
+  #sct-root .sct-dir-btn.is-active { background: var(--accent, #2f6bff); color: #fff; box-shadow: 0 3px 8px rgba(47, 107, 255, 0.25); }
+  #sct-root .sct-dir-btn:focus-visible { outline: 2px solid var(--accent, #2f6bff); outline-offset: 2px; }
+  #sct-root .sct-swap { padding: 7px 13px; font-size: 13px; }
+  #sct-root .sct-detect { font-size: 12.5px; color: var(--muted, #5f6b7a); font-weight: 600; }
+  #sct-root .sct-examples { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 0 0 12px; }
+  #sct-root .sct-examples-label { font-size: 12.5px; color: var(--muted, #5f6b7a); }
+  #sct-root .sct-chip { font: inherit; font-size: 12.5px; font-weight: 600; padding: 5px 11px; border: 1px solid var(--line-strong, #d7dce5); border-radius: 999px; background: #fff; color: var(--fg, #1d2430); cursor: pointer; }
+  #sct-root .sct-chip:hover { border-color: var(--accent, #2f6bff); color: var(--accent-dark, #1f55e0); }
+  #sct-root .sct-chip.is-active { border-color: var(--accent, #2f6bff); background: var(--accent-soft, #eef4ff); color: var(--accent-dark, #1f55e0); }
+  #sct-root .sct-chip:focus-visible { outline: 2px solid var(--accent, #2f6bff); outline-offset: 2px; }
+  #sct-root .sct-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  #sct-root .sct-panel { min-width: 0; max-width: 100%; }
+  #sct-root .sct-panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 7px; }
+  #sct-root .sct-h { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; color: var(--fg, #1d2430); }
+  #sct-root .sct-tag { display: inline-block; margin-left: 5px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft, #eef4ff); color: var(--accent-dark, #1f55e0); font-size: 11px; font-weight: 700; vertical-align: middle; }
+  #sct-root .sct-meta { font-size: 12px; color: var(--muted, #5f6b7a); }
+  #sct-root .sct-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 2px dashed #c9d6ee; border-radius: 13px; padding: 12px 14px; min-height: 0; cursor: pointer; text-align: center; background: linear-gradient(180deg, #fafcff, #f2f7ff); margin: 0 0 9px; transition: border-color 0.15s, background 0.15s, box-shadow 0.15s; }
+  #sct-root .sct-drop:hover, #sct-root .sct-drop.over { border-color: var(--accent, #2f6bff); background: #eef4ff; box-shadow: 0 0 0 4px var(--accent-ring, rgba(47,107,255,.18)); }
+  #sct-root .sct-drop-main { font-size: 13.5px; font-weight: 700; color: var(--fg, #1d2430); }
+  #sct-root .sct-drop-sub { font-size: 12px; color: var(--muted, #5f6b7a); }
+  #sct-root .sct-file { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line, #e6e9ef); background: #fff; border-radius: 11px; padding: 7px 10px; margin: 0 0 9px; font-size: 13px; min-width: 0; }
+  #sct-root .sct-file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  #sct-root .sct-file-size { flex: none; color: var(--muted, #5f6b7a); font-size: 12px; }
+  #sct-root .sct-area { display: block; width: 100%; min-width: 0; max-width: 100%; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: 10px 12px; border: 1px solid var(--line-strong, #d7dce5); border-radius: 11px; background: #fff; color: var(--fg, #1d2430); resize: vertical; overflow-wrap: anywhere; }
+  #sct-root .sct-under { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+  #sct-root .sct-hint { font-size: 12px; color: var(--muted, #5f6b7a); line-height: 1.45; }
+  #sct-root .sct-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+  #sct-root .sct-actions .btn { padding: 9px 18px; font-size: 14px; }
+  #sct-root .sct-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+  #sct-root .sct-kpi { border: 1px solid var(--line, #e6e9ef); border-radius: 11px; background: #f8fafc; padding: 7px 9px; min-width: 0; }
+  #sct-root .sct-kpi span { display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted, #5f6b7a); }
+  #sct-root .sct-kpi b { display: block; margin-top: 2px; font-size: 15px; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #sct-root .sct-shiftrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; padding: 11px 13px; border: 1px solid var(--line, #e6e9ef); border-radius: 13px; background: #f8fafc; }
+  #sct-root .sct-shiftrow .opt { font-size: 13px; }
+  #sct-root #sct-shift { width: 86px; min-width: 0; padding: 6px 8px; }
+  #sct-root .sct-shiftbtns { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  #sct-root .sct-shiftbtns .btn { padding: 6px 11px; font-size: 12.5px; }
+  #sct-root .sct-msg { white-space: pre-line; margin-top: 12px; }
+  #sct-root .sct-warns { margin-top: 12px; padding: 11px 14px; border: 1px solid var(--amber-line, #f3d48a); background: var(--amber-bg, #fff8e8); color: var(--amber-fg, #8a5a00); border-radius: 11px; font-size: 13px; line-height: 1.5; }
+  #sct-root .sct-warns ul { margin: 5px 0 0; padding-left: 18px; }
+  #sct-root .sct-warns li { margin-bottom: 3px; overflow-wrap: anywhere; }
+  #sct-root .sct-preview { margin-top: 16px; min-width: 0; max-width: 100%; }
+  #sct-root .sct-table-wrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--line, #e6e9ef); border-radius: 12px; background: #fff; }
+  #sct-root .sct-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 460px; }
+  #sct-root .sct-table th { text-align: left; padding: 8px 10px; color: var(--muted, #5f6b7a); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--line, #e6e9ef); white-space: nowrap; }
+  #sct-root .sct-table td { padding: 8px 10px; border-bottom: 1px solid #eef2f6; vertical-align: top; line-height: 1.45; color: #344b5a; }
+  #sct-root .sct-table tr:last-child td { border-bottom: 0; }
+  #sct-root .sct-table td:first-child { color: var(--muted, #5f6b7a); white-space: nowrap; }
+  #sct-root .sct-table td:nth-child(2), #sct-root .sct-table td:nth-child(3) { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; white-space: nowrap; }
+  #sct-root .sct-table td:last-child { overflow-wrap: anywhere; }
+  #sct-root .sct-foot { margin: 14px 0 0; font-size: 12px; color: var(--muted, #5f6b7a); line-height: 1.55; }
+  #sct-root kbd { font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: 1px 5px; border: 1px solid var(--line-strong, #d7dce5); border-radius: 5px; background: #fff; }
+
+  @media (max-width: 760px) {
+    #sct-root .sct-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    #sct-root .sct-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #sct-root .sct-dir-btn { padding: 6px 11px; font-size: 12.5px; }
+    #sct-root .sct-examples-label { width: 100%; }
+  }
+</style>
+
+<script>
+  import {
+    SUBTITLE_EXAMPLES,
+    convertSubtitleDetailed,
+    formatSubtitleDuration,
+    detectFormat,
+    parseCuesDetailed,
+    formatSrtTime,
+    formatVttTime,
+    type SubtitleFormat,
+    type SubtitleConversionResult,
+  } from '../../lib/subtitle';
+
+  const root = document.getElementById('sct-root');
+  if (root) {
+    const drop = document.getElementById('sct-drop') as HTMLDivElement;
+    const fileInput = document.getElementById('sct-file') as HTMLInputElement;
+    const fileCard = document.getElementById('sct-file-card') as HTMLDivElement;
+    const fileNameEl = document.getElementById('sct-file-name') as HTMLSpanElement;
+    const fileSizeEl = document.getElementById('sct-file-size') as HTMLSpanElement;
+    const fileRemove = document.getElementById('sct-file-remove') as HTMLButtonElement;
+    const inEl = document.getElementById('sct-in') as HTMLTextAreaElement;
+    const outEl = document.getElementById('sct-out') as HTMLTextAreaElement;
+    const clearBtn = document.getElementById('sct-clear') as HTMLButtonElement;
+    const copyBtn = document.getElementById('sct-copy') as HTMLButtonElement;
+    const dlBtn = document.getElementById('sct-download') as HTMLButtonElement;
+    const swapBtn = document.getElementById('sct-swap') as HTMLButtonElement;
+    const dirBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.sct-dir-btn'));
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.sct-chip'));
+    const detectEl = document.getElementById('sct-detect') as HTMLSpanElement;
+    const inMetaEl = document.getElementById('sct-in-meta') as HTMLSpanElement;
+    const outMetaEl = document.getElementById('sct-out-meta') as HTMLSpanElement;
+    const outTagEl = document.getElementById('sct-out-tag') as HTMLSpanElement;
+    const kCues = document.getElementById('sct-k-cues') as HTMLElement;
+    const kDur = document.getElementById('sct-k-dur') as HTMLElement;
+    const kSize = document.getElementById('sct-k-size') as HTMLElement;
+    const kShift = document.getElementById('sct-k-shift') as HTMLElement;
+    const shiftEl = document.getElementById('sct-shift') as HTMLInputElement;
+    const shiftBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-shift]'));
+    const errBox = document.getElementById('sct-error') as HTMLDivElement;
+    const warnsBox = document.getElementById('sct-warns') as HTMLDivElement;
+    const warnsList = document.getElementById('sct-warns-list') as HTMLUListElement;
+    const preview = document.getElementById('sct-preview') as HTMLElement;
+    const previewMeta = document.getElementById('sct-preview-meta') as HTMLSpanElement;
+    const previewBody = document.getElementById('sct-preview-body') as HTMLTableSectionElement;
+
+    let target: SubtitleFormat = 'vtt';
+    let fileName = '';
+    let lastDetected: SubtitleFormat | null = null;
+    let activeExample = 'basic';
+
+    const bytes = (n: number) => (n < 1024 ? `${n} B` : `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB`);
+    const inputBytes = (s: string) => new TextEncoder().encode(s).length;
+    const fmtShift = (ms: number) => (ms === 0 ? '0s' : `${ms > 0 ? '+' : '−'}${(Math.abs(ms) / 1000).toFixed(Math.abs(ms) % 1000 === 0 ? 0 : 1)}s`);
+
+    function setDirUi() {
+      dirBtns.forEach((b) => {
+        const active = b.dataset.target === target;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      outTagEl.textContent = target === 'vtt' ? 'WebVTT' : 'SRT';
+      dlBtn.textContent = target === 'vtt' ? 'Download .vtt' : 'Download .srt';
+    }
+
+    function setChips() {
+      chips.forEach((c) => c.classList.toggle('is-active', c.dataset.example === activeExample));
+    }
+
+    function clearMessages() {
+      errBox.hidden = true;
+      errBox.textContent = '';
+      warnsBox.hidden = true;
+      warnsList.replaceChildren();
+    }
+
+    function showFileCard(name: string, size: number) {
+      fileNameEl.textContent = name;
+      fileSizeEl.textContent = bytes(size);
+      fileCard.hidden = false;
+    }
+
+    function hideOutput() {
+      outEl.value = '';
+      copyBtn.disabled = true;
+      dlBtn.disabled = true;
+      outMetaEl.textContent = '';
+      kCues.textContent = '–';
+      kDur.textContent = '–';
+      kSize.textContent = '–';
+      preview.hidden = true;
+      previewBody.replaceChildren();
+    }
+
+    function renderResult(res: SubtitleConversionResult) {
+      clearMessages();
+      if (!res.ok) {
+        hideOutput();
+        if (res.errors.length) {
+          errBox.textContent = res.errors.join('\n');
+          errBox.hidden = false;
+        }
+        if (res.warnings.length) {
+          warnsList.replaceChildren(...res.warnings.map((w) => {
+            const li = document.createElement('li');
+            li.textContent = w;
+            return li;
+          }));
+          warnsBox.hidden = false;
+        }
+        return;
+      }
+
+      outEl.value = res.output;
+      copyBtn.disabled = false;
+      dlBtn.disabled = false;
+      outMetaEl.textContent = `${res.cueCount} cue${res.cueCount === 1 ? '' : 's'} · ${bytes(res.sizeBytes)}`;
+      kCues.textContent = String(res.cueCount);
+      kDur.textContent = formatSubtitleDuration(res.durationMs);
+      kSize.textContent = bytes(res.sizeBytes);
+      kShift.textContent = fmtShift(res.shiftMs);
+
+      if (res.errors.length) {
+        errBox.textContent = res.errors.join('\n');
+        errBox.hidden = false;
+      }
+      if (res.warnings.length) {
+        warnsList.replaceChildren(...res.warnings.map((w) => {
+          const li = document.createElement('li');
+          li.textContent = w;
+          return li;
+        }));
+        warnsBox.hidden = false;
+      }
+
+      // Preview the converted cues so users can see the exact timings and cleaned text.
+      const parsedOut = parseCuesDetailed(res.output);
+      const rows = parsedOut.cues.slice(0, 4).map((c, i) => {
+        const tr = document.createElement('tr');
+        const cells = [
+          String(i + 1),
+          target === 'vtt' ? formatVttTime(c.start) : formatSrtTime(c.start),
+          target === 'vtt' ? formatVttTime(c.end) : formatSrtTime(c.end),
+          c.text,
+        ];
+        for (const value of cells) {
+          const td = document.createElement('td');
+          td.textContent = value;
+          tr.appendChild(td);
+        }
+        return tr;
+      });
+      previewBody.replaceChildren(...rows);
+      const total = parsedOut.cues.length;
+      previewMeta.textContent = total > 4 ? `first 4 of ${total} cues` : `${total} cue${total === 1 ? '' : 's'}`;
+      preview.hidden = total === 0;
+    }
+
+    function convert() {
+      const raw = inEl.value;
+      const fmt = detectFormat(raw);
+      detectEl.textContent = `Detected: ${fmt === 'srt' ? 'SRT' : fmt === 'vtt' ? 'WebVTT' : raw.trim() ? 'unknown format' : '–'}`;
+      inMetaEl.textContent = raw.trim()
+        ? `${fmt === 'srt' ? 'SRT' : fmt === 'vtt' ? 'WebVTT' : 'Unknown'} · ${bytes(inputBytes(raw))}`
+        : 'Empty';
+
+      if (!raw.trim()) {
+        clearMessages();
+        hideOutput();
+        kShift.textContent = fmtShift(0);
+        return;
+      }
+
+      const shiftRaw = Number(shiftEl.value);
+      const shiftSeconds = Number.isFinite(shiftRaw) ? shiftRaw : 0;
+      const res = convertSubtitleDetailed(raw, target, { shiftSeconds });
+      renderResult(res);
+    }
+
+    function applyDetected(fmt: SubtitleFormat | null) {
+      lastDetected = fmt;
+      if (fmt === 'srt' && target !== 'vtt') {
+        target = 'vtt';
+        setDirUi();
+      } else if (fmt === 'vtt' && target !== 'srt') {
+        target = 'srt';
+        setDirUi();
+      }
+    }
+
+    function loadText(text: string, name?: string, size?: number) {
+      inEl.value = text;
+      activeExample = '';
+      setChips();
+      if (name) showFileCard(name, size ?? inputBytes(text));
+      else fileCard.hidden = true;
+      applyDetected(detectFormat(text));
+      convert();
+    }
+
+    function loadExample(id: string) {
+      const ex = SUBTITLE_EXAMPLES.find((e) => e.id === id) || SUBTITLE_EXAMPLES[0];
+      fileName = '';
+      activeExample = ex.id;
+      setChips();
+      fileCard.hidden = true;
+      inEl.value = ex.text;
+      applyDetected(ex.format);
+      convert();
+    }
+
+    function readFile(f: File) {
+      if (f.size > 2 * 1024 * 1024) {
+        clearMessages();
+        errBox.textContent = 'That file is larger than 2 MB. Split the subtitle file, or paste only the part you need.';
+        errBox.hidden = false;
+        return;
+      }
+      if (!/\.(srt|vtt|txt)$/i.test(f.name)) {
+        clearMessages();
+        errBox.textContent = 'Unsupported file type. Choose an .srt, .vtt or .txt file.';
+        errBox.hidden = false;
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '');
+        fileName = f.name;
+        loadText(text, f.name, f.size);
+      };
+      reader.onerror = () => {
+        clearMessages();
+        errBox.textContent = 'Could not read that file. Try choosing it again, or paste the subtitle text.';
+        errBox.hidden = false;
+      };
+      reader.readAsText(f);
+    }
+
+    async function copyResult() {
+      if (copyBtn.disabled) return;
+      try {
+        await navigator.clipboard.writeText(outEl.value);
+      } catch {
+        outEl.select();
+        try {
+          document.execCommand('copy');
+        } catch {
+          /* ignore */
+        }
+      }
+      copyBtn.textContent = 'Copied ✓';
+      window.setTimeout(() => (copyBtn.textContent = 'Copy result'), 1600);
+    }
+
+    function downloadResult() {
+      if (dlBtn.disabled) return;
+      const ext = target === 'vtt' ? 'vtt' : 'srt';
+      const base = fileName ? fileName.replace(/\.[^.]+$/, '') : 'subtitles';
+      const blob = new Blob([outEl.value], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${base}.${ext}`;
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    dirBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.target as SubtitleFormat;
+        if (next === target) return;
+        target = next;
+        setDirUi();
+        convert();
+      });
+    });
+
+    swapBtn.addEventListener('click', () => {
+      target = target === 'vtt' ? 'srt' : 'vtt';
+      setDirUi();
+      convert();
+    });
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => loadExample(chip.dataset.example || 'basic'));
+    });
+
+    inEl.addEventListener('input', () => {
+      activeExample = '';
+      setChips();
+      if (fileName) fileCard.hidden = true;
+      fileName = '';
+      const fmt = detectFormat(inEl.value);
+      if (fmt && fmt !== lastDetected) {
+        lastDetected = fmt;
+        const next: SubtitleFormat = fmt === 'srt' ? 'vtt' : 'srt';
+        if (next !== target) {
+          target = next;
+          setDirUi();
+        }
+      }
+      convert();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      inEl.value = '';
+      fileName = '';
+      activeExample = '';
+      lastDetected = null;
+      fileCard.hidden = true;
+      setChips();
+      shiftEl.value = '0';
+      convert();
+      inEl.focus();
+    });
+
+    shiftEl.addEventListener('input', convert);
+    shiftBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.shift || '0';
+        if (mode === '0') {
+          shiftEl.value = '0';
+        } else {
+          const cur = Number(shiftEl.value);
+          const delta = Number(mode);
+          const next = (Number.isFinite(cur) ? cur : 0) + (Number.isFinite(delta) ? delta : 0);
+          shiftEl.value = String(Math.round(next * 10) / 10);
+        }
+        convert();
+      });
+    });
+
+    drop.addEventListener('click', () => fileInput.click());
+    drop.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files?.[0]) readFile(fileInput.files[0]);
+      fileInput.value = '';
+    });
+    ['dragenter', 'dragover'].forEach((ev) =>
+      drop.addEventListener(ev, (e) => {
+        e.preventDefault();
+        drop.classList.add('over');
+      }),
+    );
+    ['dragleave', 'drop'].forEach((ev) =>
+      drop.addEventListener(ev, (e) => {
+        e.preventDefault();
+        drop.classList.remove('over');
+      }),
+    );
+    drop.addEventListener('drop', (e: DragEvent) => {
+      const f = e.dataTransfer?.files?.[0];
+      if (f) readFile(f);
+    });
+    fileRemove.addEventListener('click', () => {
+      fileName = '';
+      fileCard.hidden = true;
+    });
+
+    copyBtn.addEventListener('click', copyResult);
+    dlBtn.addEventListener('click', downloadResult);
+    [inEl, outEl].forEach((el) =>
+      el.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+          e.preventDefault();
+          void copyResult();
+        }
+      }),
+    );
+
+    // First screen: show a real conversion straight away instead of an empty output box.
+    setDirUi();
+    loadExample('basic');
+  }
+</script>

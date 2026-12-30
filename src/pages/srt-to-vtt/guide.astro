@@ -1,0 +1,277 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolGuidePage from '../../components/ToolGuidePage.astro';
+import { toolBySlug } from '../../data/tools';
+import { site } from '../../config/site';
+
+const tool = toolBySlug('srt-to-vtt')!;
+const canonical = `${site.domain}/srt-to-vtt/guide/`;
+const title = 'SRT to VTT Guide — Format Differences, Timing and Limits';
+const description =
+  'How the browser SRT to VTT converter works: SRT vs WebVTT differences, what gets removed, shifting timestamps, skipped cues, privacy and limits.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: canonical,
+      isPartOf: { '@type': 'WebSite', name: site.name, url: site.domain },
+      breadcrumb: { '@id': `${canonical}#breadcrumb` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: tool.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      '@type': 'HowTo',
+      name: 'How to convert SRT to WebVTT (or WebVTT to SRT) in your browser',
+      totalTime: 'PT1M',
+      step: tool.steps.map((s, i) => ({
+        '@type': 'HowToStep',
+        position: i + 1,
+        text: s,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonical}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.domain}/` },
+        { '@type': 'ListItem', position: 2, name: 'SRT to VTT Converter', item: `${site.domain}/srt-to-vtt/` },
+        { '@type': 'ListItem', position: 3, name: 'SRT to VTT guide', item: canonical },
+      ],
+    },
+  ],
+};
+
+const facts = [
+  { label: 'Runs in', value: 'Your browser', note: 'Plain JavaScript, no server' },
+  { label: 'Files uploaded', value: 'None', note: 'Read in the tab with FileReader' },
+  { label: 'Timing', value: 'Millisecond', note: 'Shift every cue by ± seconds' },
+  { label: 'Price', value: '$0', note: 'No signup, no watermark' },
+];
+
+const sections = [
+  {
+    id: 'steps',
+    title: 'How to convert SRT to VTT (or VTT to SRT)',
+    paragraphs: [
+      "The converter has two boxes side by side: paste or drop your subtitle on the left, and the converted text appears on the right as you type. There is no Convert button to press. When the page opens, a short two-cue SRT sample is already loaded and converted to WebVTT, so you can see exactly what changes before using your own file.",
+      "The direction is detected from the content. An SRT file — numbered cues with a comma before the milliseconds — is converted to WebVTT. A WebVTT file — a WEBVTT header with dots before the milliseconds — is converted to SRT. You can also click the direction toggle (SRT → VTT or VTT → SRT) or the Swap button to force the other way.",
+    ],
+    steps: tool.steps,
+    note: "Live result: every edit to the input, the direction or the shift box updates the output, the four summary cards (cues, duration, output size, shift) and the first four cues in the preview table straight away.",
+  },
+  {
+    id: 'formats',
+    title: 'SRT versus WebVTT: what actually differs',
+    paragraphs: [
+      "Both formats describe the same thing: a list of cues, each with a start time, an end time and the text to show. The differences are in the wrapper and in the timestamp punctuation, which is why most conversion problems come down to a missing header, a comma where a dot is expected, or text styling that only one format understands.",
+    ],
+    table: {
+      head: ['Part of the file', 'SRT', 'WebVTT'],
+      rows: [
+        ['First line', 'Optional cue number (1, 2, 3 …). No file header.', 'Required WEBVTT header line.'],
+        ['Timestamp', '00:00:01,000 --> 00:00:04,500 — comma before milliseconds.', '00:00:01.000 --> 00:00:04.500 — dot before milliseconds.'],
+        ['Cue identifier', 'A number on the line before the timing.', 'Optional text id such as intro; dropped in SRT output.'],
+        ['Cue settings', 'Not supported.', 'After the timing, e.g. align:start position:10% — removed in SRT output.'],
+        ['Comments', 'Not supported.', 'NOTE, STYLE and REGION blocks; skipped in both directions.'],
+        ['Markup', 'Basic HTML such as <i>, <b>, <u>, plus ASS codes like {\\an8}.', '<i>, <b>, <u>, <v Speaker>, <c.class> and timestamp tags.'],
+      ],
+    },
+    note: 'WebVTT also allows timestamps without hours (MM:SS.mmm). The converter reads them and always writes full HH:MM:SS.mmm timestamps in both formats.',
+  },
+  {
+    id: 'what-changes',
+    title: 'What the converter changes — and what it keeps',
+    paragraphs: [
+      "The converter rewrites the wrapper and the timestamps, keeps cue text readable and reports everything it removes. Text that both formats understand — bold, italic and underline tags — is kept as written; styling that only one format can show is removed and counted in the notes under the output.",
+    ],
+    table: {
+      head: ['Item', 'SRT → WebVTT', 'WebVTT → SRT'],
+      rows: [
+        ['Start and end times', 'Kept to the millisecond; comma becomes dot.', 'Kept to the millisecond; dot becomes comma.'],
+        ['Cue numbering', 'Numbers on the line above each timing are removed.', 'Cues are renumbered 1, 2, 3 … in file order.'],
+        ['Line breaks', 'Kept as written.', 'Kept as written.'],
+        ['<i>, <b>, <u>', 'Kept.', 'Kept.'],
+        ['ASS codes like {\\an8}', 'Removed and counted in the notes.', 'Not applicable.'],
+        ['<font> tags', 'Removed and counted in the notes.', 'Removed with other tags.'],
+        ['<v>, <c>, timestamp tags', 'Kept because they are valid WebVTT.', 'Removed and counted in the notes.'],
+        ['Cue settings (align, position …)', 'Not applicable.', 'Removed and noted with the line number.'],
+        ['NOTE, STYLE, REGION blocks', 'Skipped.', 'Skipped.'],
+      ],
+    },
+    bullets: [
+      'SRT → VTT output always starts with the single line WEBVTT followed by a blank line, as the WebVTT specification requires.',
+      'VTT → SRT output has no WEBVTT header, and every cue starts with a number followed by its timing line using commas.',
+      'Text in both directions is written as UTF-8, so accented letters, Chinese, Japanese, Korean and emoji survive the round trip.',
+      'The converter does not reflow cue text or touch line breaks, punctuation or wording inside a cue.',
+    ],
+  },
+  {
+    id: 'examples',
+    title: 'Worked examples checked against the tool',
+    paragraphs: [
+      "These are the exact results the page produced for its built-in samples on December 30, 2026. You can click the same samples on the tool page — Sample SRT, Styled SRT, WebVTT notes and Warnings demo — and compare the output box.",
+    ],
+    cards: [
+      {
+        title: 'Sample SRT → WebVTT (default on the page)',
+        body: 'Input cue 1: 00:00:01,000 --> 00:00:04,500 / Hello world. Output cue: 00:00:01.000 --> 00:00:04.500 / Hello world. Cue 2 keeps its two-line text under 00:00:05.250 --> 00:00:08.000. Summary: 2 cues, 7s duration, 106 bytes, no notes.',
+      },
+      {
+        title: 'Styled SRT → WebVTT (tags removed)',
+        body: 'Input: {\\an8}<font color="#ffcc00">Welcome back</font> becomes Welcome back; <i>Previously on the show...</i> is kept. The note reads: "3 style tags were removed because WebVTT does not use them (1 ASS positioning code (like {\\an8}), 2 <font> tags)." Summary: 2 cues, 5s, 115 bytes.',
+      },
+      {
+        title: 'WebVTT notes → SRT (settings and voice tag removed)',
+        body: 'Input cue 1: 00:00:01.000 --> 00:00:04.500 align:start position:10% / Hello world becomes cue 1 with 00:00:01,000 --> 00:00:04,500. Input cue 2 has <v Bob>Second line with a break</v>, output is numbered 2 under 00:00:05,250 --> 00:00:08,000 with plain text. The NOTE block is dropped. Notes: cue settings on line 6 removed; 2 WebVTT tags removed. Summary: 2 cues, 7s, 102 bytes.',
+      },
+      {
+        title: 'Shift +1.5 seconds and −1 second',
+        body: 'On the default sample, shift +1.5 moves cue 1 to 00:00:02.500 --> 00:00:06.000 and cue 2 to 00:00:06.750 --> 00:00:09.500. Shift −1 moves cue 1 to 00:00:00.000 --> 00:00:03.500 (clamped at zero) and cue 2 to 00:00:04.250 --> 00:00:07.000. Shift −5 drops cue 1 with a note and keeps cue 2 at 00:00:00.250 --> 00:00:03.000.',
+      },
+    ],
+    note: 'Warnings demo: the second cue overlaps the first by 0.5s and is kept with a note ("Line 6: cue starts 0.5s before the previous cue ends — kept as written, but check the overlap."); the third cue ends before it starts and is skipped ("Line 10: cue ends at or before it starts (0:08.000 → 0:07.000) and was skipped.").',
+  },
+  {
+    id: 'shift',
+    title: 'Shifting timestamps to fix out-of-sync subtitles',
+    paragraphs: [
+      "If subtitles show too early or too late against the video, use the Shift all timestamps (seconds) box. A positive number moves every cue later — for example 0.5 makes subtitles appear half a second later. A negative number moves every cue earlier — for example -2 moves them two seconds earlier. The quick buttons − 0.5s and + 0.5s step the value, and Reset sets it back to 0.",
+      "The shift is applied to every cue in both conversion directions, so you can fix sync and change format in one pass. Times are clamped so nothing is written with a negative timestamp: a cue that would start before 00:00 is moved to start at 00:00:00.000, and a cue that would end before 00:00 is dropped with a note that names its line. It is a fixed offset only — it does not stretch or rescale timings between 23.976 and 25 fps, and it does not edit an already converted file.",
+    ],
+    bullets: [
+      'Shift +1.5s on 00:00:01.000 --> 00:00:04.500 gives 00:00:02.500 --> 00:00:06.000.',
+      'Shift −1s on 00:00:01.000 --> 00:00:04.500 gives 00:00:00.000 --> 00:00:03.500.',
+      'Shift −5s on the default two-cue sample drops cue 1 (it ends at −0.5s) and leaves cue 2 at 00:00:00.250 --> 00:00:03.000.',
+      'If every cue is dropped the output stays empty and the page asks you to reduce the shift.',
+    ],
+  },
+  {
+    id: 'warnings',
+    title: 'Skipped cues, notes and error messages',
+    paragraphs: [
+      "Nothing is dropped silently. When a cue cannot be read, or something is removed from the text, the page lists it under the output with the line number in the input so you can jump straight to it. Notes are non-fatal — the rest of the file still converts. Errors mean there is no output yet.",
+    ],
+    table: {
+      head: ['What you see', 'What it means', 'What to do'],
+      rows: [
+        ['Line N: could not read the timestamp “…” — that cue was skipped.', 'The timing line does not look like HH:MM:SS,mmm or HH:MM:SS.mmm, or minutes/seconds are over 59.', 'Fix the timing line; the other cues already converted.'],
+        ['Line N: cue ends at or before it starts (…) and was skipped.', 'End time is earlier than or equal to the start time.', 'Correct the end time or remove the cue.'],
+        ['Line N: block has no timing line (-->) and was skipped.', 'A block of text has no --> arrow, so it is not a cue.', 'Delete the stray text or add the timing line.'],
+        ['Line N: cue has more than one identifier line before its timing and was skipped.', 'Two lines appear before the timing line in one block.', 'Leave at most one cue number or id line.'],
+        ['Line N: cue starts 0.5s before the previous cue ends — kept as written, but check the overlap.', 'Two consecutive cues overlap in time.', 'Adjust the timing if your player shows both at once.'],
+        ['Line N: cue ends before 00:00 after shifting by −5s and was dropped.', 'A negative shift pushed this cue before zero.', 'Reduce the shift, or keep it if the cue was not needed.'],
+        ['The input already looks like WebVTT. Switch the direction (or press Swap) …', 'The input already matches the selected output format.', 'Press Swap to convert it to the other format.'],
+        ['Cue settings (align, position, line …) on line 6 were removed — SRT has no place for them.', 'WebVTT cue settings cannot be expressed in SRT.', 'None needed; check the SRT in your player if position mattered.'],
+        ['3 style tags were removed because WebVTT does not use them …', 'ASS codes such as {\\an8} and <font> tags were stripped from SRT text.', 'None needed; bold, italic and underline tags are kept.'],
+        ['2 WebVTT tags (such as <v>, <c> or timestamp tags) were removed …', 'WebVTT-only markup was stripped from the SRT text.', 'None needed; the cue wording is kept.'],
+      ],
+    },
+    bullets: [
+      '“Paste subtitle text or drop an .srt / .vtt file first.” — the input is empty.',
+      '“No SRT or WebVTT cues were found. A cue needs a timing line like 00:00:01,000 --> 00:00:03,000 followed by the subtitle text.” — the text has no readable cue.',
+      '“Every cue ended before 00:00:00 after shifting. Reduce the shift and try again.” — the negative shift is larger than every cue end.',
+      '“That file is larger than 2 MB. Split the subtitle file, or paste only the part you need.” — the chosen file is over the 2 MB cap.',
+      '“Unsupported file type. Choose an .srt, .vtt or .txt file.” — the chosen file has another extension.',
+    ],
+  },
+  {
+    id: 'privacy',
+    title: 'Why the subtitle stays on your device',
+    paragraphs: [
+      "The converter is a static page. When you drop or choose a file, the browser File API reads it into memory inside the tab, and the conversion runs with plain JavaScript in the functions shipped with the page. Your subtitle text is never sent to aivista.app or any other server, and no account or email is required.",
+      "The download is built in the browser with a Blob and a temporary object URL, named after your original file with the new extension. Your original file on disk is never edited. Files are capped at 2 MB so the tab stays responsive — a two-hour film subtitle is usually around 100 KB.",
+      "Like most sites, the page loads its own static scripts, and analytics and ads only load after you accept the cookie banner. The converter works without them.",
+    ],
+  },
+  {
+    id: 'verify',
+    title: 'How to verify nothing is uploaded',
+    steps: [
+      'Open your browser Developer Tools (F12 or Inspect), select the Network tab and clear the request list.',
+      'Drop an .srt file or paste a few cues. Watch the request list: you should see no request carrying your subtitle text or the file.',
+      'Reload once so the page scripts are cached, switch the Network tab to Offline and convert again — the output, notes and preview still update.',
+      'Click Download .vtt and confirm the file opens in a text editor with WEBVTT on the first line and dots in its timestamps.',
+    ],
+  },
+  {
+    id: 'troubleshooting',
+    title: 'Common problems and practical limits',
+    bullets: [
+      'The player rejects the downloaded VTT — check that the first line is exactly WEBVTT, the file has a .vtt extension and timestamps use a dot before milliseconds. The converter writes all three; a text editor may have saved the file with another encoding, so keep UTF-8.',
+      'Subtitles appear at the wrong time — use the Shift box described above. A constant offset is fixed by shift; drift that grows over the film comes from a frame-rate mismatch (for example 23.976 vs 25 fps) and is not handled by this tool.',
+      'Some players show nothing in a VTT file — several players require cues to be in time order and not overlap. Overlaps are flagged in the notes but kept as written so you can decide; reorder or trim them in a subtitle editor.',
+      'SRT input with ASS codes like {\\an8} looks simpler after conversion — that is expected: WebVTT has no ASS positioning codes, so they are stripped and counted in the notes.',
+      'WebVTT voice or class tags disappeared in the SRT output — SRT has no equivalent of <v>, <c> or timestamp tags; the plain wording is kept.',
+      'Very large files — files over 2 MB are refused, and a file with tens of thousands of cues can take a moment to redraw as you type. Split the file or paste the part you need.',
+      'Other subtitle formats — ASS, SSA, SBV, TTML, SCC and subtitle files inside MKV/MP4 containers are not supported. Only .srt, .vtt and plain .txt text are read.',
+      'No translation or burn-in — the converter changes the subtitle format only. It does not translate cues, generate captions from audio or burn subtitles into video.',
+    ],
+  },
+  {
+    id: 'limits',
+    title: 'When another tool fits better',
+    bullets: [
+      'Need a plain text transcript without timestamps? Use a subtitle-to-text or transcription tool; this converter keeps timestamps.',
+      'Need subtitles burned into an MP4 or translated? Use a video editor or a translation workflow; the cues stay in their original language here.',
+      'Need to merge, split or convert PDFs and images? Use the PDF and image tools on aivista.app — those also run fully in your browser.',
+      'Need to convert many subtitles in one batch? This page converts one file at a time; do them one by one or use a desktop subtitle editor with batch export.',
+    ],
+  },
+];
+
+const sources = [
+  {
+    href: 'https://www.w3.org/TR/webvtt1/',
+    label: 'W3C — WebVTT: The Web Video Text Tracks Format',
+    note: 'the WEBVTT header, timestamp syntax, cue settings and NOTE/STYLE blocks described on this page',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/API/WebVTT_API',
+    label: 'MDN — WebVTT API',
+    note: 'how browsers use WebVTT tracks with HTML5 video',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/track',
+    label: 'MDN — <track>: The Text Track element',
+    note: 'where a .vtt file is referenced from a video element',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/API/File',
+    label: 'MDN — File API',
+    note: 'how the page reads a dropped or chosen subtitle file locally',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static',
+    label: 'MDN — URL.createObjectURL()',
+    note: 'how the download link is created in the browser without a server',
+  },
+];
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
+  <ToolGuidePage
+    slug="srt-to-vtt"
+    toolName="SRT to VTT Converter"
+    eyebrow="SRT to VTT guide"
+    title={title}
+    lead="This converter turns SRT subtitles into WebVTT (.vtt) and WebVTT back into SRT inside your browser. This guide explains the format differences, exactly what changes and what is kept, worked examples, timestamp shifting, skipped cues and warning messages, privacy, and the limits of the tool."
+    updated="December 30, 2026"
+    facts={facts}
+    sections={sections}
+    faq={tool.faq}
+    sources={sources}
+    ctaTitle="Ready to convert a subtitle?"
+    ctaText="Paste or drop an .srt or .vtt file, check the live result and notes, then copy or download — all locally in your browser."
+    ctaLabel="Open SRT to VTT Converter"
+  />
+</BaseLayout>
