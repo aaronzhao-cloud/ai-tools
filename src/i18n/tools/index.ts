@@ -26,7 +26,7 @@ import vi from './vi.json';
 import th from './th.json';
 import hi from './hi.json';
 
-export type ToolCopy = Pick<Tool, 'name' | 'title' | 'description' | 'h1' | 'intro' | 'steps' | 'faq'>;
+export type ToolCopy = Pick<Tool, 'name' | 'title' | 'description' | 'h1' | 'intro' | 'steps' | 'faq' | 'guideLabel'>;
 
 const TOOL_I18N: Record<string, Record<string, Partial<ToolCopy>>> = {
   zh, de, fr, es, it, pt, nl, pl, sv, da, no, fi, cs, hu, ro, el, tr, ja, ko, id, vi, th, hi,

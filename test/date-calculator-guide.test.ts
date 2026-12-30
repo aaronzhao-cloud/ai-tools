@@ -13,12 +13,13 @@ const stripLangWords = (x: string) => {
   return out;
 };
 
-test('date-calculator: English homepage uses guide-only mode; localized pages keep legacy layout', () => {
+test('date-calculator: English and Indonesian homepages use guide-only mode; other locales keep legacy layout', () => {
   const tool = toolBySlug('date-calculator')!;
   assert.equal(tool.guideOnly, true);
-  assert.deepEqual(tool.guideOnlyLocales, ['en']);
+  assert.deepEqual(tool.guideOnlyLocales, ['en', 'id']);
   assert.equal(tool.guideLabel, 'Date calculator guide');
   assert.equal(isGuideMode(tool, 'en'), true);
+  assert.equal(isGuideMode(tool, 'id'), true);
   assert.equal(isGuideMode(tool, 'de'), false);
   assert.equal(isGuideMode(tool, 'zh'), false);
   assert.equal(tool.updated, '2026-12-30');

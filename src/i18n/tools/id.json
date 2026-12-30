@@ -143,14 +143,14 @@
   },
   "date-calculator": {
     "name": "Kalkulator Tanggal",
-    "title": "Kalkulator Tanggal Online — Hitung Hari Kalender & Kurangi Hari",
-    "description": "Kalkulator tanggal online gratis: hitung hari kalender, minggu, dan hari kerja antara dua tanggal, atau kurangi hari online dari tanggal mana pun. Langsung di browser, tanpa daftar.",
+    "title": "Kalkulator Tanggal Online — Hitung Hari Kerja & Kurangi Hari",
+    "description": "Kalkulator tanggal online gratis: hitung selisih hari, minggu, dan hari kerja antara dua tanggal, atau tambah dan kurangi hari. Tanpa daftar.",
     "h1": "Hitung Hari Kalender & Kurangi Hari Online",
-    "intro": "Pilih tanggal mulai dan akhir untuk melihat jumlah hari, minggu, dan hari kerja yang tepat di antara keduanya, atau tambahkan dan kurangi hari dari tanggal mana pun. Penghitungan menggunakan tanggal kalender biasa — tanpa zona waktu, tanpa pendaftaran, tidak ada apa pun yang keluar dari perangkat Anda.",
+    "intro": "Pilih tanggal mulai dan akhir untuk melihat jumlah hari, minggu, rentang tahun/bulan/hari, dan hari kerja (Senin–Jumat) di antara keduanya, atau tambah dan kurangi hari dari tanggal mana pun. Ada tombol cepat untuk 30 hari terakhir, 30 hari ke depan, bulan ini, tambah 30 hari, dan kurangi 7 hari. Semua dihitung di browser Anda — tanpa zona waktu, tanpa pendaftaran, tidak ada yang dikirim ke server.",
     "steps": [
-      "Pilih tanggal mulai dan tanggal akhir.",
-      "Baca total hari, minggu, dan hari kerja di antara hari-hari tersebut.",
-      "Gunakan kotak kedua untuk menambah atau mengurangi hari dari tanggal mana pun."
+      "Pilih tanggal mulai dan tanggal akhir, atau pakai tombol cepat: 30 hari terakhir, 30 hari ke depan, atau bulan ini.",
+      "Baca total hari, minggu dan sisa hari, rentang tahun/bulan/hari, serta jumlah hari kerja (Senin–Jumat) di antara kedua tanggal.",
+      "Untuk menambah atau mengurangi hari, isi tanggal di kotak kedua, masukkan jumlah hari, lalu klik Tambahkan hari atau Kurangi hari (atau pakai tombol cepat Tambah 30 hari / Kurangi 7 hari)."
     ],
     "faq": [
       {
@@ -180,8 +180,29 @@
       {
         "q": "Juni ke Agustus berapa bulan?",
         "a": "Dari 1 Juni ke 1 Agustus adalah 2 bulan (62 hari), sedangkan dari awal Juni sampai akhir Agustus adalah 3 bulan kalender. Masukkan tanggal mulai dan akhir di atas untuk melihat jumlah hari dan minggu yang tepat."
+      },
+      {
+        "q": "Apakah hari kerja menghitung tanggal mulai dan tanggal akhir?",
+        "a": "Ya. Baris hari kerja (Senin–Jumat) menghitung kedua tanggal ujung. Contohnya Senin 14 Desember 2026 sampai Minggu 20 Desember 2026 berisi 5 hari kerja, sedangkan Sabtu 19 Desember sampai Minggu 20 Desember 2026 berisi 0 hari kerja. Hari libur nasional tidak dikurangi."
+      },
+      {
+        "q": "Apakah hari libur nasional atau cuti bersama dikurangi?",
+        "a": "Tidak. Alat ini tidak punya kalender hari libur Indonesia atau negara lain; angka hari kerja hanya melewati Sabtu dan Minggu. Kurangi sendiri hari libur nasional dan cuti bersama yang masuk rentang tanggal."
+      },
+      {
+        "q": "Kenapa selisih tahun/bulan/hari terlihat aneh di akhir bulan?",
+        "a": "Itu memang disengaja. Rentang memakai bulan kalender penuh dengan panjang bulan sebenarnya, jadi 31 Januari sampai 1 Maret 2026 ditampilkan 0 bulan dan 29 hari, bukan jumlah hari yang negatif. Untuk rentang 31 Januari 2024 sampai 5 Maret 2024 hasilnya 1 bulan 3 hari karena Februari 2024 punya 29 hari."
+      },
+      {
+        "q": "Apakah bisa dipakai offline?",
+        "a": "Bisa setelah halaman dimuat. Semua penghitungan berjalan di browser dengan JavaScript; setelah halaman terbuka Anda bisa memutus jaringan dan tetap mengganti tanggal atau menambah hari."
+      },
+      {
+        "q": "Apa yang terjadi kalau tanggal akhir lebih awal dari tanggal mulai?",
+        "a": "Hasil disembunyikan dan muncul pesan “Tanggal akhir harus pada atau setelah tanggal mulai.”. Tukar kedua tanggal agar tanggal yang lebih awal menjadi tanggal mulai. Jika salah satu tanggal kosong, muncul pesan “Pilih kedua tanggal terlebih dahulu.”."
       }
-    ]
+    ],
+    "guideLabel": "Panduan kalkulator tanggal"
   },
   "trivia-quiz": {
     "name": "Kuis Trivia Dunia",

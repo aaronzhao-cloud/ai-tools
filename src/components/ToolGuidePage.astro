@@ -15,6 +15,19 @@ interface GuideSection {
 interface Source { href: string; label: string; note?: string }
 interface FaqItem { q: string; a: string }
 
+interface GuideLabels {
+  breadcrumb: string;
+  home: string;
+  guide: string;
+  openTool: string;
+  checked: string;
+  quickFacts: string;
+  onThisPage: string;
+  faq: string;
+  sources: string;
+  sourcesNote: string;
+}
+
 interface Props {
   slug: string;
   toolName: string;
@@ -29,26 +42,46 @@ interface Props {
   ctaTitle: string;
   ctaText: string;
   ctaLabel: string;
+  /** 本地化 guide 页覆盖用：首页/工具页链接与界面固定文案，缺省保持英文原样。 */
+  homeHref?: string;
+  toolHref?: string;
+  labels?: Partial<GuideLabels>;
 }
 
 const {
   slug, toolName, eyebrow, title, lead, updated,
   facts, sections, faq, sources, ctaTitle, ctaText, ctaLabel,
 } = Astro.props;
-const toolHref = `/${slug}/`;
-const guideHref = `/${slug}/guide/`;
+const DEFAULT_LABELS: GuideLabels = {
+  breadcrumb: 'Breadcrumb',
+  home: 'Home',
+  guide: 'Guide',
+  openTool: 'Open the {tool} tool',
+  checked: 'Checked {date}',
+  quickFacts: 'Quick facts',
+  onThisPage: 'On this page',
+  faq: 'FAQ',
+  sources: 'Sources',
+  sourcesNote:
+    'Sources and tool behavior checked {date}. This is an independent tool guide, not affiliated with the linked projects.',
+};
+const L: GuideLabels = { ...DEFAULT_LABELS, ...(Astro.props.labels ?? {}) };
+const fill = (tpl: string, vars: Record<string, string>) =>
+  tpl.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? '');
+const homeHref = Astro.props.homeHref ?? '/';
+const toolHref = Astro.props.toolHref ?? `/${slug}/`;
 const toc = [
   ...sections.map((s) => [s.id, s.title] as [string, string]),
-  ['faq', 'FAQ'] as [string, string],
-  ['sources', 'Sources'] as [string, string],
+  ['faq', L.faq] as [string, string],
+  ['sources', L.sources] as [string, string],
 ];
 ---
 
 <article class="tgp">
-  <nav class="tgp-crumb" aria-label="Breadcrumb">
-    <a href="/">Home</a><span aria-hidden="true">/</span>
+  <nav class="tgp-crumb" aria-label={L.breadcrumb}>
+    <a href={homeHref}>{L.home}</a><span aria-hidden="true">/</span>
     <a href={toolHref}>{toolName}</a><span aria-hidden="true">/</span>
-    <span aria-current="page">Guide</span>
+    <span aria-current="page">{L.guide}</span>
   </nav>
 
   <header class="tgp-hero">
@@ -56,12 +89,12 @@ const toc = [
     <h1>{title}</h1>
     <p class="tgp-lead">{lead}</p>
     <div class="tgp-actions">
-      <a class="tgp-btn tgp-btn-primary" href={toolHref}><span aria-hidden="true">←</span> Open the {toolName} tool</a>
-      <span class="tgp-stamp">Checked {updated}</span>
+      <a class="tgp-btn tgp-btn-primary" href={toolHref}><span aria-hidden="true">←</span> {fill(L.openTool, { tool: toolName })}</a>
+      <span class="tgp-stamp">{fill(L.checked, { date: updated })}</span>
     </div>
   </header>
 
-  <div class="tgp-facts" aria-label="Quick facts">
+  <div class="tgp-facts" aria-label={L.quickFacts}>
     {facts.map((f) => (
       <div class="tgp-fact">
         <span>{f.label}</span>
@@ -72,8 +105,8 @@ const toc = [
   </div>
 
   <div class="tgp-layout">
-    <aside class="tgp-toc" aria-label="On this page">
-      <b>On this page</b>
+    <aside class="tgp-toc" aria-label={L.onThisPage}>
+      <b>{L.onThisPage}</b>
       {toc.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
     </aside>
 
@@ -126,7 +159,7 @@ const toc = [
       ))}
 
       <section id="faq">
-        <h2>FAQ</h2>
+        <h2>{L.faq}</h2>
         <div class="tgp-faqs">
           {faq.map((f, i) => (
             <details class="tgp-faq" open={i === 0}>
@@ -138,7 +171,7 @@ const toc = [
       </section>
 
       <section id="sources">
-        <h2>Sources</h2>
+        <h2>{L.sources}</h2>
         <ul class="tgp-sources">
           {sources.map((s) => (
             <li>
@@ -146,7 +179,7 @@ const toc = [
             </li>
           ))}
         </ul>
-        <p class="tgp-note">Sources and tool behavior checked {updated}. This is an independent tool guide, not affiliated with the linked projects.</p>
+        <p class="tgp-note">{fill(L.sourcesNote, { date: updated })}</p>
       </section>
 
       <div class="tgp-cta">

@@ -1,0 +1,227 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ToolGuidePage from '../../../components/ToolGuidePage.astro';
+import { toolBySlug } from '../../../data/tools';
+import { localizeTool } from '../../../i18n/tools/index';
+import { site } from '../../../config/site';
+
+const tool = localizeTool(toolBySlug('date-calculator')!, 'id');
+const canonical = `${site.domain}/id/date-calculator/guide/`;
+const title = 'Panduan Kalkulator Tanggal — Selisih Hari dan Hari Kerja';
+const description =
+  'Cara kalkulator tanggal di browser menghitung selisih hari, minggu, rentang tahun/bulan/hari, hari kerja Senin–Jumat, tambah hari, dan tahun kabisat.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: canonical,
+      inLanguage: 'id',
+      isPartOf: { '@type': 'WebSite', name: site.name, url: site.domain },
+      breadcrumb: { '@id': `${canonical}#breadcrumb` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: tool.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      '@type': 'HowTo',
+      name: 'Cara menghitung selisih hari dan menambah atau mengurangi hari',
+      totalTime: 'PT1M',
+      step: tool.steps.map((s, i) => ({
+        '@type': 'HowToStep',
+        position: i + 1,
+        text: s,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonical}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${site.domain}/id/` },
+        { '@type': 'ListItem', position: 2, name: 'Kalkulator Tanggal', item: `${site.domain}/id/date-calculator/` },
+        { '@type': 'ListItem', position: 3, name: 'Panduan kalkulator tanggal', item: canonical },
+      ],
+    },
+  ],
+};
+
+const facts = [
+  { label: 'Berjalan di', value: 'Browser Anda', note: 'JavaScript murni, tanpa server' },
+  { label: 'Tanggal diunggah', value: 'Tidak ada', note: 'Dihitung di tab ini' },
+  { label: 'Hari kerja', value: 'Senin–Jumat', note: 'Kedua tanggal dihitung' },
+  { label: 'Harga', value: 'Gratis', note: 'Tanpa daftar atau email' },
+];
+
+const sections = [
+  {
+    id: 'steps',
+    title: 'Cara menghitung selisih hari antara dua tanggal',
+    paragraphs: [
+      'Kalkulator tanggal punya dua kotak terpisah. Kotak pertama menghitung rentang antara tanggal mulai dan tanggal akhir. Kotak kedua menambah atau mengurangi sejumlah hari dari satu tanggal. Keduanya bekerja sama di desktop dan ponsel, dan keduanya menghitung di browser Anda tanpa mengirim apa pun ke server.',
+      'Saat halaman dibuka, tanggal akhir otomatis diisi hari ini dan tanggal mulai 30 hari sebelumnya, jadi hasil langsung terlihat. Di halaman Bahasa Indonesia ada tombol cepat di atas kotak pertama: 30 hari terakhir, 30 hari ke depan, dan bulan ini. Ganti salah satu tanggal atau klik tombol cepat, hasilnya langsung dihitung ulang — tidak ada tombol Hitung terpisah untuk kotak pertama.',
+    ],
+    steps: tool.steps,
+    note: 'Jika salah satu tanggal dikosongkan, muncul pesan “Pilih kedua tanggal terlebih dahulu.”. Jika tanggal akhir lebih awal dari tanggal mulai, muncul pesan “Tanggal akhir harus pada atau setelah tanggal mulai.” dan kotak hasil disembunyikan sampai urutannya benar.',
+  },
+  {
+    id: 'results',
+    title: 'Arti setiap baris hasil',
+    paragraphs: [
+      'Kotak hasil menampilkan satu angka besar dan tiga baris di bawahnya. Setiap baris menjawab pertanyaan berbeda, jadi penting untuk tahu apa saja yang dihitung.',
+    ],
+    table: {
+      head: ['Baris', 'Yang ditampilkan', 'Contoh: 2026-12-20 sampai 2026-12-30'],
+      rows: [
+        ['Total hari', 'Jumlah hari kalender dari tanggal mulai sampai tanggal akhir (tanggal akhir dikurangi tanggal mulai). Tanggal yang sama bernilai 0 hari.', '10 hari'],
+        ['Minggu dan hari', 'Total hari dipecah menjadi minggu penuh (7 hari) ditambah sisa hari.', '1 minggu dan 3 hari'],
+        ['Tahun, bulan, hari', 'Bulan kalender penuh dan panjang bulan sebenarnya di antara kedua tanggal.', '0 tahun, 0 bulan, 10 hari'],
+        ['Hari kerja (Senin–Jumat)', 'Setiap Senin sampai Jumat dari tanggal mulai sampai tanggal akhir, termasuk kedua tanggal. Sabtu, Minggu, dan hari libur nasional tidak dihitung.', '8 hari kerja (Senin–Jumat)'],
+      ],
+    },
+    note: 'Cek lain: 2026-01-01 sampai 2026-02-15 adalah 45 hari, yaitu 6 minggu 3 hari atau 1 bulan 14 hari, dengan 32 hari kerja.',
+  },
+  {
+    id: 'weekdays',
+    title: 'Hari kerja versus total hari — apa yang dihitung',
+    paragraphs: [
+      'Baris total hari adalah selisih biasa: ia menghitung semua hari dalam rentang, termasuk akhir pekan. Baris hari kerja berbeda: ia bekerja seperti kalender kerja, menghitung Senin sampai Jumat sepanjang rentang dan menyertakan tanggal mulai maupun tanggal akhir.',
+      'Karena kedua ujung tanggal dihitung, jumlah hari kerja bisa lebih besar daripada total hari pada rentang pendek di dalam satu minggu kerja. Contohnya Senin 2026-12-14 sampai Jumat 2026-12-18 adalah 4 hari menurut selisih, tetapi 5 hari kerja. Satu hari Senin saja menghasilkan 1 hari kerja, sedangkan Sabtu atau Minggu saja menghasilkan 0 hari kerja.',
+    ],
+    bullets: [
+      'Akhir pekan: Sabtu dan Minggu hanya dilewati oleh baris hari kerja.',
+      'Hari libur nasional: tidak disertakan. Alat ini tidak punya kalender hari libur Indonesia atau negara lain, jadi kurangi sendiri hari libur nasional dan cuti bersama bila perlu.',
+      'Tanggal terbalik: jika tanggal akhir lebih awal dari tanggal mulai, hasil disembunyikan dan muncul pesan agar tanggal yang lebih awal ditaruh di depan. Tukar kedua tanggal untuk melihat hasil lengkap.',
+      'Jam: tidak ikut dihitung. Tanggal dibandingkan sebagai hari kalender utuh.',
+    ],
+  },
+  {
+    id: 'monthends',
+    title: 'Akhir bulan, tahun kabisat, dan rentang kalender',
+    paragraphs: [
+      'Panjang setiap bulan berbeda, jadi baris tahun/bulan/hari memakai bulan kalender penuh dan meminjam panjang bulan sebelumnya bila diperlukan. Jika nomor tanggal akhir lebih kecil dari nomor tanggal mulai, rentang ditampilkan sebagai bulan yang lebih sedikit ditambah sisa hari, bukan angka hari yang negatif.',
+      'Contoh akhir bulan yang sudah dicek dengan alat ini: 31 Januari sampai 1 Maret 2026 adalah 0 bulan 29 hari (2026 bukan tahun kabisat); 31 Maret sampai 30 April 2026 adalah 0 bulan 30 hari; 31 Januari 2024 sampai 5 Maret 2024 adalah 1 bulan 3 hari karena Februari 2024 punya 29 hari.',
+      'Tahun kabisat mengikuti kalender sebenarnya: 29 Februari diterima di tahun kabisat seperti 2024 dan ditolak di tahun bukan kabisat seperti 2026. 28 Februari sampai 1 Maret 2024 berjumlah 2 hari. Kolom tanggal memakai format tahun-bulan-hari, dan alat ini membandingkan tanggal pada tengah malam UTC sehingga perubahan waktu musim panas tidak menambah atau mengurangi satu hari.',
+    ],
+  },
+  {
+    id: 'addsubtract',
+    title: 'Menambah atau mengurangi hari dari tanggal',
+    paragraphs: [
+      'Kotak kedua, Menambah atau mengurangi hari, meminta satu tanggal dasar dan jumlah hari. Klik Tambahkan hari untuk maju atau Kurangi hari untuk mundur, lalu tanggal hasil muncul dalam format tahun-bulan-hari. Secara default tanggal dasar diisi hari ini dan jumlah hari 30; klik salah satu tombol untuk melihat hasilnya. Di halaman Bahasa Indonesia tersedia tombol cepat Tambah 30 hari dan Kurangi 7 hari.',
+      'Kedua tombol bergerak per hari kalender, jadi akhir pekan dan hari libur ikut terhitung. Untuk mencari tanggal 45 hari dari sekarang, isi 45 lalu klik Tambahkan hari. Untuk mundur 7 hari, isi 7 lalu klik Kurangi hari. Melewati batas bulan atau tahun berjalan normal: 20 Desember 2026 ditambah 30 hari adalah 19 Januari 2027, dan dikurangi 20 hari adalah 30 November 2026.',
+    ],
+    note: 'Gunakan bilangan bulat hari. Tidak ada tombol khusus tambah bulan atau tambah tahun; untuk bulan, hitung dulu jumlah harinya atau pakai baris tahun/bulan/hari di kotak pertama sebagai pembanding.',
+  },
+  {
+    id: 'privacy',
+    title: 'Mengapa tanggal Anda tetap di perangkat',
+    paragraphs: [
+      'Kalkulator ini halaman statis. Semua penghitungan memakai objek tanggal JavaScript di dalam tab browser Anda, dengan fungsi yang ada di halaman itu sendiri. Tanggal yang Anda pilih tidak pernah dikirim ke aivista.app maupun server lain, dan tidak perlu akun atau email.',
+      'Seperti situs lain, halaman memuat skrip statisnya sendiri. Analitik dan iklan baru dimuat setelah Anda menyetujui banner cookie di situs ini, dan kalkulator tetap berfungsi tanpanya.',
+    ],
+  },
+  {
+    id: 'verify',
+    title: 'Cara memastikan tidak ada yang diunggah',
+    steps: [
+      'Buka Developer Tools browser (F12 atau Inspect), pilih tab Network, lalu kosongkan daftar permintaan.',
+      'Pilih dua tanggal dan klik Tambahkan hari. Perhatikan daftar permintaan: mungkin ada file JavaScript situs yang dimuat, tetapi tidak boleh ada permintaan yang membawa tanggal yang Anda masukkan.',
+      'Untuk pengecekan lebih meyakinkan, muat ulang sekali agar skrip halaman tersimpan di cache, ubah tab Network ke Offline, lalu ganti tanggal lagi. Hasil tetap diperbarui seperti biasa.',
+    ],
+  },
+  {
+    id: 'troubleshooting',
+    title: 'Masalah umum dan batas praktis',
+    bullets: [
+      '“Tanggal akhir harus pada atau setelah tanggal mulai.” — tanggal akhir lebih awal dari tanggal mulai. Tukar keduanya untuk melihat rentang.',
+      '“Pilih kedua tanggal terlebih dahulu.” — salah satu kolom tanggal kosong. Isi keduanya untuk melihat hasil.',
+      'Hari kerja tidak cocok dengan absensi — baris hari kerja menghitung tanggal mulai dan tanggal akhir sekaligus dan tidak mengurangi hari libur nasional. Kurangi hari libur Anda secara manual.',
+      'Baris tahun/bulan/hari terlihat tidak biasa di akhir bulan — itu disengaja: alat meminjam panjang bulan sebelumnya yang sebenarnya, jadi 31 Januari sampai 1 Maret tampil 0 bulan 29 hari, bukan jumlah hari negatif.',
+      'Tanggal dalam format lain ditolak — kolom tanggal memakai pemilih tanggal bawaan browser dan menyimpan nilai sebagai tahun-bulan-hari. Pilih dari kalender atau ketik tahun-bulan-hari.',
+      'Tidak ada konversi zona waktu atau hitungan jam — alat ini hanya bekerja dengan tanggal biasa. Untuk stempel waktu atau durasi dalam jam, gunakan alat waktu khusus.',
+    ],
+  },
+  {
+    id: 'limits',
+    title: 'Kapan alat lain lebih cocok',
+    bullets: [
+      'Perlu menambah atau mengurangi hari kerja saja, melewati akhir pekan? Lihat baris hari kerja untuk rentangnya, atau pakai aplikasi kalender yang mendukung aturan hari kerja.',
+      'Perlu mengonversi stempel waktu atau membandingkan jam lintas zona waktu? Gunakan konverter zona waktu; halaman ini sengaja mengabaikan zona waktu.',
+      'Perlu hitung mundur dengan jam, menit, dan detik? Gunakan pengatur waktu hitung mundur daripada kalkulator tanggal harian.',
+      'Perlu merencanakan acara berulang atau pengingat? Gunakan aplikasi kalender; halaman ini untuk pengecekan aritmetika tanggal yang cepat dan privat.',
+    ],
+  },
+];
+
+const sources = [
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date',
+    label: 'MDN — JavaScript Date',
+    note: 'cara tanggal kalender direpresentasikan dan dibandingkan di browser',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/UTC',
+    label: 'MDN — Date.UTC()',
+    note: 'dasar tengah malam UTC agar waktu musim panas tidak mengubah jumlah hari',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/date',
+    label: 'MDN — <input type="date">',
+    note: 'kolom pemilih tanggal bawaan untuk tanggal mulai, akhir, dan tanggal dasar',
+  },
+  {
+    href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getUTCDay',
+    label: 'MDN — Date.prototype.getUTCDay()',
+    note: 'cara nomor hari dibaca untuk hitungan Senin–Jumat',
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  locale="id"
+  canonical={canonical}
+  pathNoLocale="/date-calculator/guide/"
+  availableLocales={['en', 'id']}
+  jsonLd={jsonLd}
+>
+  <ToolGuidePage
+    slug="date-calculator"
+    toolName="Kalkulator Tanggal"
+    homeHref="/id/"
+    toolHref="/id/date-calculator/"
+    eyebrow="Panduan kalkulator tanggal"
+    title={title}
+    lead="Kalkulator Tanggal menghitung hari kalender, minggu, hari kerja, dan rentang tahun/bulan/hari antara dua tanggal, lalu menambah atau mengurangi hari dari tanggal mana pun di dalam browser Anda. Panduan ini menjelaskan arti setiap baris hasil, cara kerja akhir bulan dan tahun kabisat, apa yang tidak dihitung oleh baris hari kerja, batas praktisnya, dan cara memastikan tidak ada data yang diunggah."
+    updated="30 Desember 2026"
+    facts={facts}
+    sections={sections}
+    faq={tool.faq}
+    sources={sources}
+    labels={{
+      breadcrumb: 'Jejak navigasi',
+      home: 'Beranda',
+      guide: 'Panduan',
+      openTool: 'Buka alat {tool}',
+      checked: 'Diperiksa {date}',
+      quickFacts: 'Fakta singkat',
+      onThisPage: 'Di halaman ini',
+      faq: 'Pertanyaan umum',
+      sources: 'Sumber',
+      sourcesNote:
+        'Sumber dan perilaku alat diperiksa {date}. Ini panduan independen, tidak berafiliasi dengan proyek yang ditautkan.',
+    }}
+    ctaTitle="Siap menghitung selisih hari antara dua tanggal?"
+    ctaText="Pilih tanggal mulai dan tanggal akhir, baca total hari dan hari kerja, atau tambah dan kurangi hari — semuanya lokal di browser Anda."
+    ctaLabel="Buka Kalkulator Tanggal"
+  />
+</BaseLayout>
