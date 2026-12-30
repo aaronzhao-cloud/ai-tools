@@ -84,7 +84,7 @@ test('claudecode: main page guideOnly flow and separate guide page exist', () =>
   const tool = toolBySlug('claude-code')!;
   assert.equal(tool.guideOnly, true);
   const toolPage = readFileSync(new URL('../src/components/ToolPage.astro', import.meta.url), 'utf8');
-  assert.ok(toolPage.includes('!tool.guideOnly'));
+  assert.ok(toolPage.includes('!guideMode'));
   assert.ok(existsSync(new URL('../src/pages/claude-code/guide.astro', import.meta.url)));
   const guide = readFileSync(new URL('../src/components/tools/ClaudeCodeGuide.astro', import.meta.url), 'utf8');
   assert.ok(guide.includes('How it works'));

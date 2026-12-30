@@ -9,6 +9,7 @@ import { t, LOCALE_DEFS, ALL_LANGS, localizePath, splitLocalePath } from '../i18
 import { localesForTool, localizeTool, toolsForLocale } from '../i18n/tools/index';
 import { site, singleTool, toolDomains } from '../config/site';
 import { guideMeta } from '../lib/guide-meta';
+import { isGuideMode } from '../lib/tool-mode';
 
 export function getStaticPaths() {
   const paths: any[] = [];
@@ -61,6 +62,7 @@ const { kind, locale, toolSlug } = Astro.props as { kind: 'home' | 'tool' | 'leg
 const d = t(locale);
 const rawTool = kind === 'tool' && toolSlug ? toolBySlug(toolSlug)! : null;
 const tool = rawTool ? localizeTool(rawTool, locale) : null;
+const guideMode = tool ? isGuideMode(tool, locale) : false;
 const path = Astro.url.pathname;
 const pathNoLocale = splitLocalePath(path).path;
 const canonical = `${site.domain}${path}`;
@@ -85,7 +87,7 @@ if (tool) {
         url: canonical,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       },
-      ...(tool.guideOnly ? [] : [{
+      ...(guideMode ? [] : [{
         '@type': 'FAQPage',
         mainEntity: tool.faq.map((f) => ({
           '@type': 'Question',
@@ -176,7 +178,7 @@ if (tool) {
   pathNoLocale={pathNoLocale}
   availableLocales={availableLocales}
   jsonLd={jsonLd}
-  hideGuideLink={Boolean(tool?.guideOnly)}
+  hideGuideLink={guideMode}
 >
   {kind === 'home' ? <Home locale={locale} /> : kind === 'tool' ? <ToolPage tool={tool!} locale={locale} /> : kind === 'guide' ? <GuidePage locale={locale} /> : <LegalPage page={toolSlug === 'privacy' ? 'privacy' : 'terms'} locale={locale} />}
 </BaseLayout>

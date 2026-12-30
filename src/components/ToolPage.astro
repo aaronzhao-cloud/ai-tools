@@ -1,5 +1,6 @@
 ---
-import { t } from '../i18n/dict';
+import { t, href } from '../i18n/dict';
+import { isGuideMode } from '../lib/tool-mode';
 import { tools, type Tool } from '../data/tools';
 import { isSingleSite, toolDomains, toolHref } from '../config/site';
 import { toolsForLocale, localizeTool } from '../i18n/tools/index';
@@ -28,6 +29,7 @@ interface Props {
 }
 const { tool, locale } = Astro.props;
 const d = t(locale);
+const guideMode = isGuideMode(tool, locale);
 
 const registry: Record<string, any> = {
   'merge-pdf': MergePdf,
@@ -62,21 +64,21 @@ const others = prioritized.slice(0, 6);
 const lastUpdated = d.toolPage.lastUpdated.replace('{date}', tool.updated);
 ---
 
-<section class:list={['tool-hero', { 'is-guide-only': tool.guideOnly }]}>
+<section class:list={['tool-hero', { 'is-guide-only': guideMode }]}>
   <h1>{tool.h1}</h1>
   <p class="lead">{tool.intro}</p>
-  {tool.guideOnly && (
+  {guideMode && (
     <p class:list={['tool-guide-link', { 'has-cta': Boolean(tool.heroCta) }]}>
       {tool.heroCta && (
         <a class="tool-hero-cta" href={tool.heroCta.href}>{tool.heroCta.label} <span aria-hidden="true">↓</span></a>
       )}
-      <a href={`/${tool.slug}/guide/`}>{tool.guideLabel ?? 'Pricing guide'} <span aria-hidden="true">→</span></a>
+      <a href={href(locale, `/${tool.slug}/guide/`)}>{tool.guideLabel ?? 'Pricing guide'} <span aria-hidden="true">→</span></a>
     </p>
   )}
 </section>
 
 <div
-  class:list={['workspace tool-shell', { 'is-single': tool.guideOnly }]}
+  class:list={['workspace tool-shell', { 'is-single': guideMode }]}
   data-tool={tool.slug}
   data-tool-category={tool.category}
   data-tool-mode={tool.category === 'writing' ? 'server' : 'client'}
@@ -84,7 +86,7 @@ const lastUpdated = d.toolPage.lastUpdated.replace('{date}', tool.updated);
   <div class="tool-main">
     <ToolUi locale={locale} />
   </div>
-  {!tool.guideOnly && (
+  {!guideMode && (
     <aside class="tool-side" id="how">
       <div class="side-card" data-track-section="how">
         <h2 class="side-title">{d.toolPage.howTitle}</h2>
@@ -104,7 +106,7 @@ const lastUpdated = d.toolPage.lastUpdated.replace('{date}', tool.updated);
   )}
 </div>
 
-{!tool.guideOnly && (
+{!guideMode && (
   <section class="tool-section" data-track-section="faq">
     <h2>{d.toolPage.faqTitle}</h2>
     {tool.faq.map((f) => (

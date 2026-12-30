@@ -1,0 +1,257 @@
+---
+interface Fact { label: string; value: string; note?: string }
+interface Card { title: string; body: string; tone?: 'good' | 'warn' }
+interface GuideTable { head: string[]; rows: string[][] }
+interface GuideSection {
+  id: string;
+  title: string;
+  paragraphs?: string[];
+  bullets?: string[];
+  steps?: string[];
+  cards?: Card[];
+  table?: GuideTable;
+  note?: string;
+}
+interface Source { href: string; label: string; note?: string }
+interface FaqItem { q: string; a: string }
+
+interface Props {
+  slug: string;
+  toolName: string;
+  eyebrow: string;
+  title: string;
+  lead: string;
+  updated: string;
+  facts: Fact[];
+  sections: GuideSection[];
+  faq: FaqItem[];
+  sources: Source[];
+  ctaTitle: string;
+  ctaText: string;
+  ctaLabel: string;
+}
+
+const {
+  slug, toolName, eyebrow, title, lead, updated,
+  facts, sections, faq, sources, ctaTitle, ctaText, ctaLabel,
+} = Astro.props;
+const toolHref = `/${slug}/`;
+const guideHref = `/${slug}/guide/`;
+const toc = [
+  ...sections.map((s) => [s.id, s.title] as [string, string]),
+  ['faq', 'FAQ'] as [string, string],
+  ['sources', 'Sources'] as [string, string],
+];
+---
+
+<article class="tgp">
+  <nav class="tgp-crumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">/</span>
+    <a href={toolHref}>{toolName}</a><span aria-hidden="true">/</span>
+    <span aria-current="page">Guide</span>
+  </nav>
+
+  <header class="tgp-hero">
+    <p class="tgp-eyebrow">{eyebrow}</p>
+    <h1>{title}</h1>
+    <p class="tgp-lead">{lead}</p>
+    <div class="tgp-actions">
+      <a class="tgp-btn tgp-btn-primary" href={toolHref}><span aria-hidden="true">←</span> Open the {toolName} tool</a>
+      <span class="tgp-stamp">Checked {updated}</span>
+    </div>
+  </header>
+
+  <div class="tgp-facts" aria-label="Quick facts">
+    {facts.map((f) => (
+      <div class="tgp-fact">
+        <span>{f.label}</span>
+        <b>{f.value}</b>
+        {f.note && <small>{f.note}</small>}
+      </div>
+    ))}
+  </div>
+
+  <div class="tgp-layout">
+    <aside class="tgp-toc" aria-label="On this page">
+      <b>On this page</b>
+      {toc.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+    </aside>
+
+    <div class="tgp-body">
+      {sections.map((sec) => (
+        <section id={sec.id}>
+          <h2>{sec.title}</h2>
+          {sec.paragraphs?.map((p) => <p>{p}</p>)}
+          {sec.bullets && (
+            <ul>
+              {sec.bullets.map((b) => <li>{b}</li>)}
+            </ul>
+          )}
+          {sec.steps && (
+            <ol class="tgp-steps">
+              {sec.steps.map((step, i) => (
+                <li>
+                  <span class="tgp-num" aria-hidden="true">{i + 1}</span>
+                  <p>{step}</p>
+                </li>
+              ))}
+            </ol>
+          )}
+          {sec.cards && (
+            <div class="tgp-cards">
+              {sec.cards.map((c) => (
+                <div class:list={['tgp-card', c.tone === 'good' ? 'is-good' : c.tone === 'warn' ? 'is-warn' : '']}>
+                  <h3>{c.title}</h3>
+                  <p>{c.body}</p>
+                </div>
+              ))}
+            </div>
+          )}
+          {sec.table && (
+            <div class="tgp-table-wrap">
+              <table class="tgp-table">
+                <thead>
+                  <tr>{sec.table.head.map((h) => <th>{h}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {sec.table.rows.map((row) => (
+                    <tr>{row.map((cell, i) => <td>{i === 0 ? <b>{cell}</b> : cell}</td>)}</tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {sec.note && <p class="tgp-note">{sec.note}</p>}
+        </section>
+      ))}
+
+      <section id="faq">
+        <h2>FAQ</h2>
+        <div class="tgp-faqs">
+          {faq.map((f, i) => (
+            <details class="tgp-faq" open={i === 0}>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section id="sources">
+        <h2>Sources</h2>
+        <ul class="tgp-sources">
+          {sources.map((s) => (
+            <li>
+              <a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a>{s.note ? ` — ${s.note}` : ''}
+            </li>
+          ))}
+        </ul>
+        <p class="tgp-note">Sources and tool behavior checked {updated}. This is an independent tool guide, not affiliated with the linked projects.</p>
+      </section>
+
+      <div class="tgp-cta">
+        <div>
+          <h2>{ctaTitle}</h2>
+          <p>{ctaText}</p>
+        </div>
+        <a class="tgp-btn tgp-btn-light" href={toolHref}>{ctaLabel} <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .tgp {
+    --ink: #13212b;
+    --muted: #566b78;
+    --line: #dbe5ec;
+    --soft: #f4f7fa;
+    --accent: #2457c5;
+    --accent-dark: #173e91;
+    --accent-soft: #eaf0ff;
+    --good: #0b6b4f;
+    --good-bg: #edf9f3;
+    --warn: #a15a0b;
+    --warn-bg: #fff7e8;
+    color: var(--ink);
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 0 44px;
+    text-align: left;
+  }
+  .tgp *, .tgp *::before, .tgp *::after { box-sizing: border-box; }
+  .tgp a { color: var(--accent-dark); }
+  .tgp-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); padding: 4px 2px 0; }
+  .tgp-crumb a { text-decoration: none; font-weight: 600; }
+  .tgp-crumb a:hover { text-decoration: underline; }
+  .tgp-hero { padding: 24px 0 16px; max-width: 860px; }
+  .tgp-eyebrow { margin: 0; font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .tgp-hero h1 { margin: 7px 0 10px; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.13; letter-spacing: -0.03em; }
+  .tgp-lead { margin: 0; font-size: 16.5px; line-height: 1.65; color: var(--muted); }
+  .tgp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 12px; margin-top: 16px; }
+  .tgp-stamp { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .tgp-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #c7d4e2; border-radius: 999px; padding: 9px 15px; font-size: 13px; font-weight: 700; text-decoration: none; background: #fff; color: var(--ink) !important; }
+  .tgp-btn:hover { border-color: var(--accent); }
+  .tgp-btn-primary { background: var(--accent); border-color: var(--accent); color: #fff !important; }
+  .tgp-btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  .tgp-btn-light { background: #fff; color: var(--accent-dark) !important; box-shadow: none; }
+
+  .tgp-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 6px 0 24px; }
+  .tgp-fact { border: 1px solid var(--line); border-radius: 14px; background: var(--soft); padding: 13px 15px; min-width: 0; }
+  .tgp-fact span { display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .tgp-fact b { display: block; margin: 3px 0 2px; font-size: 20px; letter-spacing: -0.02em; }
+  .tgp-fact small { display: block; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+
+  .tgp-layout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 26px; align-items: start; }
+  .tgp-body { grid-column: 1; grid-row: 1; min-width: 0; }
+  .tgp-toc { grid-column: 2; grid-row: 1; position: sticky; top: 82px; display: flex; flex-direction: column; gap: 3px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); font-size: 12.5px; }
+  .tgp-toc b { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .tgp-toc a { text-decoration: none; padding: 5px 6px; border-radius: 7px; color: #314954; line-height: 1.35; }
+  .tgp-toc a:hover { background: #fff; color: var(--accent-dark); }
+
+  .tgp-body section { padding: 22px 0 2px; border-top: 1px solid var(--line); margin-top: 20px; scroll-margin-top: 80px; }
+  .tgp-body section:first-child { border-top: 0; margin-top: 0; padding-top: 4px; }
+  .tgp-body h2 { margin: 0 0 10px; font-size: clamp(21px, 2.4vw, 27px); letter-spacing: -0.025em; line-height: 1.2; }
+  .tgp-body h3 { margin: 0 0 6px; font-size: 15.5px; }
+  .tgp-body p { margin: 0 0 10px; font-size: 15px; line-height: 1.7; color: #2d4250; }
+  .tgp-body ul { margin: 0 0 10px; padding-left: 20px; font-size: 14.5px; line-height: 1.7; color: #2d4250; }
+  .tgp-body li { margin-bottom: 5px; }
+  .tgp-note { font-size: 12.5px !important; color: var(--muted) !important; line-height: 1.6 !important; }
+  .tgp-steps { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 9px; }
+  .tgp-steps li { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px; }
+  .tgp-num { flex: none; width: 27px; height: 27px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-dark); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12.5px; }
+  .tgp-steps p { margin: 0; padding-top: 2px; }
+  .tgp-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+  .tgp-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .tgp-card p { margin: 0; font-size: 13.5px; line-height: 1.6; color: #374e5d; }
+  .tgp-card.is-good { background: var(--good-bg); border-color: #bfe8d4; }
+  .tgp-card.is-warn { background: var(--warn-bg); border-color: #f0d6a8; }
+  .tgp-table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; margin: 12px 0; }
+  .tgp-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 480px; }
+  .tgp-table th { text-align: left; padding: 10px 12px; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--line); }
+  .tgp-table td { padding: 10px 12px; border-bottom: 1px solid #eef2f6; vertical-align: top; line-height: 1.5; color: #344b5a; }
+  .tgp-table tr:last-child td { border-bottom: 0; }
+  .tgp-faqs { display: grid; gap: 8px; }
+  .tgp-faq { background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 0 15px; }
+  .tgp-faq summary { cursor: pointer; padding: 12px 0; font-weight: 800; font-size: 14px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  .tgp-faq summary::-webkit-details-marker { display: none; }
+  .tgp-faq summary::after { content: '+'; flex: none; color: var(--accent); font-size: 18px; line-height: 1; }
+  .tgp-faq[open] summary::after { content: '−'; }
+  .tgp-faq p { margin: 0 0 13px; font-size: 13.5px; line-height: 1.65; }
+  .tgp-sources { margin: 0 0 8px; padding-left: 20px; font-size: 13.5px; line-height: 1.7; color: #2d4250; }
+  .tgp-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 26px; padding: 18px 20px; background: linear-gradient(145deg, #15263a 0%, #244a7c 100%); border-radius: 18px; color: #fff; }
+  .tgp-cta h2 { margin: 0 0 4px; font-size: 19px; color: #fff; }
+  .tgp-cta p { margin: 0; font-size: 13px; color: rgba(255,255,255,.82); max-width: 560px; }
+
+  @media (max-width: 860px) {
+    .tgp-layout { grid-template-columns: 1fr; }
+    .tgp-toc { display: none; }
+    .tgp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .tgp { padding-top: 14px; }
+    .tgp-cards { grid-template-columns: 1fr; }
+    .tgp-cta { padding: 16px; }
+    .tgp-cta .tgp-btn { width: 100%; justify-content: center; }
+  }
+</style>

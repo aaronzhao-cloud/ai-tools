@@ -19,6 +19,8 @@ export type Tool = {
   locales?: string[];
   /** True = 主页只留工具本体，不渲染侧栏 How it works / FAQ 区块；说明统一放 /<slug>/guide/。 */
   guideOnly?: boolean;
+  /** 只在这些语种启用 guideOnly（不填 = 全部语种）；用于先验证英文主页，再逐语种迁移。 */
+  guideOnlyLocales?: string[];
   /** 主页顶部那条轻量 guide 链接的文案，默认 Pricing guide。 */
   guideLabel?: string;
   /** 可选：hero 区直达工具的主 CTA（锚点或 URL）。 */
@@ -33,7 +35,7 @@ export const tools: Tool[] = [
     name: 'Merge PDF',
     brand: 'MergePDF',
     brandHtml: 'Merge<span>PDF</span>',
-    title: 'Merge PDF Without Uploading Files — Free, No Signup',
+    title: 'Merge PDF Files Without Uploading Them — Free, No Signup',
     description:
       'Merge PDF files right in your browser — nothing gets uploaded, no signup, no file-count limits, and it works offline on Mac, Windows and mobile.',
     h1: 'Merge PDF files without uploading them',
@@ -57,8 +59,31 @@ export const tools: Tool[] = [
         q: 'Does it work offline?',
         a: 'Yes, once the page has loaded. Turn off Wi-Fi and it still merges.',
       },
+      {
+        q: 'Can I choose the page order?',
+        a: 'Yes. Use the up and down arrows next to each file before clicking Merge; the list order becomes the page order in the merged PDF.',
+      },
+      {
+        q: 'Does merging reduce quality?',
+        a: 'No rasterization happens. Pages are copied into a new PDF with their original text and images, so the tool does not re-compress your page content. Always check the downloaded file before deleting the originals.',
+      },
+      {
+        q: 'Are bookmarks, forms and digital signatures kept?',
+        a: 'No. The merged file is a new PDF built from copies of the pages. Document-level items such as bookmarks/outlines, tags and digital signatures are not carried over. Keep the originals if you need those.',
+      },
+      {
+        q: 'Can I merge password-protected PDFs?',
+        a: 'Not directly. If a PDF is encrypted or damaged, the tool shows an error instead of guessing. Remove the password in the app that created it (or with a PDF editor you trust), save a copy, and merge that copy.',
+      },
+      {
+        q: 'What file types can I add?',
+        a: 'PDF files only. To turn photos or screenshots into a PDF first, use the JPG to PDF tool; to split or extract pages, use Split PDF.',
+      },
     ],
-    updated: '2026-12-15',
+    updated: '2026-12-30',
+    guideOnly: true,
+    guideOnlyLocales: ['en'],
+    guideLabel: 'Merge PDF guide',
   },
   {
     slug: 'split-pdf',
