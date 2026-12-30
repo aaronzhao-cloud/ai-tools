@@ -475,7 +475,13 @@ const tones = [
       /* ignore */
     }
     if (!res.ok) {
-      throw new ToolError(data && data.error ? data.error : 'unknown', '');
+      const rawErr = data && data.error;
+      const code = typeof rawErr === 'string' ? rawErr : rawErr && typeof rawErr.code === 'string' ? rawErr.code : 'unknown';
+      // 转写接口未接通（404/405）等同服务端未配置，走浏览器语音识别兜底
+      if (res.status === 404 || res.status === 405 || code === 'NOT_FOUND') {
+        throw new ToolError('asr_not_configured', '');
+      }
+      throw new ToolError(code, '');
     }
     return data && typeof data.text === 'string' ? data.text.trim() : '';
   }
@@ -731,7 +737,13 @@ const tones = [
   async function callServer(req: RewriteRequest): Promise<string> {
     const { res, data } = await postJson('/api/rewrite', req, {}, 'net', t('netErr'));
     if (!res.ok) {
-      throw new ToolError(data && data.error ? data.error : 'unknown', friendly(data && data.error, data && data.message));
+      // Worker 路由或站点未配置改写服务时可能返回 404 / 非字符串 error，统一按「未配置」提示并打开 Advanced 设置
+      const rawErr = data && data.error;
+      const code = typeof rawErr === 'string' ? rawErr : rawErr && typeof rawErr.code === 'string' ? rawErr.code : '';
+      if (res.status === 404 || res.status === 405 || code === 'NOT_FOUND') {
+        throw new ToolError('ai_not_configured', t('notConfigured'));
+      }
+      throw new ToolError(code || 'unknown', friendly(code, data && data.message));
     }
     if (!data || typeof data.text !== 'string' || !data.text.trim()) throw new ToolError('empty_output', t('emptyOut'));
     return cleanOutput(data.text);

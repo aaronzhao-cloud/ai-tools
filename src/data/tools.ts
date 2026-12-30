@@ -207,36 +207,59 @@ export const tools: Tool[] = [
     name: 'Speak to English',
     brand: 'SpeakEnglish',
     brandHtml: 'Speak<span>English</span>',
-    title: 'Speak Your Language, Get Natural English Emails — Free',
+    guideOnly: true,
+    guideOnlyLocales: ['en'],
+    guideLabel: 'Speak to English guide',
+    title: 'Speak Your Own Language, Get Natural English Emails — Free',
     description:
-      'Speak Chinese, Bahasa Indonesia, Vietnamese or Spanish and get a polished, natural English email or message in seconds. Free daily uses, no signup.',
+      'Speak or type in Chinese, Indonesian, Vietnamese, Spanish or 4 more languages and get a polished English email or chat message. 5 free rewrites a day.',
     h1: 'Say it in your language. Send it in natural English.',
     intro:
-      "Talk (or type) in your own language — say who you're writing to and what you need — and get back a clean, idiomatic English email or chat message. Built for cross-border sales, support and everyday work.",
+      "Pick the language you speak, the kind of message and a tone, then talk or type. The page turns your words into a ready-to-send English email, reply, follow-up, chat message or sales outreach, using the site's AI service or your own OpenAI-compatible API key under Advanced settings.",
     steps: [
-      'Pick the language you speak, the kind of message you need and a tone.',
-      'Tap the mic and talk (or type). Fix any word the speech recognition misheard.',
-      'Press "Make it native English", then copy the result or tweak the tone and regenerate.',
+      'Pick the language you speak, the message type (email, reply, follow-up, chat or sales outreach) and a tone.',
+      'Tap the mic and speak a clip of up to 60 seconds, or type your text — up to 4,000 characters.',
+      'Click "Make it native English", read the result, then copy it or click "Rewrite again" to regenerate.',
     ],
     faq: [
       {
         q: 'Is my voice uploaded?',
-        a: "When you tap the mic, a short audio clip is recorded and sent to our speech-to-text provider (Alibaba Cloud Model Studio) only to turn it into text, and the audio is not stored. The recognised text is then sent to our AI service to be rewritten. Your browser's own speech recognition is used as a fallback only if the server transcription is unavailable. Never include passwords or card details.",
+        a: "When you tap the mic, a short clip of up to 60 seconds is recorded and sent to our speech-to-text service only to turn it into text; the audio is not stored by this page. The recognised text is then sent to the AI service to be rewritten. If the server transcription is unavailable, the browser's own speech recognition is used as a fallback where supported. Never include passwords or card details in what you say or type.",
       },
       {
-        q: 'Which languages can I speak?',
-        a: 'Chinese (Mandarin), Bahasa Indonesia, Vietnamese, Spanish, English, Japanese, Korean and Thai.',
+        q: 'Which languages can I speak or type?',
+        a: 'Eight input languages: Chinese (Mandarin), Bahasa Indonesia, Vietnamese, Spanish, English, Japanese, Korean and Thai. The output is always English.',
+      },
+      {
+        q: 'What message types and tones are available?',
+        a: 'Five message types: Email (adds a Subject line, greeting, body and sign-off), Reply to a message, Follow-up, Chat message and Sales outreach. Four tones: Professional, Friendly, Concise and Confident. Re-running the rewrite with a different tone is the quickest way to compare.',
+      },
+      {
+        q: 'How does the free daily limit work?',
+        a: 'You get 5 free rewrites per day without an account. The count is kept in your browser (localStorage key ste.quota.v1) and resets at local midnight. Because it is stored per browser, clearing site data or using another device starts a fresh counter. With your own API key under Advanced settings the daily limit is not applied.',
+      },
+      {
+        q: 'Can I use my own API key?',
+        a: 'Yes. Open Advanced and enter an API Base URL (https), a model name and a key. The key is stored only in this browser (localStorage key ste.byok.v1) and requests go straight from your browser to that endpoint, never through our server. The provider must be OpenAI-compatible and allow browser (CORS) requests, for example OpenAI, OpenRouter, DeepSeek or DashScope compatible mode. If the key is rejected you will see an error asking you to check it.',
+      },
+      {
+        q: 'Where are my recent rewrites stored?',
+        a: 'The last 8 rewrites are saved in this browser under localStorage key ste.history.v1 so you can reopen them from the Recent list. They are not sent anywhere else. There is no one-click history clear button — clear this site’s data in your browser settings to remove them.',
+      },
+      {
+        q: 'Does it work offline?',
+        a: 'No. Unlike the PDF tools on this site, rewriting needs a network connection: your text is sent to the AI service (or to your own provider when using a key) and voice input is sent to the speech-to-text service. The page loads and the local quota counter still displays, but a rewrite cannot finish offline.',
       },
       {
         q: 'How good is the English?',
-        a: 'The prompt asks the model for natural, idiomatic business English while keeping your facts and requests intact, without inventing details. Read it once before sending — you are responsible for the final message.',
+        a: 'The prompt asks the model for natural, idiomatic business English while keeping every fact, number, name, date, link and request as given, and fixing grammar or speech-recognition slips. It is told not to invent details. Read the result once before sending — you are responsible for the final message.',
       },
       {
-        q: 'Is it free?',
-        a: 'You get 5 free rewrites every day without an account; the count is kept in your browser. If you have your own OpenAI-compatible API key you can plug it in under Advanced settings.',
+        q: 'What do the error messages mean?',
+        a: '“Say or type something first” means the text box is empty. “Too long” means more than 4,000 characters. “Used today’s 5 free rewrites” means the local quota is spent. “Rate limited” asks you to wait a few seconds. “AI rewriting is not set up” means the site’s AI service is unavailable — the page opens Advanced so you can add your own key. “Your API key was rejected” and the CORS message apply to a key you entered yourself.',
       },
     ],
-    updated: '2026-12-20',
+    updated: '2026-12-30',
   },
   {
     slug: 'srt-to-vtt',
